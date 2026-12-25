@@ -393,22 +393,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)clo
 
 /* ---------- tabs and routing ---------- */
 const mem={dex:0,enc:0,items:0,tr:0};let view=null;
-function setTabs(v){const it=v==='iList'||v==='iEntry';$('tabdex').setAttribute('aria-selected',v!=='enc'&&v!=='info'&&!it);$('tabenc').setAttribute('aria-selected',v==='enc');$('tabitems').setAttribute('aria-selected',it);$('tabinfo').setAttribute('aria-selected',v==='info');const tr=v==='tList'||v==='tEntry';$('tabtr').setAttribute('aria-selected',tr);if(tr)$('tabdex').setAttribute('aria-selected',false)}
+function setTabs(v){const it=v==='iList'||v==='iEntry';$('tabdex').setAttribute('aria-selected',v!=='enc'&&v!=='info'&&!it);$('tabenc').setAttribute('aria-selected',v==='enc');$('tabitems').setAttribute('aria-selected',it);$('tabinfo').setAttribute('aria-selected',v==='info');const tr=v==='tList'||v==='tEntry';$('tabtr').setAttribute('aria-selected',tr);$('tabteam').setAttribute('aria-selected',v==='team');if(tr||v==='team')$('tabdex').setAttribute('aria-selected',false);$('tabmore').setAttribute('aria-selected',v==='team'||v==='info')}
 function leave(){if(view==='enc')mem.enc=window.scrollY;else if(view==='list')mem.dex=window.scrollY;else if(view==='iList')mem.items=window.scrollY;else if(view==='tList')mem.tr=window.scrollY}
 function route(){
   const p=RT.hash().slice(1).split('/');
   if(p[0]==='tr'&&TRN&&!window.trRender)return; /* the trainer code loads next and draws it */
-  closePanel();closeMove();
+  if(p[0]==='team'&&TY&&!window.tmShow)return;
+  closePanel();closeMove();moreMenu(false);
   let next;
-  if(p[0]==='enc')next='enc';else if(p[0]==='tr'&&window.trRender)next=(TRN.areas[+p[1]]&&TRN.areas[+p[1]].tr[+p[2]])?'tEntry':'tList';else if(p[0]==='info'&&INFO.length)next='info';else if(p[0]==='dex'&&p[1]&&BYKEY[p[1]])next='entry';else if(p[0]==='items'&&ITEMS.length)next=(p[1]&&ITBY[p[1]])?'iEntry':'iList';else next='list';
+  if(p[0]==='enc')next='enc';else if(p[0]==='team'&&window.tmShow)next='team';else if(p[0]==='tr'&&window.trRender)next=(TRN.areas[+p[1]]&&TRN.areas[+p[1]].tr[+p[2]])?'tEntry':'tList';else if(p[0]==='info'&&INFO.length)next='info';else if(p[0]==='dex'&&p[1]&&BYKEY[p[1]])next='entry';else if(p[0]==='items'&&ITEMS.length)next=(p[1]&&ITBY[p[1]])?'iEntry':'iList';else next='list';
   leave();
   view=next;
   $('main').hidden=next!=='enc';$('encCtl').hidden=next!=='enc';
   $('dex').hidden=next==='enc';$('dexCtl').hidden=next!=='list';
-  $('dxlist').hidden=next!=='list';$('dxentry').hidden=next!=='entry';$('itlist').hidden=next!=='iList';$('itentry').hidden=next!=='iEntry';$('itCtl').hidden=next!=='iList';$('info').hidden=next!=='info';$('trlist').hidden=next!=='tList';$('trentry').hidden=next!=='tEntry';$('trCtl').hidden=next!=='tList';
+  $('dxlist').hidden=next!=='list';$('dxentry').hidden=next!=='entry';$('itlist').hidden=next!=='iList';$('itentry').hidden=next!=='iEntry';$('itCtl').hidden=next!=='iList';$('info').hidden=next!=='info';$('trlist').hidden=next!=='tList';$('trentry').hidden=next!=='tEntry';$('trCtl').hidden=next!=='tList';$('teamview').hidden=next!=='team';
   setTabs(next);
   if(next==='tList'){document.title='Pokémon '+HACKNAME+' – Trainers';trRender();padHdr();
     const el=p[1]&&document.getElementById('t'+(+p[1]));if(el){$('tq').value='';trRender();setTimeout(()=>{padHdr();document.getElementById('t'+(+p[1])).scrollIntoView()},0)}else window.scrollTo(0,mem.tr)}
+  else if(next==='team'){document.title='Pokémon '+HACKNAME+' – Team builder';tmShow(p[1]);padHdr();window.scrollTo(0,0)}
   else if(next==='tEntry'){padHdr();trShow(+p[1],+p[2]);window.scrollTo(0,0);trFocus()}
   else if(next==='enc'){
     document.title='Pokémon '+HACKNAME+' Documentation & Wiki – Pokédex, Locations, Items';
@@ -426,6 +428,15 @@ $('tabenc').onclick=()=>{RT.go('#enc')};
 $('tabtr').onclick=()=>{RT.go('#tr')};if(!TRN)$('tabtr').style.display='none';
 $('tabitems').onclick=()=>{RT.go('#items')};if(!ITEMS.length)$('tabitems').style.display='none';
 $('tabinfo').onclick=()=>{RT.go('#info')};if(!INFO.length)$('tabinfo').style.display='none';
+$('tabteam').onclick=()=>{RT.go('#team')};if(!TY)$('tabteam').style.display='none';
+/* phones: Team and Info sit under "More" (only worth it when there are two of them) */
+const MORE=[['team','Team builder',TY],['info','Info',INFO.length]].filter(x=>x[2]);
+if(MORE.length>1)document.documentElement.classList.add('hasmore');
+function moreMenu(open){const m=$('moremenu');m.hidden=!open;$('tabmore').setAttribute('aria-expanded',!!open)}
+$('moremenu').innerHTML=MORE.map(x=>`<button type="button" role="menuitem" data-go="#${x[0]}">${x[1]}</button>`).join('');
+$('tabmore').onclick=e=>{e.stopPropagation();moreMenu($('moremenu').hidden)};
+document.addEventListener('click',e=>{const b=e.target.closest('#moremenu [data-go]');moreMenu(false);if(b)RT.go(b.dataset.go)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')moreMenu(false)});
 window.addEventListener('hashchange',route);
 
 /* ---------- tab extras: regional/national switch, hash links, phone header ---------- */

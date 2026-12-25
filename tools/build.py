@@ -19,17 +19,18 @@ EARLY=("<script>(function(d){var t,s;try{t=localStorage.getItem('theme');s=local
 h=hashlib.sha1()
 for f in sorted(p for p in (R/'src').rglob('*') if p.is_file()): h.update(f.read_bytes())
 av=h.hexdigest()[:8]
-for f in ('app.css','app.js','trainers.js','router.js','loader.js'): shutil.copy(R/'src'/f,OUT/'assets'/f)
+for f in ('app.css','app.js','trainers.js','team.js','router.js','loader.js'): shutil.copy(R/'src'/f,OUT/'assets'/f)
 shutil.copy(R/'src/sw.js',OUT/'sw.js'); shutil.copytree(R/'sprites',OUT/'sprites'); shutil.copytree(R/'src/img',OUT/'assets/img')
 urls=[]; guides=[]
 # Every guide looks the same. A hack may only switch things off, with "hide" in its hack.json.
-HIDE_TABS={'trainers','items','info'}
+HIDE_TABS={'trainers','items','info','team'}
 HIDE_MON={'moves':2,'held':3,'ability':4,'nature':5,'evs':6,'ivs':8}   # position in a trainer's Pokémon
 ROLES={'','gym','elite','rival','boss'}                        # the only card styles (see app.css)
 def apply_hide(D,hide,slug):
     bad=[h for h in hide if h not in HIDE_TABS and h.removeprefix('trainer.') not in HIDE_MON]
     assert not bad,'%s: unknown "hide" value %s'%(slug,bad)
     if 'trainers' in hide: D['TRN']=None
+    if 'team' in hide: D['TY']=None
     if 'items' in hide: D['ITEMS'],D['ITIMG']=[],[]
     if 'info' in hide: D['INFO']=[]
     for h in hide:
@@ -51,7 +52,7 @@ for hd in sorted((R/'hacks').iterdir()):
     D={}; dh=hashlib.sha1(av.encode())
     for f in sorted((hd/'data').glob('*.json')): D.update(json.loads(f.read_text(encoding='utf-8'))); dh.update(f.read_bytes())
     dh.update((hd/'hack.json').read_bytes()); v=dh.hexdigest()[:10]
-    D.setdefault('TRN',None)
+    D.setdefault('TRN',None); D.setdefault('TY',None)
     hide=apply_hide(D,cfg.get('hide',[]),slug)
     check_trainers(D['TRN'],slug)
     out=OUT/slug; (out/'data').mkdir(parents=True)
@@ -59,6 +60,7 @@ for hd in sorted((R/'hacks').iterdir()):
         part=json.loads(f.read_text(encoding='utf-8'))
         (out/'data'/f.name).write_text(json.dumps({k:D[k] for k in part},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     if not (out/'data/trainers.json').exists(): (out/'data/trainers.json').write_text('{"TRN":null}')
+    if not (out/'data/types.json').exists(): (out/'data/types.json').write_text('{"TY":null}')
     MV=D['MV']; DX=D['DX']; DATA=D['DATA']; ITEMS=D['ITEMS']
     seen={}; aslug=[]
     for a in DATA:
@@ -131,8 +133,11 @@ for hd in sorted((R/'hacks').iterdir()):
         page('items/%s/'%o['k'],'%s location – %s'%(o['n'],name),'Where to get %s in %s.'%(o['n'],name),
              '<h2>%s</h2><p>%s</p>%s'%(E_(o['n']),E_(o['d']),table(['Area','Details'],[[E_(l[0]),E_(l[3])] for l in o['loc']])))
     if D['INFO']: page('info/','Info – '+name,'Game information for %s.'%name,'<h2>Info</h2><p>%s</p>'%', '.join(E_(x['t']) for x in D['INFO']))
+    if D['TY']:
+        for rel in ['','checks/']+(['vs/'] if D['TRN'] else [])+['%s%d/'%(k,i) for k in 'sp' for i in range(6)]:
+            page('team/'+rel,'Team builder – '+name,'Build a team for %s and check its matchups.'%name,'<h2>Team builder</h2>')
     used=set(D['IM'])|set(D['ITIMG'])|{t['img'] for a in (D['TRN'] or {}).get('areas',[]) for t in a['tr'] if t.get('img')}
-    files=[slug+'/index.html']+[slug+'/data/%s?v=%s'%(f.name,v) for f in (out/'data').glob('*.json')]+['assets/%s?v=%s'%(f,av) for f in ('app.css','app.js','trainers.js','router.js','loader.js')]+['assets/img/'+p.name for p in sorted((R/'src/img').iterdir())]+['sprites/%s.png'%x for x in sorted(used)]
+    files=[slug+'/index.html']+[slug+'/data/%s?v=%s'%(f.name,v) for f in (out/'data').glob('*.json')]+['assets/%s?v=%s'%(f,av) for f in ('app.css','app.js','trainers.js','team.js','router.js','loader.js')]+['assets/img/'+p.name for p in sorted((R/'src/img').iterdir())]+['sprites/%s.png'%x for x in sorted(used)]
     (out/'files.json').write_text(json.dumps({'v':v,'files':files}))
     guides.append((slug,name,cfg['version']))
 home='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>ROMDocs beta</title></head><body style="font-family:system-ui;padding:2rem"><h1>ROMDocs beta</h1><ul>%s</ul></body></html>'%''.join('<li><a href="%s/">%s</a> %s</li>'%(s,E_(n),E_(vv)) for s,n,vv in guides)
