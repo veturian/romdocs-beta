@@ -73,10 +73,16 @@ function wildFor(m){
  for(const x of m.also||[])add(x,'Bug Contest · ');
  return out;
 }
+/* some pins and trainer teams belong to one game mode only */
+function modePin(p){if(!window.ALT)return p;const mk=window.RD&&RD.ver==='g'?'g':'c';
+ if(p[0]==='pokemon'&&p[6]&&p[6]!==mk)return null;
+ if((p[0]==='building'||p[0]==='indoor')&&p[6]&&p[6].some&&p[6].some(r=>r[2])){const rows=p[6].filter(r=>!r[2]||r[2]===mk).map(r=>r.slice(0,2)),n=rows.length;
+  if(!n&&p[0]==='indoor')return null;return [p[0],p[1],p[2],p[3],p[4],p[0]==='indoor'?n+' thing'+(n===1?'':'s')+' inside':p[5],rows]}
+ return p}
 function itemPins(m){
  const out=[],spot=new Map();
  for(const p of m.pins){
-  if(p[0]!=='item'){out.push(p);continue}
+  if(p[0]!=='item'){const q=modePin(p);if(q)out.push(q);continue}
   const it=ITBY[p[3]];if(!it)continue;
   const desc=KINDX[p[5]]+(p[6]?' · '+p[6]:''),k=p[1]+','+p[2];
   const tm=/^(TM|HM)\d/.test(it.n);
@@ -467,7 +473,7 @@ function showPopup(hit){
   pop.append(contents);
  }
  if(p[0]==='trainer'&&trainers[p[6]]){
-  const team=trainers[p[6]], card=document.createElement('div');card.className='trainerCard';
+  const team=window.RD&&RD.ver==='g'&&trainers[p[6]].g?Object.assign({},trainers[p[6]],trainers[p[6]].g):trainers[p[6]], card=document.createElement('div');card.className='trainerCard';
   const img=team.pic==null?null:new Image();if(img){img.src=shared(portraits[team.pic],'png');img.alt=p[3]+' battle sprite'}
   const party=document.createElement('ol');
   for(const [mon,level] of team.mons){const li=document.createElement('li');spLink(mon,li);li.append(' · Lv. '+level);party.append(li)}

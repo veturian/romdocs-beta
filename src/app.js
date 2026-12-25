@@ -600,7 +600,7 @@ function itWhere(o){
   const rows=o.loc.map(l=>{
     const hk=l[2]==='p'?(DX.find(x=>x.n===l[0])||{}).k:'';const area=l[1]>=0?`<a class="al" href="#enc/${l[1]}">${esc(l[0])}</a>`:hk?`<a class="al" href="#dex/${hk}">${esc(l[0])}</a>`:esc(l[0]);
     let det='';
-    if(l[2]==='s')det=/coins/.test(l[3])?esc(l[3]):[o.pr?`Costs $${o.pr.toLocaleString('en-US')}`:'',esc(l[3])].filter(Boolean).join(' · ');
+    if(l[2]==='s'){const pp=l[5]||o.pr;det=l[5]?(l[3]?`${esc(l[3])} - $${pp.toLocaleString('en-US')}`:`Costs $${pp.toLocaleString('en-US')}`):/coins|\$/.test(l[3])?esc(l[3]):[pp?`Costs $${pp.toLocaleString('en-US')}`:'',esc(l[3])].filter(Boolean).join(' · ')}
     else if(l[2]==='p')det=esc(l[3]);
     else if(l[2]==='g'||l[2]==='h'||l[2]==='b')det=esc(l[3]);
     else det=esc(l[3]);

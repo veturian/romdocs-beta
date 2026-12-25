@@ -13,6 +13,12 @@ def const(n):
     if not m: return None,None
     return m[0],json.loads(m[0][1])
 data={n:const(n)[1] for n in NAMES}
+# two game modes: a second set of encounter tables beside the first
+second=None
+if 'DATA_G=' in s:
+    D_=json.JSONDecoder()
+    data['DATA']=D_.raw_decode(s,s.index('let DATA=')+9)[0]
+    second=D_.raw_decode(s,s.index('DATA_G=')+7)[0]
 for n in ('FALT','FNAME','GEN'): data[n]=data[n] or {}
 mf=re.search(r'^const FOVR=(.*);\s*$',s,re.M)   # moves and stats that differ by form
 if mf: data['FALT']={**data['FALT'],**json.loads(mf[1])}
@@ -58,6 +64,11 @@ if ma and 'id="vsw"' in s:
     data['VERSIONS']=[list(x) for x in re.findall(r'data-v="(\w+)"[^>]*>([^<]+)<',box)]
     GROUPS['alt']=['ALT','VERSIONS']
 mR=re.search(r'\bconst ROAM=(\{[^}]*\});',s)
+if second is not None:
+    box=s[s.index('const MODEBAR='):]; box=box[:box.index('</div>')]
+    data['ALT']={'DATA':second}
+    data['VERSIONS']=[['c' if n=='0' else 'g',l] for n,l in re.findall(r'setMode\((\d)\)"[^>]*>([^<]+)</button>',box)]
+    GROUPS['alt']=['ALT','VERSIONS']
 out=ROOT/'hacks'/slug/'data'; out.mkdir(parents=True,exist_ok=True)
 for f,ns in GROUPS.items():
     (out/(f+'.json')).write_text(json.dumps({n:data[n] for n in ns},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
