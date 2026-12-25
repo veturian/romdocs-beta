@@ -12,7 +12,8 @@ Promise.all(['dex','moves','sprites','encounters','items','info'].map(get).conca
   await add(site+'assets/app.js?v='+v);
   if(TRN)await add(site+'assets/trainers.js?v='+v);
   RT.ready();
+  document.documentElement.classList.remove('booting');
   if('serviceWorker' in navigator&&location.protocol==='https:')
     navigator.serviceWorker.register(site+'sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage({save:slug}));
-}).catch(e=>{console.error(e);const p=document.createElement('p');p.style.cssText='padding:2rem;text-align:center';p.textContent="This guide couldn't load. Check your connection and refresh.";document.body.appendChild(p)});
+}).catch(e=>{console.error(e);document.documentElement.classList.remove('booting');const p=document.createElement('p');p.style.cssText='padding:2rem;text-align:center';p.textContent="This guide couldn't load. Check your connection and refresh.";document.body.appendChild(p)});
 })();

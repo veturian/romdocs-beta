@@ -10,6 +10,12 @@ def slugify(t):
     t=''.join(c for c in unicodedata.normalize('NFD',t) if not '\u0300'<=c<='\u036f').replace('♀','-f').replace('♂','-m')
     return re.sub(r'[^a-z0-9]+','-',t.lower()).strip('-')
 body=(R/'src/body.html').read_text(encoding='utf-8')
+# Runs before the first paint: the saved theme and text size, and nothing on screen until the page
+# asked for is drawn. Without JavaScript none of this applies, so the plain text version still shows.
+EARLY=("<script>(function(d){var t,s;try{t=localStorage.getItem('theme');s=localStorage.getItem('fsIdx')}catch(e){}"
+  "if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;"
+  "s=[14,15.5,17,19,21,24][s];if(s)d.style.fontSize=s+'px';d.classList.add('booting');"
+  "setTimeout(function(){d.classList.remove('booting')},12000)})(document.documentElement)</script>")
 h=hashlib.sha1()
 for f in sorted(p for p in (R/'src').rglob('*') if p.is_file()): h.update(f.read_bytes())
 av=h.hexdigest()[:8]
@@ -67,14 +73,14 @@ for hd in sorted((R/'hacks').iterdir()):
           '<title>%s</title>'%E_(title),'<meta name="description" content="%s">'%E_(desc),'<link rel="canonical" href="%s">'%url,
           '<meta property="og:title" content="%s">'%E_(title),'<meta property="og:description" content="%s">'%E_(desc),'<meta property="og:url" content="%s">'%url,
           '<meta property="og:image" content="https://romdocs.app/og-romdocs.png">',
-          '<link rel="stylesheet" href="%sassets/app.css?v=%s">'%(up,av)]
+          '<link rel="stylesheet" href="%sassets/app.css?v=%s">'%(up,av),EARLY]
         if site['noindex']: head.append('<meta name="robots" content="noindex,nofollow">')
         if site['goatcounter']: head.append('<script data-goatcounter="%s" async src="//gc.zgo.at/count.js"></script>'%site['goatcounter'])
         b=body
         for k,x in {'UP':up,'HOME':up,'NAME':E_(cfg['name']),'VERSION':E_(cfg['version']),'CREATOR':E_(cfg['creator']),'LINKS':cfg['links'],'REGION':E_(cfg['region'])}.items():
             b=b.replace('{{%s}}'%k,x)
         boot='<script>window.RD_CFG=%s</script>'%json.dumps({'name':cfg['name'],'region':cfg['region']}).replace('</','<\\/')
-        doc='<!DOCTYPE html>\n<html lang="en"><head>\n%s\n</head><body>\n%s\n<div id="seo" class="card">%s</div>\n%s\n<script src="%sassets/loader.js?v=%s" data-slug="%s" data-v="%s"></script>\n</body></html>\n'%('\n'.join(head),b,content,boot,up,av,slug,v)
+        doc='<!DOCTYPE html>\n<html lang="en"><head>\n%s\n</head><body>\n%s\n<div id="seo" class="card">%s</div>\n%s\n<script src="%sassets/loader.js?v=%s" onerror="document.documentElement.classList.remove(\'booting\')" data-slug="%s" data-v="%s"></script>\n</body></html>\n'%('\n'.join(head),b,content,boot,up,av,slug,v)
         p=out/rel/'index.html'; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(doc,encoding='utf-8'); urls.append(url)
     link=lambda rel,depth,text:'<a href="%s%s">%s</a>'%('../'*depth,rel,E_(text))
     page('', '%s Documentation & Wiki – Pokédex, Locations, Items'%name,'Documentation and wiki for %s: Pokédex, wild encounter locations and items.'%name,

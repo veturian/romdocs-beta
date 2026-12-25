@@ -28,6 +28,10 @@ html[data-theme=dark]{
 *{box-sizing:border-box}
 button,input,select{font-family:inherit}
 html{scroll-padding-top:170px;font-size:17px}
+html.booting{background:var(--bg)}
+html.booting body{visibility:hidden}
+html.booting::after{content:"";position:fixed;left:50%;top:45%;width:28px;height:28px;margin-left:-14px;border:3px solid var(--line);border-top-color:var(--muted);border-radius:50%;opacity:0;animation:boot .8s linear .4s infinite}
+@keyframes boot{from{opacity:1;transform:rotate(0)}to{opacity:1;transform:rotate(360deg)}}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.4 'Hanken Grotesk',system-ui,-apple-system,"Segoe UI",sans-serif}
 header.top{position:sticky;top:0;z-index:20;background:var(--hdr);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:12px 16px 10px}
 .bar{max-width:1280px;margin:0 auto}

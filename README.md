@@ -27,6 +27,11 @@ something not to be shown, add it to `"hide"` in that hack's `hack.json`; the bu
 
 A tab with no data hides itself. A hack with one difficulty shows no difficulty control.
 
+## Loading
+
+- Nothing is shown until the page that was asked for is drawn: no plain link list, no flash of another
+  tab, no light-to-dark flip. A small spinner appears only if that takes more than a moment.
+
 ## Trainers
 
 - Areas are numbered in play order. Trainer cards show sprite, name, level range and Pokémon count, all the same size.

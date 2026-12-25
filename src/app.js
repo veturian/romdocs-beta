@@ -397,6 +397,7 @@ function setTabs(v){const it=v==='iList'||v==='iEntry';$('tabdex').setAttribute(
 function leave(){if(view==='enc')mem.enc=window.scrollY;else if(view==='list')mem.dex=window.scrollY;else if(view==='iList')mem.items=window.scrollY;else if(view==='tList')mem.tr=window.scrollY}
 function route(){
   const p=RT.hash().slice(1).split('/');
+  if(p[0]==='tr'&&TRN&&!window.trRender)return; /* the trainer code loads next and draws it */
   closePanel();closeMove();
   let next;
   if(p[0]==='enc')next='enc';else if(p[0]==='tr'&&window.trRender)next=(TRN.areas[+p[1]]&&TRN.areas[+p[1]].tr[+p[2]])?'tEntry':'tList';else if(p[0]==='info'&&INFO.length)next='info';else if(p[0]==='dex'&&p[1]&&BYKEY[p[1]])next='entry';else if(p[0]==='items'&&ITEMS.length)next=(p[1]&&ITBY[p[1]])?'iEntry':'iList';else next='list';
