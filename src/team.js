@@ -9,7 +9,7 @@ const NATS={Hardy:[],Lonely:[1,2],Brave:[1,5],Adamant:[1,3],Naughty:[1,4],Bold:[
 const HELD=ITEMS.filter(o=>o.c>=6&&o.c<=8).sort((a,b)=>a.n.localeCompare(b.n));
 const TMKEY='team-'+RD.slug;
 let TM={level:50,vs:'',mons:[null,null,null,null,null,null]};
-try{const s=JSON.parse(localStorage.getItem(TMKEY));if(s&&s.mons&&s.mons.length===6){TM=s;if(![1,50,100].includes(TM.level))TM.level=50;TM.mons=s.mons.map(m=>m&&BYKEY[m.k]?Object.assign(m,{moves:m.moves.map(id=>MV[id]?id:'')}):null)}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(TMKEY));if(s&&s.mons&&s.mons.length===6){TM=s;TM.level=Math.max(1,Math.min(100,Math.floor(+TM.level)||50));TM.mons=s.mons.map(m=>m&&BYKEY[m.k]?Object.assign(m,{moves:m.moves.map(id=>MV[id]?id:'')}):null)}}catch(e){}
 const tmSave=()=>{try{localStorage.setItem(TMKEY,JSON.stringify(TM))}catch(e){}};
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.floor(+v)||0));
 
@@ -97,8 +97,16 @@ function radar(m){
       return `<text text-anchor="${anchor}"><tspan class="rn" x="${px}" y="${top}">${names[x]}</tspan><tspan class="rb ${mark}" x="${px}" y="${top+15}">${vals[x]}${mark==='up'?' ▲':mark==='down'?' ▼':''}</tspan></text>`}).join('')}
   </svg><figcaption>Total <b>${vals.reduce((a,b)=>a+b,0)}</b> · BST ${base.reduce((a,b)=>a+b,0)}</figcaption></figure>`;
 }
-const LEVELS=[1,50,100];
-const levelSel=()=>`<select data-level aria-label="Team level">${LEVELS.map(l=>`<option${l===TM.level?' selected':''}>${l}</option>`).join('')}</select>`;
+/* any level can be typed; the arrow offers the usual jumps */
+const levelBox=()=>`<span class="lvbox"><input type="number" inputmode="numeric" min="1" max="100" value="${TM.level}" data-level aria-label="Team level"><button type="button" class="lvbtn" aria-haspopup="true" aria-expanded="false" aria-label="Pick a level">▾</button><span class="dmenu lvmenu" role="menu" hidden>${[1,50,100].map(l=>`<button type="button" role="menuitem" data-lv="${l}">${l}</button>`).join('')}</span></span>`;
+function lvMenu(box){tmRoot.querySelectorAll('.lvbox').forEach(b=>{const m=b.querySelector('.lvmenu'),open=b===box&&m.hidden;m.hidden=!open;b.querySelector('.lvbtn').setAttribute('aria-expanded',open)})}
+function setLevel(v){TM.level=v;tmSave();if(tmView==='vs'){const y=window.scrollY;tmShow('vs');window.scrollTo(0,y)}else{tmRoot.querySelector('[data-level]').value=v;tmTotals(slot())}}
+document.addEventListener('click',e=>{
+  const l=e.target.closest('.lvmenu [data-lv]');if(l){lvMenu();return setLevel(+l.dataset.lv)}
+  const t=e.target.closest('.lvbtn');lvMenu(t?t.parentNode:undefined);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lvMenu()});
+tmRoot.addEventListener('focusin',e=>{if(e.target.dataset.level!==undefined)e.target.select()});
 
 const opt=(v,label,sel)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(label)}</option>`;
 function tmEdit(i){
@@ -119,7 +127,7 @@ function tmEdit(i){
   </section>
   <section class="tmbox"><h3>Moves</h3>${[0,1,2,3].map(moveSel).join('')}</section></div>
   <section class="tmbox"><h3>Stats</h3>
-    <label class="tmlv">Team level${levelSel()}</label>
+    <div class="tmlv">Team level${levelBox()}</div>
     <div class="tmstatwrap">${radar(m)}
     <div class="tmstats">${f.s.map((b,x)=>`<div class="tmst"><b class="tmsn">${STAT[x]}</b><span class="tmsb">Base ${b}</span><span class="tmtot" data-tot="${x}"></span>${slide('iv',x,31,m.iv[x],1)}${slide('ev',x,252,m.ev[x],1)}</div>`).join('')}</div></div>
     <p class="tmnote" id="tmev"></p>
@@ -157,7 +165,7 @@ function foeStats(x){const [k,level,,,,nat,evs,form,ivs]=x;if(!ivs||!nat)return 
 function tmVs(){
   const all=bosses(),sel=all.find(e=>e.key===TM.vs);
   const areas=[...new Set(all.map(e=>e.i))];
-  const pick=`<div class="tmvsbar"><select data-vs aria-label="Opponent">${opt('','Choose an opponent…',TM.vs)}${areas.map(i=>{const seen={};return `<optgroup label="${esc(TRN.areas[i].name)}">${all.filter(e=>e.i===i).map(e=>{const n=trName(e.t);seen[n]=(seen[n]||0)+1;return opt(e.key,seen[n]>1?`${n} (${seen[n]})`:n,TM.vs)}).join('')}</optgroup>`}).join('')}</select><label class="tmlv">Lv${levelSel()}</label>${TRN.diffs.length>1?`<div class="dpick">${trDiffPick(trDiff,()=>true)}</div>`:''}</div>`;
+  const pick=`<div class="tmvsbar"><select data-vs aria-label="Opponent">${opt('','Choose an opponent…',TM.vs)}${areas.map(i=>{const seen={};return `<optgroup label="${esc(TRN.areas[i].name)}">${all.filter(e=>e.i===i).map(e=>{const n=trName(e.t);seen[n]=(seen[n]||0)+1;return opt(e.key,seen[n]>1?`${n} (${seen[n]})`:n,TM.vs)}).join('')}</optgroup>`}).join('')}</select><div class="tmlv">Lv${levelBox()}</div>${TRN.diffs.length>1?`<div class="dpick">${trDiffPick(trDiff,()=>true)}</div>`:''}</div>`;
   if(!mine().length)return tmNav('vs')+pick+none;
   if(!sel)return tmNav('vs')+pick+'<div class="empty">Pick a leader, boss or rival to see how your team lines up.</div>';
   const t=sel.t;
@@ -239,7 +247,8 @@ tmRoot.addEventListener('input',e=>{
   const t=e.target;if(t.id==='tmq')return tmResults();
   if(t.dataset.move!==undefined)return comboShow(t,t.value);
   const m=TM.mons[slot()];
-  if(t.dataset.iv!==undefined){const x=+t.dataset.iv;m.iv[x]=clamp(t.value,0,31);if(t.value!==''&&+t.value!==m.iv[x])t.value=m.iv[x];tmSync('iv',x,m.iv[x],t)}
+  if(t.dataset.level!==undefined){if(t.value==='')return;TM.level=clamp(t.value,1,100);if(+t.value!==TM.level)t.value=TM.level}
+  else if(t.dataset.iv!==undefined){const x=+t.dataset.iv;m.iv[x]=clamp(t.value,0,31);if(t.value!==''&&+t.value!==m.iv[x])t.value=m.iv[x];tmSync('iv',x,m.iv[x],t)}
   else if(t.dataset.ev!==undefined){const x=+t.dataset.ev,others=m.ev.reduce((a,v,n)=>a+(n===x?0:v),0);m.ev[x]=Math.min(clamp(t.value,0,252),510-others);if(+t.value>m.ev[x])t.value=m.ev[x];tmSync('ev',x,m.ev[x],t)}
   else return;
   tmSave();tmTotals(slot());
@@ -247,7 +256,7 @@ tmRoot.addEventListener('input',e=>{
 tmRoot.addEventListener('change',e=>{
   const t=e.target,d=t.dataset,m=TM.mons[slot()];
   if(d.vs!==undefined){TM.vs=t.value;tmSave();return tmShow('vs')}
-  if(d.level!==undefined){TM.level=+t.value;tmSave();if(tmView==='vs')tmShow('vs');else tmTotals(slot());return}
+  if(d.level!==undefined){t.value=TM.level;if(tmView==='vs')setLevel(TM.level);return}
   if(d.iv!==undefined){t.value=m.iv[+d.iv];return}
   if(d.ev!==undefined){t.value=m.ev[+d.ev];return}
   if(d.move!==undefined)return;

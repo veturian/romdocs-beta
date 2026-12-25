@@ -1022,5 +1022,19 @@ header.top .brand h1.two .br{display:inline}
 .tmradar{max-width:21rem}
 .tmradar text{dominant-baseline:auto}
 .tmradar .rb{font-size:13px}.tmradar .rb.up{fill:var(--up)}.tmradar .rb.down{fill:var(--dn)}
-.tmbox label.tmlv>select{flex:none;width:5rem;margin-left:0}
-.tmvsbar .tmlv select{width:4.4rem}
+
+.tmbox .tmlv{font-size:.82rem;font-weight:700;color:var(--muted);gap:8px}
+.lvbox{position:relative;display:inline-flex}
+#teamview .lvbox input{width:3.6rem;text-align:center;border-radius:9px 0 0 9px;-moz-appearance:textfield;appearance:textfield;padding:0 4px}
+.lvbox input::-webkit-inner-spin-button,.lvbox input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.lvbtn{width:30px;height:34px;padding:0;border:1px solid var(--ctl);border-left:0;border-radius:0 9px 9px 0;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.lvbtn:hover,.lvbtn[aria-expanded="true"]{background:var(--hover)}
+.lvmenu{display:block;z-index:30;min-width:100%}
+.lvmenu[hidden]{display:none}
+#teamview .lvmenu button{justify-content:center}
+/* desktop team slots: sprite on top, centred, details under it */
+@media(min-width:700px){
+  .tmc{flex-direction:column;justify-content:center;gap:4px;padding:10px;text-align:center}
+  .tmc>img{width:128px;height:128px}
+  .tmc>span{align-items:center;width:100%}
+}
