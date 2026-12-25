@@ -8,6 +8,16 @@
  "over": {
   "KINDL": {
    "c": "Game Corner prize"
-  }
+  },
+  "ITCATS": [
+   "Items",
+   "Key Items",
+   "Battle Items",
+   "TMs & HMs",
+   "Poké Balls",
+   "Evolution Items",
+   "Held Items",
+   "Berries"
+  ]
  }
 }

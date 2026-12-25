@@ -67,6 +67,8 @@ over={n:lit(n,s) for n in ('KIND','KINDL','rodCls')}
 app=(ROOT/'src/app.js').read_text(encoding='utf-8')
 over={n:{k:v for k,v in d.items() if lit(n,app).get(k)!=v} for n,d in over.items()}
 over={n:d for n,d in over.items() if d}
+mc=re.search(r'^const ITCATS\s*=(\[.*\]);\s*$',s,re.M); ma=re.search(r'^const ITCATS\s*=(\[.*?\]);',app,re.M)
+if mc and ma and json.loads(mc[1])!=json.loads(ma[1]): over['ITCATS']=json.loads(mc[1])
 cfg={'slug':slug,'name':json.loads(one(r'\nconst HACKNAME=(.*?);\n')),'region':json.loads(one(r'\nconst REGION=(.*?);\n')),
  'version':html.unescape(one(r'<span class="ver">(.*?)</span>')),'creator':html.unescape(one(r'Hack created by <b>(.*?)</b>')),'links':links}
 if "' ft '" in s: cfg['units']='imperial'

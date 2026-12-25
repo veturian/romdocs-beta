@@ -4,5 +4,18 @@
  "region": "",
  "version": "v1.2.0",
  "creator": "dwg",
- "links": "<a class=\"dl\" href=\"https://www.hackdex.app/hack/pokemon-crystal-inheritance\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Download on </span>Hackdex</span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a><a class=\"dl dsc\" href=\"https://www.reddit.com/r/PokemonROMhacks/comments/1tyoaw9/i_made_a_custom_box_art_for_pok%C3%A9mon_crystal/\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Box</span>Art<span class=\"lg\"> Credit</span></span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>"
+ "links": "<a class=\"dl\" href=\"https://www.hackdex.app/hack/pokemon-crystal-inheritance\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Download on </span>Hackdex</span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a><a class=\"dl dsc\" href=\"https://www.reddit.com/r/PokemonROMhacks/comments/1tyoaw9/i_made_a_custom_box_art_for_pok%C3%A9mon_crystal/\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Box</span>Art<span class=\"lg\"> Credit</span></span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+ "over": {
+  "ITCATS": [
+   "Items",
+   "Key Items",
+   "Battle Items",
+   "TMs & HMs",
+   "Poké Balls",
+   "Evolution Items",
+   "Held Items",
+   "Berries",
+   "Medicine"
+  ]
+ }
 }

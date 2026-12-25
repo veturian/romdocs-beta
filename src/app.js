@@ -1,5 +1,7 @@
+const OVER=RD_CFG.over||{};
 const FTYPES={"castform_normal":[["normal"],["fire"],["water"],["ice"]],"rotom_heat":[["electric","fire"],["electric","water"],["electric","ice"],["electric","flying"],["electric","grass"]],"arceus_normal":[["normal"],["fighting"],["flying"],["poison"],["ground"],["rock"],["bug"],["ghost"],["steel"],["fire"],["water"],["grass"],["electric"],["psychic"],["ice"],["dragon"],["dark"],["fairy"]],"oricorio_baile":[["fire","flying"],["electric","flying"],["psychic","flying"],["ghost","flying"]],"silvally_normal":[["normal"],["fighting"],["flying"],["poison"],["ground"],["rock"],["bug"],["ghost"],["steel"],["fire"],["water"],["grass"],["electric"],["psychic"],["ice"],["dragon"],["dark"],["fairy"]]};
 const ITCATS=["Items","Key Items","Battle Items","TMs & HMs","Poké Balls","Evolution Items","Held Items","Berries","Mega Stones"];
+if(OVER.ITCATS)ITCATS.splice(0,ITCATS.length,...OVER.ITCATS);
 
 
 
@@ -38,8 +40,8 @@ function lvShiftWild(){if(!lvWild.length)return;const add=LV.wild[lvMode][lvStep
   lvWild.forEach(([s,i,o])=>{s[i]=add?o.replace(/\d+/g,v=>Math.min(100,+v+add)):o})}
 lvShiftWild();
 const isList=m=>m==='Static'||m==='Safari';
-const OVER=RD_CFG.over||{};Object.assign(KIND,OVER.KIND||{});
-const METHODS=['Walk','Surf','Fish','Rock Smash','Headbutt','Dive','Hidden','Safari','Static','Swarm','Special'];
+Object.assign(KIND,OVER.KIND||{});
+const METHODS=['Walk','Surf','Fish','Rock Smash','Headbutt','Dive','Hidden','Safari','Static','Swarm','Special','Roaming'];
 const mcls=m=>m==='Rock Smash'?'Rock':m;
 const rodCls={'OLD ROD':'o','GOOD ROD':'g','SUPER ROD':'s'};
 Object.assign(rodCls,OVER.rodCls||{});
@@ -360,7 +362,7 @@ function fillTypes(){const t=[...new Set(curTypes())];$('htypes').innerHTML=t.ma
 const IMP=RD_CFG.units==='imperial';
 const hgtTxt=h=>!h?'—':IMP?Math.floor(h/12)+' ft '+(h%12)+' in':(h/10).toFixed(1)+' m';
 const wgtTxt=w=>!w?'—':(w/10).toFixed(1)+(IMP?' lb':' kg');
-const HAS={co:DX.some(c=>c.co),fr:DX.some(c=>c.fr),ev:DX.some(c=>c.ev&&c.ev.some(v=>v)),ab:DX.some(c=>c.ab&&c.ab.length)};
+const SHOW={co:DX.some(c=>c.co),fr:DX.some(c=>c.fr),ev:DX.some(c=>c.ev&&c.ev.some(v=>v)),ab:DX.some(c=>c.ab&&c.ab.length)};
 function statsHtml(c){const st=c.st;let h='';
   c.s.forEach((v,i)=>{const d=st?v-st[i]:0;const bs=Math.min(v,st?st[i]:v);h+=`<div class="stat"><span>${EVN[i]}</span><em>${v}</em><div class="sbar"><i style="width:${Math.min(100,bs/160*100)}%${d?';border-radius:6px 0 0 6px':''}"></i>${d?`<u class="${d>0?'gu':'ru'}" style="left:${Math.min(100,bs/160*100)}%;width:${Math.abs(d)/160*100}%"></u>`:''}</div><span class="d ${d>0?'up':'dn'}">${d?sg(d):''}</span></div>`});
   const t=bst(c),s0=st?st.reduce((a,b)=>a+b,0):t,td=t-s0;
@@ -442,7 +444,7 @@ function entryHtml(c){
   const fm=FORMS[c.k];
   const forms=fm?`<div class="forms" id="forms">${fm.map((f,i)=>`<button type="button" class="fm" data-form="${i}" aria-pressed="${i===cur.form}">${esc(f[0])}</button>`).join('')}</div>`:'';
   const ev=c.ev.map((v,i)=>v?`+${v} ${EVN[i]}`:null).filter(Boolean);
-  const evBlock=c.mg||!HAS.ev?'':`<div class="evy"><small>EV yield</small><strong>${ev.length?ev.join(' · '):'None'}</strong></div>`;
+  const evBlock=c.mg||!SHOW.ev?'':`<div class="evy"><small>EV yield</small><strong>${ev.length?ev.join(' · '):'None'}</strong></div>`;
   const root=rootOf(c.k),hasEvo=!!(KIDS[root]&&KIDS[root].length);
   const tabs=MT.filter(([k])=>{const n=k==='lv'?c.lv:k==='tm'?c.tm:k==='egg'?c.eggm:c.tu;return n.length});
   if(!tabs.some(t=>t[0]===cur.tab))cur.tab=tabs.length?tabs[0][0]:'lv';
@@ -454,13 +456,13 @@ function entryHtml(c){
    <div class="pair"><figure><img id="sf" alt="${esc(c.n)} front sprite" src="">Front</figure><figure><img id="sb" alt="${esc(c.n)} back sprite" src="">Back</figure></div>${forms}</div>
   <div><div class="dexno">${numOf(c)}</div><div class="dxname">${esc(c.n)}</div><div class="cat">${esc(c.cat)} Pokémon</div><div class="types" id="htypes"></div>
    <p class="txt" id="htxt">${esc(c.tx)}</p>
-   <div class="facts"><div class="fact" id="hh"><b>Height</b>${hgtTxt(c.h)}</div><div class="fact" id="hw"><b>Weight</b>${wgtTxt(c.w)}</div>${HAS.co?`<div class="fact" id="hc"><b>Body color</b>${esc(c.co)}</div>`:''}<div class="fact"><b>Catch rate</b>${c.ca}</div></div>
+   <div class="facts"><div class="fact" id="hh"><b>Height</b>${hgtTxt(c.h)}</div><div class="fact" id="hw"><b>Weight</b>${wgtTxt(c.w)}</div>${SHOW.co?`<div class="fact" id="hc"><b>Body color</b>${esc(c.co)}</div>`:''}<div class="fact"><b>Catch rate</b>${c.ca}</div></div>
    ${c.bs?'<div class="note">Pokédex text, height and weight are the base form\'s.</div>':''}</div></section>
  <div class="cols">
   <section class="card statcard"><h2>Base stats</h2>${statsHtml(c)}${evBlock}</section>
-  <section class="card">${HAS.ab?`<h2>Abilities</h2>${c.ab.map(a=>`<div class="ab"><span><b>${esc(a[0])}</b>${a[2]?'<span class="hid">Hidden</span>':''}</span><span>${esc(a[1])}</span></div>`).join('')||'<div class="note">None</div>'}`:''}
-   <h2${HAS.ab?' style="margin-top:16px"':''}>Breeding and training</h2>
-   <div class="kv"><span>Egg groups</span><span>${c.eg.length?esc(c.eg.join(', ')):'—'}</span><span>Gender</span><span>${genderTxt(c.g)}</span><span>Egg cycles</span><span>${c.cy}</span><span>Growth rate</span><span>${esc(c.gr)}</span>${HAS.fr?`<span>Base friendship</span><span>${c.fr}</span>`:''}<span>Base exp</span><span>${c.ex}</span>${c.hi?`<span>Wild held item</span><span>${c.hi.map(h=>{const o=ITEMS.find(x=>x.n===h[0]);return (o?`<a class="al" href="#items/${o.k}">${esc(h[0])}</a>`:esc(h[0]))+` · ${h[1]}%`+(h[2]?`<small style="display:block">${esc(h[2])}</small>`:'')}).join('<br>')}</span>`:''}</div></section></div>
+  <section class="card">${SHOW.ab?`<h2>Abilities</h2>${c.ab.map(a=>`<div class="ab"><span><b>${esc(a[0])}</b>${a[2]?'<span class="hid">Hidden</span>':''}</span><span>${esc(a[1])}</span></div>`).join('')||'<div class="note">None</div>'}`:''}
+   <h2${SHOW.ab?' style="margin-top:16px"':''}>Breeding and training</h2>
+   <div class="kv"><span>Egg groups</span><span>${c.eg.length?esc(c.eg.join(', ')):'—'}</span><span>Gender</span><span>${genderTxt(c.g)}</span><span>Egg cycles</span><span>${c.cy}</span><span>Growth rate</span><span>${esc(c.gr)}</span>${SHOW.fr?`<span>Base friendship</span><span>${c.fr}</span>`:''}<span>Base exp</span><span>${c.ex}</span>${c.hi?`<span>Wild held item</span><span>${c.hi.map(h=>{const o=ITEMS.find(x=>x.n===h[0]);return (o?`<a class="al" href="#items/${o.k}">${esc(h[0])}</a>`:esc(h[0]))+` · ${h[1]}%`+(h[2]?`<small style="display:block">${esc(h[2])}</small>`:'')}).join('<br>')}</span>`:''}</div></section></div>
  <section class="card"><h2 style="text-align:center">Evolution</h2>${hasEvo?`<div class="chainwrap">${etree(root,c.k)}</div>`:'<p style="text-align:center;margin:0;color:var(--muted)">Does not evolve.</p>'}</section>
  <section class="card"><h2>Moves</h2>${tabs.length?`<div class="mtabs" role="tablist" id="mtabs">${tabs.map(([k,l])=>`<button class="mtab" type="button" role="tab" aria-selected="${k===cur.tab}" data-t="${k}"><span class="ml">${l}</span><span class="ms">${MSHORT[k]}</span> <small><i>(</i>${(k==='lv'?c.lv:k==='tm'?c.tm:k==='egg'?c.eggm:c.tu).length}<i>)</i></small></button>`).join('')}</div><div class="scroll" id="mv">${movesBody(c,cur.tab)}</div><div class="note">Click a move for what it does.${[c.nl,c.nt,c.nu,c.ne].some(a=>a.length)?' NEW marks a move this Pokémon does not learn in the base game.':''}</div>`:'<div class="note">No moves listed.</div>'}</section>
  <section class="card where"><h2>Where to find it</h2>${whereHtml(c)}</section>

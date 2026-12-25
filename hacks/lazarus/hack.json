@@ -9,6 +9,19 @@
   "KINDL": {
    "f": "Fishing",
    "m": "Minigame"
-  }
+  },
+  "ITCATS": [
+   "Items",
+   "Key Items",
+   "Battle Items",
+   "TMs & HMs",
+   "Poké Balls",
+   "Evolution Items",
+   "Held Items",
+   "Berries",
+   "Mega Stones",
+   "Outfits",
+   "Decorations"
+  ]
  }
 }
