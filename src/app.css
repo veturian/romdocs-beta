@@ -851,6 +851,7 @@ header.top .brand h1.two .br{display:inline}
 @media(max-width:820px){
   #trCtl .controls{column-gap:6px}
   #trCtl .controls #tq{flex:1 1 calc(100% - 4rem);width:auto}
+  #trCtl.nofilter .controls #tq{flex-basis:100%}
   #trCtl .controls #tjump{order:2;flex:1 1 100%;width:100%;max-width:none;height:32px;padding-top:0;padding-bottom:0;font-size:.85rem}
 }
 #fback:not([hidden])~#ftop{display:none}

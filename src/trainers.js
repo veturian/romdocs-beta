@@ -5,8 +5,10 @@
 const trRoot=document.getElementById('trlist'),trPage=document.getElementById('trentry');
 Object.assign(MV,Object.fromEntries(Object.entries(TRN.mv||{}).map(([k,v])=>[k,Object.assign({a:'—',pp:'—',d:'',x:''},v)])));
 let trDiff=TRN.def;
-try{const s=localStorage.getItem('trDiff'),f=TRN.diffs.find(d=>d[0]===s);if(f)trDiff=f[1]}catch(e){}
-const trDiffName=d=>(TRN.diffs.find(x=>x[1]===d)||[''])[0];
+try{const s=localStorage.getItem('trDiff-'+RD.slug),f=TRN.diffs.find(d=>d[0]===s);if(f)trDiff=f[1]}catch(e){}
+/* a hack with one difficulty shows no difficulty control or label */
+const trDiffName=d=>TRN.diffs.length>1?(TRN.diffs.find(x=>x[1]===d)||[''])[0]:'';
+if(TRN.diffs.length<2){$('trCtl').classList.add('nofilter');$('tbtn').parentNode.hidden=true}
 const trSlug=TRN.areas.map(a=>slugify(a.name));
 const monForm=m=>m[7]||0;
 const monName=m=>{const c=BYKEY[m[0]],f=monForm(m);return f&&FORMS[m[0]]?`${c.n} (${FORMS[m[0]][f][0]})`:c.n};
@@ -14,7 +16,7 @@ const monImg=m=>U((FORMS[m[0]]?FORMS[m[0]][monForm(m)][1]:SPR[m[0]])[0]);
 const monTypes=m=>{const c=BYKEY[m[0]],f=monForm(m),alt=(FALT[m[0]]||[])[f];return [...new Set((alt&&alt.t)||(FTYPES[m[0]]&&FTYPES[m[0]][f])||c.t)]};
 const monCount=n=>n+' Pokémon';
 const trSub=(t,team)=>[monCount(team.length),t.x?'Double battle':''].filter(Boolean).join(' · ');
-const trImg=t=>`<img class="tpic" loading="lazy" alt="" width="64" height="64" src="${RD.site}sprites/${t.img}.png">`;
+const trImg=t=>!t.img?'':`<img class="tpic" loading="lazy" alt="" width="64" height="64" src="${RD.site}sprites/${t.img}.png">`;
 const trRange=team=>{const l=team.map(m=>m[1]),a=Math.min(...l),b=Math.max(...l);return 'Lv '+(a===b?a:a+'–'+b)};
 const trName=t=>t.n+(t.if?' – if you chose '+t.if:'');
 const trFacts=team=>`${trRange(team)} · ${monCount(team.length)}`;
@@ -59,7 +61,7 @@ function trShow(i,j){
   const team=TRN.teams[t.d[d]];
   document.title=`${trName(t)} – ${a.name} – Pokémon ${HACKNAME}`;
   trPage.innerHTML=`<button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>
-  <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(trName(t))}</h2><small>${esc(a.name)} · ${esc(trSub(t,team))} · ${esc(trDiffName(d))}</small></span></div>
+  <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(trName(t))}</h2><small>${esc(a.name)} · ${esc([trSub(t,team),trDiffName(d)].filter(Boolean).join(' · '))}</small></span></div>
   <div class="pmons">${team.map((m,k)=>{
     const ty=monTypes(m),[,lvl,moves,item,abil,nat,evs]=m;
     const line1=[abil?esc(abil):'',item?`<b>${esc(item)}</b>`:''].filter(Boolean).join(' · ');
@@ -74,7 +76,7 @@ trPage.addEventListener('click',e=>{const b=e.target.closest('.m2');if(b)openMov
 function buildTPanel(){
   $('fpanel').innerHTML=`<div class="fsec"><h4>Difficulty</h4><div class="seg3" role="group" aria-label="Difficulty">${TRN.diffs.map(x=>`<button type="button" data-diff="${x[1]}" aria-pressed="${x[1]===trDiff}">${esc(x[0])}</button>`).join('')}</div></div><div class="ffoot"><button type="button" class="fgo" id="fgo"></button></div>`;
 }
-function trSetDiff(d){trDiff=d;try{localStorage.setItem('trDiff',trDiffName(d))}catch(e){}buildTPanel();trRender()}
+function trSetDiff(d){trDiff=d;try{localStorage.setItem('trDiff-'+RD.slug,trDiffName(d))}catch(e){}buildTPanel();trRender()}
 $('tbtn').onclick=()=>{if(!$('fpanel').hidden&&pmode==='tr')return closePanel();pmode='tr';openPanel()};
 $('tq').addEventListener('input',()=>{trRender();window.scrollTo(0,0)});
 $('tjump').onchange=e=>{const el=document.getElementById('t'+e.target.value);e.target.value='';if(el){padHdr();el.scrollIntoView()}};

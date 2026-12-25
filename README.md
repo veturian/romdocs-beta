@@ -6,7 +6,7 @@ One shared design and code, plus one data folder per hack.
 |---|---|---|
 | `src/` | Design and code for every guide (`app.css`, `app.js`, `body.html`, `router.js`, `loader.js`, `sw.js`) | Changing how all guides look or work |
 | `hacks/<slug>/hack.json` | Name, version, creator, links | A hack's header changes |
-| `hacks/<slug>/data/` | That hack's Pokédex, moves, encounters, items, info | A hack updates |
+| `hacks/<slug>/data/` | That hack's Pokédex, moves, encounters, items, info, trainers | A hack updates |
 | `sprites/` | Images, shared between hacks | Filled by the tools |
 | `tools/build.py` | Builds the site into `_site/` (not committed) | |
 | `tools/extract.py` | Turns an old single-file guide into hack data | Moving a guide over |
@@ -16,3 +16,23 @@ One shared design and code, plus one data folder per hack.
 `extract.py --shared` also overwrites `src/` from the page given. It was used once, on Unbound, to create `src/`; don't pass it again.
 
 The site publishes from GitHub Actions once the repo is public and Pages is set to "GitHub Actions".
+
+## One format for every guide
+
+The look lives only in `src/`. A hack folder holds facts, never styling. When a developer asks for
+something not to be shown, add it to `"hide"` in that hack's `hack.json`; the build removes the data.
+
+`"hide"` accepts: `trainers`, `items`, `info`, `trainer.moves`, `trainer.held`, `trainer.ability`,
+`trainer.nature`, `trainer.evs`.
+
+A tab with no data hides itself. A hack with one difficulty shows no difficulty control.
+
+## Trainers
+
+- Areas are numbered in play order. Trainer cards show sprite, name, level range and Pokémon count.
+- Card styles, set by each trainer's `k`: `gym` gold, `elite` purple (Elite Four and Champion),
+  `rival` blue, `boss` red (villain admins, leaders and bosses), empty for everyone else.
+- A rival fight that depends on the starter is one card with an "If you chose X" row per team
+  (`if` = the player's starter, `o` = which fight).
+- A trainer's page shows level, types, ability, held item, nature, EVs, lead order and moves.
+  Whatever a hack does not set is left off.

@@ -16,6 +16,28 @@ av=h.hexdigest()[:8]
 for f in ('app.css','app.js','trainers.js','router.js','loader.js'): shutil.copy(R/'src'/f,OUT/'assets'/f)
 shutil.copy(R/'src/sw.js',OUT/'sw.js'); shutil.copytree(R/'sprites',OUT/'sprites'); shutil.copytree(R/'src/img',OUT/'assets/img')
 urls=[]; guides=[]
+# Every guide looks the same. A hack may only switch things off, with "hide" in its hack.json.
+HIDE_TABS={'trainers','items','info'}
+HIDE_MON={'moves':2,'held':3,'ability':4,'nature':5,'evs':6}   # position in a trainer's Pokémon
+ROLES={'','gym','elite','rival','boss'}                        # the only card styles (see app.css)
+def apply_hide(D,hide,slug):
+    bad=[h for h in hide if h not in HIDE_TABS and h.removeprefix('trainer.') not in HIDE_MON]
+    assert not bad,'%s: unknown "hide" value %s'%(slug,bad)
+    if 'trainers' in hide: D['TRN']=None
+    if 'items' in hide: D['ITEMS'],D['ITIMG']=[],[]
+    if 'info' in hide: D['INFO']=[]
+    for h in hide:
+        i=HIDE_MON.get(h.removeprefix('trainer.'))
+        if h.startswith('trainer.') and D['TRN']:
+            for team in D['TRN']['teams']:
+                for m in team: m[i]=[] if i==2 else None
+    return hide
+def check_trainers(T,slug):
+    if not T: return
+    for a in T['areas']:
+        for t in a['tr']:
+            assert t.get('k','') in ROLES,'%s: %s has unknown card style %r'%(slug,t['n'],t['k'])
+            assert len(t['d'])==4 or len(t['d'])>max(x[1] for x in T['diffs']),'%s: %s difficulty list'%(slug,t['n'])
 def table(head,rows):
     return '<table><tr>'+''.join('<th>%s</th>'%E_(x) for x in head)+'</tr>'+''.join('<tr>'+''.join('<td>%s</td>'%x for x in r)+'</tr>' for r in rows)+'</table>' if rows else ''
 for hd in sorted((R/'hacks').iterdir()):
@@ -23,8 +45,14 @@ for hd in sorted((R/'hacks').iterdir()):
     D={}; dh=hashlib.sha1(av.encode())
     for f in sorted((hd/'data').glob('*.json')): D.update(json.loads(f.read_text(encoding='utf-8'))); dh.update(f.read_bytes())
     dh.update((hd/'hack.json').read_bytes()); v=dh.hexdigest()[:10]
+    D.setdefault('TRN',None)
+    hide=apply_hide(D,cfg.get('hide',[]),slug)
+    check_trainers(D['TRN'],slug)
     out=OUT/slug; (out/'data').mkdir(parents=True)
-    for f in (hd/'data').glob('*.json'): shutil.copy(f,out/'data'/f.name)
+    for f in (hd/'data').glob('*.json'):
+        part=json.loads(f.read_text(encoding='utf-8'))
+        (out/'data'/f.name).write_text(json.dumps({k:D[k] for k in part},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+    if not (out/'data/trainers.json').exists(): (out/'data/trainers.json').write_text('{"TRN":null}')
     MV=D['MV']; DX=D['DX']; DATA=D['DATA']; ITEMS=D['ITEMS']
     seen={}; aslug=[]
     for a in DATA:
@@ -77,7 +105,7 @@ for hd in sorted((R/'hacks').iterdir()):
         ty='/'.join(t.title() for t in c['t']); ab=', '.join(a[0] for a in c['ab'])
         page('pokemon/%s/'%mslug[c['k']],'%s – %s'%(c['n'],name),'%s in %s: %s type, stats, abilities, moves and where to find it.'%(c['n'],name,ty),
              '<h2>%s</h2><p>%s type. Abilities: %s.</p>%s%s%s'%(E_(c['n']),E_(ty),E_(ab),stats,loc,lv))
-    if 'TRN' in D:
+    if D['TRN']:
         TRN=D['TRN']; dn={c['k']:c['n'] for c in DX}
         for a in TRN['areas']:
             for t in a['tr']:
@@ -97,8 +125,8 @@ for hd in sorted((R/'hacks').iterdir()):
         page('items/%s/'%o['k'],'%s location – %s'%(o['n'],name),'Where to get %s in %s.'%(o['n'],name),
              '<h2>%s</h2><p>%s</p>%s'%(E_(o['n']),E_(o['d']),table(['Area','Details'],[[E_(l[0]),E_(l[3])] for l in o['loc']])))
     if D['INFO']: page('info/','Info – '+name,'Game information for %s.'%name,'<h2>Info</h2><p>%s</p>'%', '.join(E_(x['t']) for x in D['INFO']))
-    used=set(D['IM'])|set(D['ITIMG'])|{t['img'] for a in D.get('TRN',{}).get('areas',[]) for t in a['tr']}
-    files=[slug+'/index.html']+[slug+'/data/%s?v=%s'%(f.name,v) for f in (hd/'data').glob('*.json')]+['assets/%s?v=%s'%(f,av) for f in ('app.css','app.js','trainers.js','router.js','loader.js')]+['assets/img/'+p.name for p in sorted((R/'src/img').iterdir())]+['sprites/%s.png'%x for x in sorted(used)]
+    used=set(D['IM'])|set(D['ITIMG'])|{t['img'] for a in (D['TRN'] or {}).get('areas',[]) for t in a['tr'] if t.get('img')}
+    files=[slug+'/index.html']+[slug+'/data/%s?v=%s'%(f.name,v) for f in (out/'data').glob('*.json')]+['assets/%s?v=%s'%(f,av) for f in ('app.css','app.js','trainers.js','router.js','loader.js')]+['assets/img/'+p.name for p in sorted((R/'src/img').iterdir())]+['sprites/%s.png'%x for x in sorted(used)]
     (out/'files.json').write_text(json.dumps({'v':v,'files':files}))
     guides.append((slug,name,cfg['version']))
 home='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>ROMDocs beta</title></head><body style="font-family:system-ui;padding:2rem"><h1>ROMDocs beta</h1><ul>%s</ul></body></html>'%''.join('<li><a href="%s/">%s</a> %s</li>'%(s,E_(n),E_(vv)) for s,n,vv in guides)
