@@ -63,7 +63,8 @@ const present=new Set(DATA.flatMap(a=>a.rows.map(r=>r.m)));
 const TYPES=['fighting','psychic','poison','dragon','ghost','dark','ground','fire','fairy','water','flying','normal','rock','electric','bug','grass','ice','steel'];
 const EVS=[['HP','HP'],['Atk','Attack'],['Def','Defense'],['SpA','Sp. Atk'],['SpD','Sp. Def'],['Spe','Speed']];
 const selM=new Set(),selT=new Set(),selE=new Set();
-const cap=t=>t[0].toUpperCase()+t.slice(1);
+/* a hack may show a type under another name (window.TL) */
+const cap=t=>{if(window.TL)t=TL(t);return t[0].toUpperCase()+t.slice(1)};
 const filtering=()=>selT.size>0||selE.size>0;
 function spMatch(n){if(!filtering())return true;const d=DEX[n];if(!d)return false;if(selT.size&&![...selT].every(t=>d.t.includes(t)))return false;if(selE.size&&!(d.e&&d.e.some(x=>selE.has(x[0]))))return false;return true}
 function rowSpecies(r){return isList(r.m)?r.d.map(s=>s[0]):cellsOf(r).flatMap(speciesNames)}
@@ -75,7 +76,7 @@ function buildPanel(){
   const ms=METHODS.filter(m=>present.has(m)).map(m=>`<button type="button" class="chip${selM.has(m)?' on':''}" data-m="${m}" data-f="m" data-v="${m}" aria-pressed="${selM.has(m)}">${m}</button>`);
   const ts=TYPES.map(t=>`<button type="button" class="ftype${selT.has(t)?' on':''}" data-f="t" data-v="${t}" title="${cap(t)}" aria-label="${cap(t)}" aria-pressed="${selT.has(t)}"><span class="ty ty-${t}"></span></button>`);
   const es=EVS.map(([k,n])=>`<button type="button" class="fev${selE.has(k)?' on':''}" data-f="e" data-v="${k}" title="${n}" aria-pressed="${selE.has(k)}">${k}</button>`);
-  $('fpanel').innerHTML=`<div class="fsec"><h4>Method</h4>${lines(ms,4)}</div><div class="fsec"><h4>Type</h4>${lines(ts,6,'t')}</div><div class="fsec"><h4>EV yield</h4>${lines(es,3,'e')}</div><div class="ffoot"><button type="button" class="fclr" id="fclr">Clear all</button><button type="button" class="fgo" id="fgo"></button></div>`;
+  $('fpanel').innerHTML=`<div class="fsec"><h4>Method</h4>${lines(ms,4)}</div><div class="fsec"><h4>Type</h4>${lines(ts,6,'t')}</div>${SHOW.ev?`<div class="fsec"><h4>EV yield</h4>${lines(es,3,'e')}</div>`:''}<div class="ffoot"><button type="button" class="fclr" id="fclr">Clear all</button><button type="button" class="fgo" id="fgo"></button></div>`;
 }
 let lastAreas=0;
 function placePanel(){const p=$('fpanel');const hb=document.querySelector('header.top').getBoundingClientRect().bottom;
@@ -195,7 +196,7 @@ buildWild();
 
 /* evolution graph */
 const KIDS={},PAR={},MPAR={};
-EDGES.forEach(e=>{(KIDS[e.a]=KIDS[e.a]||[]).push(e);if(e.mg)MPAR[e.b]=e;else(PAR[e.b]=PAR[e.b]||[]).push(e)});
+EDGES.forEach(e=>{if(e.a===e.b)return;/* a species listed as evolving into itself would loop forever */(KIDS[e.a]=KIDS[e.a]||[]).push(e);if(e.mg)MPAR[e.b]=e;else(PAR[e.b]=PAR[e.b]||[]).push(e)});
 function rootOf(k){for(let i=0;i<20;i++){if(MPAR[k]){k=MPAR[k].a;continue}const p=PAR[k];if(!p)return k;k=p[0].a}return k}
 function enode(k,cur){const c=BYKEY[k];const inner=`<img loading="lazy" alt="" src="${U(SPR[k][0])}"><b>${esc(c.n)}</b><small>${numOf(c)}</small>`;
   return k===cur?`<div class="node now${c.mg?' mega':''}" aria-current="true">${inner}</div>`:`<a class="node${c.mg?' mega':''}" href="#dex/${k}">${inner}</a>`}
@@ -206,10 +207,9 @@ function etree(k,cur){const kids=KIDS[k]||[];let h='<div class="tn'+(kids.length
 // a chart still wider than its card after the normal layout gets the stacked one
 function fitChain(){document.querySelectorAll('#dex .chainwrap').forEach(w=>{w.classList.remove('stk','stk1');if(w.clientWidth&&w.scrollWidth>w.clientWidth)w.classList.add('stk');if(w.clientWidth&&w.scrollWidth>w.clientWidth)w.classList.add('stk1')})}
 function evoWords(t){
-  const u=/^Use (.+)$/.exec(t);if(u)return 'with '+(/^[AEIOU]/.test(u[1])?'an ':'a ')+u[1];
   const one=s=>{let m;
     if((m=/^Lv\. (\d+)(.*)$/.exec(s)))return 'at Lv. '+m[1]+m[2];
-    if((m=/^Use (.+)$/.exec(s)))return 'with a '+m[1];
+    if((m=/^Use (.+)$/.exec(s)))return 'with '+(/^[AEIOU]/.test(m[1])?'an ':'a ')+m[1];
     if(s==='Trade')return 'by trading it';
     if((m=/^Trade holding (.+)$/.exec(s)))return 'by trading it while it holds '+m[1];
     if((m=/^Trade for (.+)$/.exec(s)))return 'by trading it for a '+m[1];
@@ -342,7 +342,7 @@ $('dbtn').onclick=()=>{if(!$('fpanel').hidden&&pmode==='dex')return closePanel()
 
 /* ---------- entry page ---------- */
 const KN={p:'Physical',s:'Special',o:'Status'};
-const T=t=>`<span class="t" style="background:${TC[t]}${t==='bird'?';color:#34405e;box-shadow:inset 0 0 0 1px #b9c3de':''}">${t}</span>`;
+const T=t=>`<span class="t" style="background:${TC[t]}${t==='bird'?';color:#34405e;box-shadow:inset 0 0 0 1px #b9c3de':''}">${window.TL?TL(t):t}</span>`;
 const K=k=>`<img class="k" alt="${KN[k]}" title="${KN[k]}" src="${U(KIC[k])}">`;
 const tpChip=t=>`<span class="tp"><span class="ty ty-${t}"></span>${cap(t)}</span>`;
 const sg=n=>(n>0?'+':'−')+Math.abs(n);
@@ -371,7 +371,7 @@ function fillTypes(){const t=[...new Set(curTypes())];$('htypes').innerHTML=t.ma
 const IMP=RD_CFG.units==='imperial';
 const hgtTxt=h=>!h?'—':IMP?Math.floor(h/12)+' ft '+(h%12)+' in':(h/10).toFixed(1)+' m';
 const wgtTxt=w=>!w?'—':(w/10).toFixed(1)+(IMP?' lb':' kg');
-const SHOW={co:DX.some(c=>c.co),fr:DX.some(c=>c.fr),ev:DX.some(c=>c.ev&&c.ev.some(v=>v)),ab:DX.some(c=>c.ab&&c.ab.length)};
+const SHOW={co:DX.some(c=>c.co),fr:DX.some(c=>c.fr),ev:DX.some(c=>c.ev&&c.ev.some(v=>v)),ab:DX.some(c=>c.ab&&c.ab.length),br:DX.some(c=>c.eg&&c.eg.length)};
 function statsHtml(c){const st=c.st;let h='';
   c.s.forEach((v,i)=>{const d=st?v-st[i]:0;const bs=Math.min(v,st?st[i]:v);h+=`<div class="stat"><span>${EVN[i]}</span><em>${v}</em><div class="sbar"><i style="width:${Math.min(100,bs/160*100)}%${d?';border-radius:6px 0 0 6px':''}"></i>${d?`<u class="${d>0?'gu':'ru'}" style="left:${Math.min(100,bs/160*100)}%;width:${Math.abs(d)/160*100}%"></u>`:''}</div><span class="d ${d>0?'up':'dn'}">${d?sg(d):''}</span></div>`});
   const t=bst(c),s0=st?st.reduce((a,b)=>a+b,0):t,td=t-s0;
@@ -486,8 +486,8 @@ function entryHtml(c){
  <div class="cols">
   <section class="card statcard"><h2>Base stats</h2>${statsHtml(c)}${evBlock}</section>
   <section class="card">${SHOW.ab?`<h2>Abilities</h2>${c.ab.map(a=>`<div class="ab"><span><b>${esc(a[0])}</b>${a[2]?'<span class="hid">Hidden</span>':''}</span><span>${esc(a[1])}</span></div>`).join('')||'<div class="note">None</div>'}`:''}
-   <h2${SHOW.ab?' style="margin-top:16px"':''}>Breeding and training</h2>
-   <div class="kv"><span>Egg groups</span><span>${c.eg.length?esc(c.eg.join(', ')):'—'}</span><span>Gender</span><span>${genderTxt(c.g)}</span><span>Egg cycles</span><span>${c.cy}</span><span>Growth rate</span><span>${esc(c.gr)}</span>${SHOW.fr?`<span>Base friendship</span><span>${c.fr}</span>`:''}<span>Base exp</span><span>${c.ex}</span>${c.hi?`<span>Wild held item</span><span>${c.hi.map(h=>{const o=ITEMS.find(x=>x.n===h[0]);return (o?`<a class="al" href="#items/${o.k}">${esc(h[0])}</a>`:esc(h[0]))+` · ${h[1]}%`+(h[2]?`<small style="display:block">${esc(h[2])}</small>`:'')}).join('<br>')}</span>`:''}</div></section></div>
+   <h2${SHOW.ab?' style="margin-top:16px"':''}>${SHOW.br?'Breeding and training':'Training'}</h2>
+   <div class="kv">${SHOW.br?`<span>Egg groups</span><span>${c.eg.length?esc(c.eg.join(', ')):'—'}</span><span>Gender</span><span>${genderTxt(c.g)}</span><span>Egg cycles</span><span>${c.cy}</span>`:''}<span>Growth rate</span><span>${esc(c.gr)}</span>${SHOW.fr?`<span>Base friendship</span><span>${c.fr}</span>`:''}<span>Base exp</span><span>${c.ex}</span>${c.hi?`<span>Wild held item</span><span>${c.hi.map(h=>{const o=ITEMS.find(x=>x.n===h[0]);return (o?`<a class="al" href="#items/${o.k}">${esc(h[0])}</a>`:esc(h[0]))+` · ${h[1]}%`+(h[2]?`<small style="display:block">${esc(h[2])}</small>`:'')}).join('<br>')}</span>`:''}</div></section></div>
  <section class="card"><h2 style="text-align:center">Evolution</h2>${hasEvo?`<div class="chainwrap">${etree(root,c.k)}</div>`:'<p style="text-align:center;margin:0;color:var(--muted)">Does not evolve.</p>'}</section>
  <section class="card"><h2>Moves</h2>${tabs.length?`<div class="mtabs" role="tablist" id="mtabs">${tabs.map(([k,l])=>`<button class="mtab" type="button" role="tab" aria-selected="${k===cur.tab}" data-t="${k}"><span class="ml">${l}</span><span class="ms">${MSHORT[k]}</span> <small><i>(</i>${(k==='lv'?c.lv:k==='tm'?c.tm:k==='td'?c.td||[]:k==='egg'?c.eggm:c.tu).length}<i>)</i></small></button>`).join('')}</div><div class="scroll" id="mv">${movesBody(c,cur.tab)}</div><div class="note">Click a move for what it does.${[c.nl,c.nt,c.nu,c.ne].some(a=>a.length)?' NEW marks a move this Pokémon does not learn in the base game.':''}</div>`:'<div class="note">No moves listed.</div>'}</section>
  <section class="card where"><h2>Where to find it</h2>${whereHtml(c)}</section>
