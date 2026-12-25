@@ -34,6 +34,7 @@ A tab with no data hides itself. A hack with one difficulty shows no difficulty 
   `rival` blue, `boss` red (villain admins, leaders and bosses), empty for everyone else.
 - A rival fight that depends on the starter is one card with an "If you chose X" row per team
   (`if` = the player's starter, `o` = which fight).
+- A trainer's page has Back and the difficulty buttons pinned on one row.
 - A trainer's page shows, per Pokémon: level and types, then one slim table (position, nature,
   ability, held item, EVs, IVs), then moves. A table row is left off only when the hack has no
   such fact anywhere.

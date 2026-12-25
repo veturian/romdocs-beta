@@ -68,11 +68,13 @@ function trRender(){
 }
 
 function trShow(i,j){
+  trAt=[i,j];
   const a=TRN.areas[i],t=a.tr[j];
   const d=t.d[trDiff]!=null?trDiff:TRN.diffs.find(x=>t.d[x[1]]!=null)[1];
   const team=TRN.teams[t.d[d]];
   document.title=`${trName(t)} – ${a.name} – Pokémon ${HACKNAME}`;
-  trPage.innerHTML=`<button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>
+  const seg=TRN.diffs.length<2?'':`<div class="seg3" role="group" aria-label="Difficulty">${TRN.diffs.map(x=>`<button type="button" data-diff="${x[1]}" aria-pressed="${x[1]===d}"${t.d[x[1]]==null?' disabled':''}>${esc(x[0])}</button>`).join('')}</div>`;
+  trPage.innerHTML=`<div class="tbar${seg?'':' solo'}"><button class="dback" id="trback" type="button" aria-label="Back to Trainers"><span>←</span> Back<em> to Trainers</em></button>${seg}</div>
   <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(trName(t))}</h2><small>${esc(a.name)} · ${esc([trSub(t,team),trDiffName(d)].filter(Boolean).join(' · '))}</small></span></div>
   <div class="pmons">${team.map((m,k)=>{
     const ty=monTypes(m),[,lvl,moves]=m;
@@ -81,7 +83,13 @@ function trShow(i,j){
     <div class="mg2">${moves.map(id=>{const v=MV[id];return `<button type="button" class="m2" data-m="${id}" style="border-left-color:${TC[v.t]}" title="${cap(v.t)}"><b>${esc(v.n)}</b><span>${v.p}</span>${K(v.k)}</button>`}).join('')}</div></article>`}).join('')}</div>`;
   $('trback').onclick=()=>{RT.go('#tr')};
 }
-trPage.addEventListener('click',e=>{const b=e.target.closest('.m2');if(b)openMove(b.dataset.m)});
+let trAt=[0,0];
+/* switching difficulty on a trainer's page keeps you on that page, at the same spot */
+trPage.addEventListener('click',e=>{
+  const m=e.target.closest('.m2');if(m)return openMove(m.dataset.m);
+  const b=e.target.closest('.tbar [data-diff]');if(!b)return;
+  const y=window.scrollY;trSetDiff(+b.dataset.diff);trShow(...trAt);window.scrollTo(0,y);
+});
 
 function buildTPanel(){
   $('fpanel').innerHTML=`<div class="fsec"><h4>Difficulty</h4><div class="seg3" role="group" aria-label="Difficulty">${TRN.diffs.map(x=>`<button type="button" data-diff="${x[1]}" aria-pressed="${x[1]===trDiff}">${esc(x[0])}</button>`).join('')}</div></div><div class="ffoot"><button type="button" class="fgo" id="fgo"></button></div>`;
