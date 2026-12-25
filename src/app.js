@@ -19,8 +19,12 @@ const NODN=DATA.every(a=>a.rows.every(r=>r.n==='same'));
 const PARTS=DAYPARTS.length?DAYPARTS.map(x=>x[0]):['Day','Night'];
 const PTAG={Morning:['m','🌅 Morning'],Day:['d','☀️ Day'],Evening:['e','🌇 Evening'],Night:['n','🌙 Night']};
 const ptag=l=>{const p=PTAG[l]||['o',l];return `<span class="tag ${p[0]}">${p[1]}</span>`};
+/* day part hours: one button beside "Jump to area" that opens a small list */
+if(DAYPARTS.length){const s=document.getElementById('jump'),w=document.createElement('span');w.className='dpwrap';
+  w.innerHTML=`<button id="dpbtn" class="fbtn" type="button" aria-expanded="false" aria-controls="dppop">🕒 Times</button><div id="dppop" hidden>${DAYPARTS.map(x=>`<div>${ptag(x[0])}<span>${x[1]}</span></div>`).join('')}</div>`;
+  s.after(w);const b=w.firstChild,p=w.lastChild,set=o=>{p.hidden=!o;b.setAttribute('aria-expanded',o)};
+  b.onclick=()=>set(p.hidden);document.addEventListener('click',e=>{if(!w.contains(e.target))set(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})}
 const cellsOf=r=>r.g?r.g.map(x=>x[1]):r.n==='same'?[r.d]:[r.d,r.n];
-const DPNOTE=DAYPARTS.length?`<div class="dpnote"><b>Day parts:</b> ${DAYPARTS.map(x=>x[0]+' '+x[1]).join(' · ')}</div>`:'';
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
 // chips + jump
@@ -97,7 +101,7 @@ function render(){
       return `<div class="row ${mcls(r.m)}${sep?' subsep':''}${r.g?' g'+r.g.length:''}"${r.g?` style="--cols:${r.g.length}"`:''}>${meth}${cells}</div>`}).join('');
     html+=`<section class="area k-${a.kind}" id="a${i}"><div class="alabel"><span>${hl(a.name,ts)}</span><span class="num">${KIND[a.kind]}</span></div><div class="arows">${rows}</div></section>`;
   });
-  main.innerHTML=html?DPNOTE+html:'<div class="empty">No encounters match those filters.</div>';
+  main.innerHTML=html?html:'<div class="empty">No encounters match those filters.</div>';
   $('count').textContent=`${shownAreas} area${shownAreas===1?'':'s'} · ${shownRows} row${shownRows===1?'':'s'}`;
   syncFilterUI(shownAreas);
 }
@@ -109,7 +113,7 @@ $('fsm').onclick=()=>{if(si>0){si--;applyFs()}};
 $('fsp').onclick=()=>{if(si<SIZES.length-1){si++;applyFs()}};
 function padHdr(){document.documentElement.style.scrollPaddingTop=(document.querySelector('header.top').offsetHeight+8)+'px'}
 window.addEventListener('resize',padHdr);window.addEventListener('load',padHdr);padHdr();
-$('top').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
 let theme;try{theme=localStorage.getItem('theme')}catch(e){}
 if(theme!=='dark'&&theme!=='light')theme=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
 function applyTheme(){document.documentElement.dataset.theme=theme;$('theme').textContent=theme==='dark'?'☀️':'🌙';$('theme').setAttribute('aria-label',theme==='dark'?'Switch to light theme':'Switch to dark theme');$('theme').title=$('theme').getAttribute('aria-label');try{localStorage.setItem('theme',theme)}catch(e){}}
@@ -244,7 +248,12 @@ function buildDPanel(){
   const ts=TYPES.map(t=>`<button type="button" class="ftype${dxs.types.has(t)?' on':''}" data-df="t" data-v="${t}" title="${cap(t)}" aria-label="${cap(t)}" aria-pressed="${dxs.types.has(t)}"><span class="ty ty-${t}"></span></button>`);
   const ms=METHODS.filter(m=>present.has(m)).map(m=>`<button type="button" class="chip${dxs.m.has(m)?' on':''}" data-m="${m}" data-df="m" data-v="${m}" aria-pressed="${dxs.m.has(m)}">${m}</button>`);
   const es=EVA.map((k,i)=>`<button type="button" class="fev${dxs.ev.has(i)?' on':''}" data-df="e" data-v="${i}" title="${EVN[i]}" aria-pressed="${dxs.ev.has(i)}">${k}</button>`);
-  $('fpanel').innerHTML=`<div class="fsec"><h4>Type</h4>${lines(ts,6,'t')}</div><div class="fsec"><h4>Where it appears</h4>${lines(ms,4)}</div><div class="fsec"><h4>EV yield</h4>${lines(es,3,'e')}</div><div class="ffoot"><button type="button" class="fclr" id="fclr">Clear all</button><button type="button" class="fgo" id="fgo"></button></div>`}
+  $('fpanel').innerHTML=`<div class="fsec"><h4>Type</h4>${lines(ts,6,'t')}</div><div class="fsec"><h4>Where it appears</h4>${lines(ms,4)}</div><div class="fsec"><h4>EV yield</h4>${lines(es,3,'e')}</div><div class="ffoot"><button type="button" class="fclr" id="fclr">Clear all</button><button type="button" class="fgo" id="fgo"></button></div>`;
+  /* phones: sort order and direction live here instead of the control row */
+  $('fpanel').insertAdjacentHTML('afterbegin',`<div class="fsec fsort"><h4>Sort</h4><div><select id="psort" class="sel" aria-label="Sort by">${$('dsort').innerHTML}</select><button id="pdir" class="fbtn" type="button" aria-label="Reverse sort direction"></button></div></div>`);
+  $('psort').value=$('dsort').value;$('pdir').textContent=$('ddir').textContent;
+  $('psort').onchange=()=>{$('dsort').value=$('psort').value;$('dsort').onchange();$('pdir').textContent=$('ddir').textContent};
+  $('pdir').onclick=ev=>{ev.stopPropagation();$('ddir').onclick();$('pdir').textContent=$('ddir').textContent}}
 let dLast=0;
 function dxSync(n){dLast=n;
   $('dtags').innerHTML=[...dxs.mv].map(v=>`<span class="tagc">Move: ${esc(v)}<button type="button" data-mv="${esc(v)}" aria-label="Remove ${esc(v)}">×</button></span>`).join('');const c=dxs.types.size+dxs.m.size+dxs.ev.size;const b=$('dbadge');b.textContent=c;b.hidden=!c;

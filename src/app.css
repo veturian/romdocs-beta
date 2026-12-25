@@ -724,3 +724,86 @@ html[data-theme=dark] .Swarm{background:#4f3d18}html[data-theme=dark] .Swarm>.me
 html[data-theme=dark] .Special{background:#342f5c}html[data-theme=dark] .Special>.meth{background:#453d80}
 .when{grid-column:1/-1;font-size:.82em}.when summary{cursor:pointer;text-decoration:underline}
 .when ol{list-style:none;margin:.35rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(7.6rem,1fr));gap:.15rem .6rem}
+
+/* the title only breaks onto two lines when the script finds it cannot fit */
+header.top .brand h1 .br{display:none}
+header.top .brand h1.two .br{display:inline}
+/* floating back-to-top arrow at every width, once scrolled down */
+#ftop.show{display:block}
+/* the back button stays under the pinned header */
+#dex .dback{position:sticky;top:calc(var(--mtop,0px) + 8px);z-index:15;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+@media(max-width:820px){
+  /* sections move to a bar along the bottom */
+  :root{--tabh:calc(61px + env(safe-area-inset-bottom,0px))}
+  header.top{backdrop-filter:none}
+  .htabs{position:fixed;left:0;right:0;bottom:0;z-index:35;height:var(--tabh);box-sizing:border-box;margin:0;gap:4px;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--ctl);align-items:stretch}
+  .htabs .htab{flex:1;flex-direction:column;gap:2px;min-height:0;margin:0;padding:2px;border:0;border-radius:10px;background:none;font-size:11px}
+  .htabs .htab::after{content:attr(data-s)}
+  .htabs .htab[aria-selected="true"]{background:rgba(214,169,63,.24);box-shadow:none}
+  body{padding-bottom:var(--tabh)}
+  .mnav{bottom:var(--tabh)}
+  #ftop{bottom:calc(var(--tabh) + 12px)}
+  body:has(#dex:not([hidden]) #dxentry:not([hidden])) #ftop{bottom:calc(var(--tabh) + var(--navh) + 10px)}
+}
+@media(max-width:640px){
+  /* compact Pokedex: sprite with the name under it */
+  #dex #dgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #dex #dgrid .dc{display:flex;flex-direction:column;align-items:stretch;background:var(--tint,var(--hover))}
+  html[data-theme=dark] #dex #dgrid .dc{background:color-mix(in srgb,var(--tint,#888) 34%,var(--card))}
+  #dex #dgrid .pic{background:none;border:0;padding:4px 2px 0}
+  #dex #dgrid .pic .no,#dex #dgrid .types,#dex #dgrid .mgtag{display:none}
+  #dex #dgrid .dbody{flex:1;display:flex;align-items:center;justify-content:center;padding:0 2px 6px;min-width:0;text-align:center}
+  #dex #dgrid .nm{justify-content:center;min-width:0}
+  #dex #dgrid .nm b{font-size:.68rem;line-height:1.15;color:#1c1c1c}
+  html[data-theme=dark] #dex #dgrid .nm b{color:var(--ink)}
+  #dex #dgrid .sv{top:3px;right:3px;font-size:.65rem;padding:0 4px}
+}
+@media(max-width:359px){#dex #dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* slim back bar, as wide as the cards under it */
+#dex .dback{align-self:stretch;width:100%;box-sizing:border-box;gap:6px;padding:6px 14px;font-size:.88rem;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--ctl);box-shadow:0 2px 8px rgba(0,0,0,.14)}
+#dex .dback span{font-size:1rem}
+#dex .dback:hover{filter:none;background:var(--hover)}
+.fsort{display:none}
+@media(max-width:820px){
+  .fsort{display:block}
+  .fsort>div{display:flex;gap:8px}
+  .fsort select{flex:1;min-width:0}
+  #dexCtl .controls #dsort,#dexCtl .controls #ddir{display:none}
+  #dexCtl .controls #dcount{flex:1 1 0;min-width:0;margin-left:auto;align-self:center;text-align:right}
+  /* one-dex hacks: no second row at all */
+  #dexCtl:has(#dmode[hidden]) #dcount{display:none}
+}
+@media(max-width:820px){
+  /* second control row on every tab: one slim control, as wide as the cards */
+  #dmode{display:flex;width:100%;height:32px}
+  #dmode:not([hidden]){display:flex}
+  #dexCtl .controls #dmode button{flex:1;padding:0;font-size:.85rem}
+  #dexCtl .controls #dcount,#encCtl #count,#itCtl #icount{display:none}
+  #encCtl .controls #jump,#itCtl .controls #ijump{order:2;flex:1 1 100%;width:100%;max-width:none;height:32px;padding-top:0;padding-bottom:0;font-size:.85rem}
+}
+/* phone Dex cards carry no numbers */
+@media(max-width:640px){#dex #dgrid .sv{display:none}}
+@media(max-width:820px){
+  #encCtl .controls{column-gap:6px}
+  #encCtl .controls #q{order:0;flex:1 1 calc(100% - 4rem);min-width:0;width:auto}
+  #encCtl .controls .fgrp{order:1}
+}
+
+.dpwrap{position:relative;display:inline-flex;flex:none}
+#dpbtn{white-space:nowrap}
+#dppop{position:absolute;top:calc(100% + 6px);right:0;z-index:25;min-width:15rem;background:var(--card);color:var(--ink);border:1px solid var(--ctl);border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.22);padding:4px 12px;font-size:.85rem}
+#dppop[hidden]{display:none}
+#dppop>div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;white-space:nowrap}
+#dppop>div+div{border-top:1px solid var(--line)}
+@media(max-width:820px){
+  #encCtl .controls #jump{flex:1 1 0;width:0;min-width:0}
+  #encCtl .controls .dpwrap{order:3}
+  #dpbtn{height:32px;padding:0 10px;font-size:.85rem}
+}
+
+/* the same coloured labels the encounter tables use, kept tight */
+#dppop{min-width:0;padding:5px 8px;font-size:.78rem}
+#dppop>div{align-items:center;gap:10px;padding:2px 0}
+#dppop>div+div{border-top:0}
+#dppop .tag{flex:1;margin:0;text-align:left;line-height:1.5}
