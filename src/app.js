@@ -39,7 +39,7 @@ if(LV&&LV.wild){
 function lvShiftWild(){if(!lvWild.length)return;const add=LV.wild[lvMode][lvStep];
   lvWild.forEach(([s,i,o])=>{s[i]=add?o.replace(/\d+/g,v=>Math.min(100,+v+add)):o})}
 lvShiftWild();
-const isList=m=>m==='Static'||m==='Safari';
+const isList=m=>m==='Static'||m==='Safari'||m==='Roaming';
 Object.assign(KIND,OVER.KIND||{});
 const METHODS=['Walk','Surf','Fish','Rock Smash','Headbutt','Dive','Hidden','Safari','Static','Swarm','Special','Roaming'];
 const mcls=m=>m==='Rock Smash'?'Rock':m;
@@ -236,13 +236,12 @@ const dterms=()=>dxs.q.toLowerCase().split(/\s+/).filter(Boolean);
 const allForms=c=>FALT[c.k]?FALT[c.k].map(o=>Object.assign({},c,o)):[c];
 const dtext=c=>c._tx||(c._tx=(c.n+' '+allForms(c).map(f=>f.t.join(' ')+' '+f.ab.map(a=>a[0]).join(' ')).join(' ')).toLowerCase());
 const MVID={};Object.entries(MV).forEach(([id,m])=>(MVID[m.n]||(MVID[m.n]=[])).push(id));
-const FG=window.FGROUPS||[],ALTSEC=new Set(FG.flatMap(a=>a.k.slice(1)));
+const FG=window.FGROUPS||[],gBase=a=>a.b||a.k[0],ALTSEC=new Set(FG.flatMap(a=>a.k.filter(k=>k!==gBase(a))));
 const mvSet=c=>c._mv||(c._mv=new Set(allForms(c).flatMap(f=>[...f.lv.map(r=>r[1]),...f.tm.map(r=>r[1]),...(f.td||[]).map(r=>r[1]),...f.tu,...f.eggm])));
 const knows=(c,n)=>MVID[n].some(i=>mvSet(c).has(i));
 function dxOk(c,ts){
-  if(ALTSEC.has(c.k))return false;
   if(![...dxs.mv].every(n=>knows(c,n)))return false;
-  if(dxs.c&&(c.mg||caught.has(c.k)!==(dxs.c==='got')))return false;
+  if(dxs.c&&(c.mg||caught.has(ctK(c.k))!==(dxs.c==='got')))return false;
   if(!ts.every(t=>dtext(c).includes(t)))return false;
   if(dxs.types.size&&!allForms(c).some(f=>[...dxs.types].every(t=>f.t.includes(t))))return false;
   if(dxs.m.size&&![...dxs.m].some(m=>WM[c.k]&&WM[c.k].has(m)))return false;
@@ -255,7 +254,7 @@ const CTALL=DX.filter(c=>!c.mg&&!ALTSEC.has(c.k)).length;
 /* the hack's own Poké Ball icon; hacks without item icons get a tick */
 const BALL=(()=>{const o=ITEMS.find(x=>x.n==='Poké Ball');return o&&ITIMG[o.im]?`<img class="ctico" alt="" src="${RD.site}sprites/${ITIMG[o.im]}.png">`:'<span class="ctico tick" aria-hidden="true">✓</span>'})();
 /* a form shown as its own entry is caught as its base Pokémon */
-const ctK=k=>{const a=FG.find(a=>a.k.includes(k));return a?a.k[0]:k};
+const ctK=k=>{const a=FG.find(a=>a.k.includes(k));return a?gBase(a):k};
 function ctBtn(b,k){const on=caught.has(ctK(k));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Caught: ':'Mark as caught: ')+BYKEY[k].n)}
 function ctBar(){const n=caught.size,p=Math.floor(n/CTALL*100);
   $('ctnum').textContent=`Caught ${n} of ${CTALL}`;$('ctpct').textContent=(n&&!p?'<1':p)+'%';$('ctfill').style.width=n/CTALL*100+'%'}
@@ -270,19 +269,22 @@ function ctClear(b){
   b.classList.remove('armed');b.textContent='Clear all caught';b.disabled=true;ctPaint();dxRender()
 }
 addEventListener('storage',e=>{if(e.key!==CTKEY)return;caught.clear();try{JSON.parse(e.newValue||'[]').forEach(k=>caught.add(k))}catch(x){}ctPaint();if(dxs.c)dxRender()});
-const CARDS=DX.map((c,i)=>{const a=document.createElement('a');a.className='dc';a.href='#dex/'+c.k;a.style.setProperty('--tint',TCOL[c.t[0]]);
+const CARDS=DX.map((c,i)=>{if(ALTSEC.has(c.k))return null;const a=document.createElement('a');a.className='dc';a.href='#dex/'+c.k;a.style.setProperty('--tint',TCOL[c.t[0]]);
   a.innerHTML=`<div class="pic"><img loading="lazy" alt="" src="${U(SPR[c.k][0])}"><span class="no">${dno(c.no)}</span></div><div class="dbody"><div class="nm"><b></b>${c.mg?`<span class="mgtag">${c.tg}</span>`:''}</div><div class="types"></div></div><span class="sv" hidden></span>`;
   const el=document.createElement('div');el.className='dcw';el.append(a);let mark=null;
   if(!c.mg){mark=document.createElement('button');mark.type='button';mark.className='ctm';mark.dataset.ct=c.k;mark.innerHTML=BALL;el.append(mark);el.classList.add('can')}
-  return {c,i,el,mark,no:a.querySelector('.no'),b:a.querySelector('b'),ty:a.querySelector('.types'),sv:a.querySelector('.sv')}});
+  const g=FG.find(a=>gBase(a)===c.k);
+  return {c,i,el,mark,a,base:c,mem:g?[...new Set([c.k,...g.k])].map(k=>BYKEY[k]):[c],img:a.querySelector('img'),no:a.querySelector('.no'),b:a.querySelector('b'),ty:a.querySelector('.types'),sv:a.querySelector('.sv')}}).filter(Boolean);
+function cardShow(x,c){if(x.c===c)return;x.c=c;x.a.href='#dex/'+c.k;x.a.style.setProperty('--tint',TCOL[c.t[0]]);x.img.src=U(SPR[c.k][0])}
+const cardName=x=>(window.CARDN||{})[x.c.k]||(x.mem.length>1&&x.c===x.base?x.c.n.replace(/ \(.*\)$/,''):x.c.n);
 function dxRender(){
   const ts=dterms(),f=$('dsort').value;
-  const list=CARDS.filter(x=>dxOk(x.c,ts));
+  const list=CARDS.filter(x=>{const m=x.mem.find(c=>dxOk(c,ts));if(!m)return false;cardShow(x,m);return true});
   list.sort((a,b)=>{let r;
-    if(f==='dex')r=(a.c.no||1e9)-(b.c.no||1e9)||a.i-b.i;else if(f==='name')r=a.c.n.localeCompare(b.c.n)||a.i-b.i;else r=dval(a.c,f)-dval(b.c,f);
+    if(f==='dex')r=(a.c.no||1e9)-(b.c.no||1e9)||a.i-b.i;else if(f==='name')r=cardName(a).localeCompare(cardName(b))||a.i-b.i;else r=dval(a.c,f)-dval(b.c,f);
     if(f==='dex'||f==='name')return ddesc?-r:r;
     return (ddesc?-r:r)||(a.c.no||1e9)-(b.c.no||1e9)||a.i-b.i});
-  list.forEach(x=>{x.b.innerHTML=hl(x.c.n,ts);x.no.textContent=numOf(x.c);
+  list.forEach(x=>{x.b.innerHTML=hl(cardName(x),ts);x.no.textContent=numOf(x.c);
     x.ty.innerHTML=[...new Set(x.c.t)].map(t=>`<span class="tp"><span class="ty ty-${t}"></span>${hl(cap(t),ts)}</span>`).join('');
     if(f==='dex'||f==='name')x.sv.hidden=true;else{x.sv.hidden=false;x.sv.textContent=dval(x.c,f)}});
   $('dgrid').replaceChildren(...list.map(x=>x.el));
@@ -358,7 +360,9 @@ function shinySet(img,s,back,shiny){const idx=back?s[1]:s[0];if(!shiny){img.src=
     cx.putImageData(d,0,0);const url=cv.toDataURL();shCache.set(key,url);img.src=url};
   im.src=U(idx)}
 function fillForm(){const c=BYKEY[cur.k],x=Object.assign({tx:c.tx,h:c.h,w:c.w,co:c.co},FORMS[cur.k]&&FORMS[cur.k][cur.form][2]);
-  $('htxt').textContent=x.tx;$('hh').lastChild.textContent=hgtTxt(x.h);$('hw').lastChild.textContent=wgtTxt(x.w);if($('hc'))$('hc').lastChild.textContent=x.co}
+  $('htxt').textContent=x.tx;$('hh').lastChild.textContent=hgtTxt(x.h);$('hw').lastChild.textContent=wgtTxt(x.w);if($('hc'))$('hc').lastChild.textContent=x.co;
+  // notes that differ by form
+  const w=E.querySelector('.where');if(w&&((window.HOWTO||{})[cur.k]||{}).form)w.innerHTML='<h2>Where to find it</h2>'+whereHtml(curC())}
 function fillSprites(){const gn=$('gnd');if(gn){gn.hidden=!genOn();gn.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.g===1)===cur.fem))}const s=sprSet();shinySet($('sf'),s,0,cur.shiny);shinySet($('sb'),s,1,cur.shiny)}
 const curC=()=>Object.assign({},BYKEY[cur.k],FALT[cur.k]&&FALT[cur.k][cur.form]);
 function curTypes(){if(FALT[cur.k])return curC().t;const c=BYKEY[cur.k];return (FTYPES[cur.k]&&FTYPES[cur.k][cur.form])||c.t}
@@ -415,7 +419,7 @@ function breedLine(c){const dc=RD_CFG.breeding;if(!dc||c.mg||inWild(c.k))return 
   return `Breed <a href="#dex/${p}">${esc(BYKEY[p].n)}</a>${alone(p)?' with <a href="#dex/ditto">Ditto</a>':''}${baby&&c.k===root?` holding a ${esc(baby)}`:''}.`}
 
 function whereHtml(c){
-  const fi=cur.k===c.k?cur.form:0;const w=(FALT[c.k]?WILD[c.k+'#'+fi]||(Object.keys(FNAME).some(n=>NAMEKEY[n]===c.k)?null:WILD[c.k+'#0']):WILD[c.k])||[];let h='';
+  const fi=cur.k===c.k?cur.form:0,tw=((window.HOWTO||{})[c.k]||{}).twin;const w=tw&&!WILD[c.k]?(WILD[tw]||[]).filter(e=>!isList(e.m)):(FALT[c.k]?WILD[c.k+'#'+fi]||(Object.keys(FNAME).some(n=>NAMEKEY[n]===c.k)?null:WILD[c.k+'#0']):WILD[c.k])||[];let h='';
   const cell=x=>x==null?'<span class="dim">Not listed</span>':x.fish?x.fish.map(([rod,p,l])=>`<div><span class="rod ${rodCls[rod]}">${rod}</span> ${p}%${l?` (${l})`:''}</div>`).join(''):x.map(([p,l])=>`<div>${p}%${l?` (${l})`:''}</div>`).join('');
   if(w.length){
     const NODN=w.every(e=>isList(e.m)||(e.g?e.g.every(x=>x[1])&&new Set(e.g.map(x=>JSON.stringify(x[1]))).size===1:e.n==='same'));
@@ -429,13 +433,16 @@ function whereHtml(c){
       if(e.g)return `<tr>${area}${meth}<td colspan="2">${e.g.filter(x=>x[1]).map(([ls,c])=>`<div><span class="both" style="margin:0 6px 0 0">${esc(ls.join(' · '))}</span>${cell(c)}</div>`).join('')}</td></tr>`;
       return `<tr>${area}${meth}<td data-l="Day">${cell(e.d)}</td><td data-l="Night">${cell(e.n)}</td></tr>`}).join('')+'</table></div>'}
   if(!w.length&&(OVER.ROAMONLY||[]).includes(c.k))return h+'<p style="margin:0">Roaming</p>';
-  const pre=[],egg=breedLine(c);
+  const pre=[],egg=breedLine(c),how=(window.HOWTO||{})[c.k]||{};
   if(c.mg){const e=MPAR[c.k];if(e){const vm=/^(Mega Evolve|Primal Reversion|Ultra Burst) /.exec(e.t);pre.push(`${vm?vm[1]:'Change'} <a href="#dex/${e.a}">${esc(BYKEY[e.a].n)}</a> ${esc(e.t.replace(/^(Mega Evolve|Primal Reversion|Ultra Burst) /,''))}.`)}}
   else(PAR[c.k]||[]).filter(e=>!FALT[c.k]||!e.fb||e.fb.includes(fi)).forEach(e=>pre.push(`Evolve <a href="#dex/${e.a}">${esc(BYKEY[e.a].n)}</a> ${esc(evoWords(e.t))}.`));
   if((OVER.ROAM||{})[c.k])pre.push(OVER.ROAM[c.k].replace(/\.$/,''));
+  if(how.pre)pre.push(...how.pre);
   if(egg)pre.push(egg);
-  if(!w.length)h+=`<p style="margin:0">${c.mg||(OVER.ROAM||{})[c.k]?'':'Not found in the wild. '}${pre.length?pre.join(' Or: '):'No wild or evolution source.'}</p>`;
+  if(how.where)h+=how.where;
+  else if(!w.length)h+=`<p style="margin:0">${c.mg||(OVER.ROAM||{})[c.k]?'':'Not found in the wild. '}${pre.length?pre.join(' Or: '):'No wild or evolution source.'}</p>`;
   else if(pre.length)h+=`<p style="margin:10px 0 0">Or: ${pre.join(' Or: ')}</p>`;
+  [...(how.note||[]),(how.form||[])[fi],...(how.post||[])].forEach(t=>{if(t)h+=`<p style="margin:10px 0 0">${t}</p>`});
   return h}
 /*RD-JS*/
 // national dex order whatever order the data is in (forms stay after their base); entries with no number go last
@@ -449,10 +456,18 @@ addEventListener('resize',()=>{fitName();navSize()});if(document.fonts)document.
 let mcKey='';function fitMoves(){const t=document.querySelector('#info .itab.mc');if(!t||!t.parentElement.clientWidth)return;const k=t.parentElement.clientWidth+'/'+getComputedStyle(document.documentElement).fontSize;if(k===mcKey)return;mcKey=k;t.classList.remove('stack');if(t.getBoundingClientRect().width>t.parentElement.clientWidth+1)t.classList.add('stack')}
 if(window.ResizeObserver&&document.getElementById('info'))new ResizeObserver(()=>requestAnimationFrame(fitMoves)).observe(document.getElementById('info'));
 /*END-RD-JS*/
+// forms that are separate entries: one row of buttons, each opening that entry (optionally at one of its sprite forms)
+function altHtml(a,c){return `<div class="forms" id="forms" role="group" aria-label="Forms">${a.k.map((k,i)=>{const f=a.i?a.i[i]:0;return `<button type="button" class="fm" data-alt="${k}" data-fi="${f}" aria-pressed="${k===c.k&&(!a.i||f===cur.form)}">${esc(a.l[i])}</button>`}).join('')}</div>`}
+// form picker: labels written "Group|Option" get a two-step picker
+function formsHtml(fm){
+  const btn=(f,i,l)=>`<button type="button" class="fm" data-form="${i}" aria-pressed="${i===cur.form}">${esc(l)}</button>`;
+  if(!fm[0][0].includes('|'))return `<div class="forms" id="forms">${fm.map((f,i)=>btn(f,i,f[0])).join('')}</div>`;
+  const sp=f=>f[0].split('|'),g0=sp(fm[cur.form])[0],gs=[...new Set(fm.map(f=>sp(f)[0]))];
+  return `<div id="forms"><div class="forms" role="group" aria-label="Form group">${gs.map(g=>`<button type="button" class="fm" data-fg="${esc(g)}" aria-pressed="${g===g0}">${esc(g)}</button>`).join('')}</div><div class="forms" role="group" aria-label="${esc(g0)} forms" style="margin-top:6px">${fm.map((f,i)=>sp(f)[0]===g0?btn(f,i,sp(f)[1]):'').join('')}</div></div>`}
 function entryHtml(c){
   const fm=FORMS[c.k];
   const alt=FG.find(a=>a.k.includes(c.k));
-  const forms=alt?`<div class="forms" id="forms">${alt.k.map((k,i)=>`<button type="button" class="fm" data-alt="${k}" aria-pressed="${k===c.k}">${esc(alt.l[i])}</button>`).join('')}</div>`:fm?`<div class="forms" id="forms">${fm.map((f,i)=>`<button type="button" class="fm" data-form="${i}" aria-pressed="${i===cur.form}">${esc(f[0])}</button>`).join('')}</div>`:'';
+  const forms=alt?altHtml(alt,c):fm?formsHtml(fm):'';
   const ev=c.ev.map((v,i)=>v?`+${v} ${EVN[i]}`:null).filter(Boolean);
   const evBlock=c.mg||!SHOW.ev?'':`<div class="evy"><small>EV yield</small><strong>${ev.length?ev.join(' · '):'None'}</strong></div>`;
   const root=rootOf(c.k),hasEvo=!!(KIDS[root]&&KIDS[root].length);
@@ -485,7 +500,14 @@ E.addEventListener('click',e=>{
   const gbt=e.target.closest('[data-g]');if(gbt){cur.fem=gbt.dataset.g==='1';fillSprites();return}
       if(e.target.closest('#star')){const b=$('star');cur.shiny=!cur.shiny;b.setAttribute('aria-pressed',cur.shiny);fillSprites();return}
   const ab_=e.target.closest('[data-alt]');
-  if(ab_){if(ab_.dataset.alt!==cur.k)RT.go('#dex/'+ab_.dataset.alt);return}
+  if(ab_){const k=ab_.dataset.alt,f=+ab_.dataset.fi||0;
+    if(k!==cur.k)RT.go('#dex/'+k+(f?'/'+f:''));
+    else if(f!==cur.form){cur.form=f;E.querySelectorAll('[data-alt]').forEach(x=>x.setAttribute('aria-pressed',x===ab_));fillSprites();fillTypes();fillForm()}
+    return}
+  const gg=e.target.closest('[data-fg]');
+  if(gg){const fm=FORMS[cur.k],sp=f=>f[0].split('|'),opt=sp(fm[cur.form])[1];
+    let i=fm.findIndex(f=>sp(f)[0]===gg.dataset.fg&&sp(f)[1]===opt);if(i<0)i=fm.findIndex(f=>sp(f)[0]===gg.dataset.fg);
+    cur.form=i;$('forms').outerHTML=formsHtml(fm);fillSprites();fillTypes();fillForm();return}
   const fb=e.target.closest('[data-form]');
   if(fb){cur.form=+fb.dataset.form;if(FALT[cur.k]){redraw();return}E.querySelectorAll('[data-form]').forEach(x=>x.setAttribute('aria-pressed',x===fb));fillSprites();fillTypes();fillForm();return}
   const mt=e.target.closest('.mtab');
@@ -593,7 +615,7 @@ function itSub(o,ts){
   if(!hit.length)hit=o.loc.filter(l=>{const t=itLocText(l).toLowerCase();return ts.some(x=>t.includes(x))});
   if(!hit.length)return '';
   const more=hit.length>2?` +${hit.length-2} more`:'';
-  return '<small>'+hit.slice(0,2).map(l=>esc(l[0]+' · '+KINDL[l[2]]+(l[3]&&l[2]!=='p'&&l[2]!=='s'?' '+l[3]:''))).join('<br>')+more+'</small>'}
+  return '<small>'+hit.slice(0,2).map(l=>esc((l[0]?l[0]+' · ':'')+KINDL[l[2]]+(l[3]&&l[2]!=='p'&&l[2]!=='s'?' '+l[3]:''))).join('<br>')+more+'</small>'}
 function itRender(){
   const ts=iterms();let html='',n=0;const cats=[];
   ITCATS.forEach((cn,ci)=>{
@@ -608,9 +630,9 @@ $('iq').oninput=itRender;
 $('ijump').onchange=e=>{if(e.target.value==='')return;const el=document.getElementById('ic'+e.target.value);if(el)el.scrollIntoView({behavior:'smooth'});e.target.value=''};
 function itWhere(o){
   const rows=o.loc.map(l=>{
-    const hk=l[2]==='p'?(DX.find(x=>x.n===l[0])||{}).k:'';const area=l[1]>=0?`<a class="al" href="#enc/${l[1]}">${esc(l[0])}</a>`:hk?`<a class="al" href="#dex/${hk}">${esc(l[0])}</a>`:esc(l[0]);
+    const hk=l[2]==='p'?(DX.find(x=>x.n===l[0])||{}).k:'';const area=l[1]>=0?`<a class="al" href="#enc/${l[1]}">${esc(l[0])}</a>`:hk?`<a class="al" href="#dex/${hk}">${esc(l[0])}</a>`:l[0]?esc(l[0]):'—';
     let det='';
-    if(l[2]==='s'){const cm=/^(.*?)\s*-\s*(\$)?([\d,]+)( Coins)?$/.exec(l[3]||''),pp=l[5]||o.pr;det=cm&&(cm[2]||cm[4])&&!l[5]?`Costs ${cm[2]||''}${(+cm[3].replace(/,/g,'')).toLocaleString('en-US')}${cm[4]||''}`+(cm[1]?' · '+esc(cm[1]):''):l[5]?(l[3]?`${esc(l[3])} - $${pp.toLocaleString('en-US')}`:`Costs $${pp.toLocaleString('en-US')}`):/coins|\$/i.test(l[3])?esc(l[3]):[pp?`Costs $${pp.toLocaleString('en-US')}`:'',esc(l[3])].filter(Boolean).join(' · ')}
+    if(l[2]==='s'){const cm=/^(.*?)\s*-\s*(\$)?([\d,]+)( Coins)?$/.exec(l[3]||''),pp=l[5]||o.pr;det=/^(\$[\d,]+|[\d,]+ ?(BP|Coins)\b)/i.test(l[3]||'')&&!l[5]?'Costs '+esc(l[3]):cm&&(cm[2]||cm[4])&&!l[5]?`Costs ${cm[2]||''}${(+cm[3].replace(/,/g,'')).toLocaleString('en-US')}${cm[4]||''}`+(cm[1]?' · '+esc(cm[1]):''):l[5]?(l[3]?`${esc(l[3])} - $${pp.toLocaleString('en-US')}`:`Costs $${pp.toLocaleString('en-US')}`):/coins|\$/i.test(l[3])?esc(l[3]):[pp?`Costs $${pp.toLocaleString('en-US')}`:'',esc(l[3])].filter(Boolean).join(' · ')}
     else if(l[2]==='p')det=esc(l[3]);
     else if(l[2]==='g'||l[2]==='h'||l[2]==='b')det=esc(l[3]);
     else det=esc(l[3]);
