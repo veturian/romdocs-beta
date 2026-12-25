@@ -37,6 +37,18 @@ let trStart='';
 try{trStart=localStorage.getItem('trStart-'+RD.slug)||''}catch(e){}
 const trVariants=(a,t)=>a.tr.map((v,j)=>({t:v,j})).filter(v=>v.t.if&&v.t.o===t.o&&v.t.d[trDiff]!=null);
 const trTop=team=>Math.max(...team.map(m=>m[1]));
+/* Everyone with the same `p` is one person: all their battles are on one page, weakest first.
+   For a starter-dependent rival that means the battles for one starter. */
+const trPeople={};
+TRN.areas.forEach((a,i)=>a.tr.forEach((t,j)=>{if(t.p)(trPeople[t.p]=trPeople[t.p]||[]).push({t,i,j})}));
+const trEntries=(i,j)=>{const t=TRN.areas[i].tr[j];return t.p?trPeople[t.p].filter(e=>!t.if||e.t.if===t.if):[{t,i,j}]};
+/* battles with the very same teams (a later rematch copy) are shown once, naming both places */
+function trBattles(entries,d){
+  const by=new Map();
+  entries.forEach(e=>{if(e.t.d[d]==null)return;const sig=e.t.d.join()+'|'+e.t.x;
+    if(!by.has(sig))by.set(sig,{t:e.t,refs:[],team:TRN.teams[e.t.d[d]]});by.get(sig).refs.push(e)});
+  return [...by.values()].sort((x,y)=>trTop(x.team)-trTop(y.team)||x.refs[0].i-y.refs[0].i||x.refs[0].j-y.refs[0].j);
+}
 
 function trRender(){
   const words=$('tq').value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -51,17 +63,15 @@ function trRender(){
     });
     if(!found.length)return;
     /* lowest to highest by the strongest Pokémon; on a tie leaders, bosses and rivals come after everyone else */
-    const units=[],fights=new Set();
+    const units=[],done=new Set();
     found.forEach(f=>{
-      let all=[f],link=f;
-      if(f.t.if){
-        if(fights.has(f.t.o))return;fights.add(f.t.o);
-        const hits=found.filter(v=>v.t.if&&v.t.o===f.t.o);
-        link=hits.find(v=>v.t.if===trStart)||hits[0];
-        all=trVariants(a,f.t).map(v=>({...v,team:TRN.teams[v.t.d[trDiff]]}));
-      }
-      const mons=all.flatMap(v=>v.team),sizes=all.map(v=>v.team.length),lo=Math.min(...sizes),hi=Math.max(...sizes);
-      units.push({t:link.t,j:link.j,top:trTop(mons),last:link.t.k?1:0,facts:`${trRange(mons)} · ${lo===hi?monCount(lo):lo+'–'+monCount(hi)}`});
+      const who=f.t.p||'#'+f.j; if(done.has(who))return; done.add(who);
+      const hits=found.filter(v=>(v.t.p||'#'+v.j)===who), start=(hits.find(v=>v.t.if===trStart)||hits[0]).t.if;
+      const mine=hits.filter(v=>v.t.if===start);
+      const first=trBattles(trEntries(i,mine[0].j).filter(e=>e.i===i),trDiff)[0];
+      const link=first.refs.find(r=>mine.some(v=>v.j===r.j))||mine[0];
+      const n=trBattles(trEntries(i,link.j),trDiff).length;
+      units.push({t:link.t,j:link.j,top:trTop(first.team),last:link.t.k?1:0,facts:trFacts(first.team)+(n>1?' · '+n+' battles':'')});
     });
     units.sort((x,y)=>x.top-y.top||x.last-y.last);
     n+=units.length;
@@ -75,23 +85,36 @@ function trRender(){
   padHdr();
 }
 
+function trMon(m,k,t){
+  const ty=monTypes(m),[,lvl,moves]=m;
+  return `<article class="pm"><a class="ph" href="#dex/${m[0]}${monForm(m)?'/'+monForm(m):''}"><span class="ps" style="background:color-mix(in srgb,${TC[ty[0]]} 28%,var(--card))"><img alt="" width="60" height="60" src="${monImg(m)}"></span><span class="pi"><span class="pl"><b>${esc(monName(m))}</b><span>Lv ${lvl}</span></span><span class="ty2">${ty.map(x=>`<i style="background:${TC[x]}">${x}</i>`).join('')}</span></span></a>
+    ${trTable(m,k,t)}
+    <div class="mg2">${moves.map(id=>{const v=MV[id];return `<button type="button" class="m2" data-m="${id}" style="border-left-color:${TC[v.t]}" title="${cap(v.t)}"><b>${esc(v.n)}</b><span>${v.p}</span>${K(v.k)}</button>`}).join('')}</div></article>`;
+}
 function trShow(i,j){
   trAt=[i,j];
-  const a=TRN.areas[i],t=a.tr[j];
-  const d=t.d[trDiff]!=null?trDiff:TRN.diffs.find(x=>t.d[x[1]]!=null)[1];
-  const team=TRN.teams[t.d[d]];
+  const a=TRN.areas[i],t=a.tr[j],all=trEntries(i,j);
+  const has=x=>all.some(e=>e.t.d[x]!=null);
+  const d=has(trDiff)?trDiff:TRN.diffs.find(x=>has(x[1]))[1];
+  const battles=trBattles(all,d),one=battles.length===1;
   const vars=t.if?trVariants(a,t):[];
   const who=vars.length<2?'':`<span class="dpick spick"><button type="button" class="sbtn" aria-haspopup="true" aria-expanded="false">If you chose ${esc(t.if)} <i aria-hidden="true">▾</i></button><span class="dmenu" role="menu" hidden>${vars.map(v=>`<button type="button" role="menuitemradio" data-start="${v.j}" aria-checked="${v.j===j}">${esc(v.t.if)}</button>`).join('')}</span></span>`;
   document.title=`${trName(t)} – ${a.name} – Pokémon ${HACKNAME}`;
-  const pick=TRN.diffs.length<2?'':`<div class="dpick"><button type="button" class="dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${esc(trDiffName(d))}">${SWORDS}</button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===d}"${t.d[x[1]]==null?' disabled':''}>${esc(x[0])}</button>`).join('')}</div></div>`;
+  const pick=TRN.diffs.length<2?'':`<div class="dpick"><button type="button" class="dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${esc(trDiffName(d))}">${SWORDS}</button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===d}"${has(x[1])?'':' disabled'}>${esc(x[0])}</button>`).join('')}</div></div>`;
+  const places=b=>[...new Set(b.refs.map(r=>TRN.areas[r.i].name))].join(' and ');
+  const sub=one?[places(battles[0]),trSub(battles[0].t,battles[0].team),trDiffName(d)]:[battles.length+' battles',trDiffName(d)];
   trPage.innerHTML=`<div class="tbar"><button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>${pick}</div>
-  <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(who?t.n:trName(t))}</h2>${who}<small>${esc(a.name)} · ${esc([trSub(t,team),trDiffName(d)].filter(Boolean).join(' · '))}</small></span></div>
-  <div class="pmons">${team.map((m,k)=>{
-    const ty=monTypes(m),[,lvl,moves]=m;
-    return `<article class="pm"><a class="ph" href="#dex/${m[0]}${monForm(m)?'/'+monForm(m):''}"><span class="ps" style="background:color-mix(in srgb,${TC[ty[0]]} 28%,var(--card))"><img alt="" width="60" height="60" src="${monImg(m)}"></span><span class="pi"><span class="pl"><b>${esc(monName(m))}</b><span>Lv ${lvl}</span></span><span class="ty2">${ty.map(x=>`<i style="background:${TC[x]}">${x}</i>`).join('')}</span></span></a>
-    ${trTable(m,k,t)}
-    <div class="mg2">${moves.map(id=>{const v=MV[id];return `<button type="button" class="m2" data-m="${id}" style="border-left-color:${TC[v.t]}" title="${cap(v.t)}"><b>${esc(v.n)}</b><span>${v.p}</span>${K(v.k)}</button>`}).join('')}</div></article>`}).join('')}</div>`;
+  <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(who?t.n:trName(t))}</h2>${who}<small>${esc(sub.filter(Boolean).join(' · '))}</small></span></div>
+  ${battles.map((b,x)=>`${one?'':`<h3 class="bh"${b.refs.some(r=>r.i===i&&r.j===j)?' data-here':''}>Battle ${x+1}<small>${esc([places(b),b.t.x?'Double battle':''].filter(Boolean).join(' · '))}</small></h3>`}
+  <div class="pmons">${b.team.map((m,k)=>trMon(m,k,b.t)).join('')}</div>`).join('')}`;
   $('trback').onclick=()=>{RT.go('#tr')};
+}
+/* opened from a later battle's card: start at that battle, just under the pinned bar */
+function trFocus(){
+  const h=trPage.querySelector('.bh[data-here]');
+  if(!h||h===trPage.querySelector('.bh'))return;
+  const bar=trPage.querySelector('.tbar');
+  window.scrollBy({top:h.getBoundingClientRect().top-(parseFloat(getComputedStyle(bar).top)||0)-bar.offsetHeight-8,behavior:'instant'});
 }
 let trAt=[0,0];
 const SWORDS='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.500 18 3h3v3l-3.5 3.500M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>';

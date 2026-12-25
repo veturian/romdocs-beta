@@ -409,7 +409,7 @@ function route(){
   setTabs(next);
   if(next==='tList'){document.title='Pokémon '+HACKNAME+' – Trainers';trRender();padHdr();
     const el=p[1]&&document.getElementById('t'+(+p[1]));if(el){$('tq').value='';trRender();setTimeout(()=>{padHdr();document.getElementById('t'+(+p[1])).scrollIntoView()},0)}else window.scrollTo(0,mem.tr)}
-  else if(next==='tEntry'){padHdr();trShow(+p[1],+p[2]);window.scrollTo(0,0)}
+  else if(next==='tEntry'){padHdr();trShow(+p[1],+p[2]);window.scrollTo(0,0);trFocus()}
   else if(next==='enc'){
     document.title='Pokémon '+HACKNAME+' Documentation & Wiki – Pokédex, Locations, Items';
     if(p[1]!==undefined&&p[1]!==''&&DATA[+p[1]]){selM.clear();selT.clear();selE.clear();$('q').value='';render();padHdr();
