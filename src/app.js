@@ -643,3 +643,11 @@ let q=0;const go=()=>{if(!q)q=requestAnimationFrame(()=>{q=0;fit()})};
 new MutationObserver(go).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
 addEventListener('resize',go);addEventListener('hashchange',go);if(document.fonts)document.fonts.ready.then(go);go()})();
+
+/* iPhone Safari: when its toolbar slides back in it can sit on top of anything pinned to the bottom.
+   --under is how much of the page's bottom edge is covered, and the pinned bars move up by that much. */
+(()=>{const vv=window.visualViewport;if(!vv)return;let was=0;
+  const set=()=>{let g=Math.round(window.innerHeight-vv.height-vv.offsetTop);
+    if(vv.scale>1.15||g<1||g>160)g=0; /* zoomed in, or the keyboard is up: leave things alone */
+    if(g===was)return;was=g;document.documentElement.style.setProperty('--under',g+'px');if(view==='atlas'&&window.atlasSize)atlasSize()};
+  vv.addEventListener('resize',set);vv.addEventListener('scroll',set);addEventListener('scroll',set,{passive:true});set()})();

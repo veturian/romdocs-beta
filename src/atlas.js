@@ -2,7 +2,7 @@
    One zoomable map for every hack that has map data (data/atlas.json), loaded when first opened. */
 let atlasApp=null,atlasLoading=null;
 window.atlasSize=function(){
-  const h=document.querySelector('header.top'),t=document.querySelector('.htabs');const top=Math.max(0,h.getBoundingClientRect().bottom),bar=getComputedStyle(t).position==='fixed'?t.offsetHeight:0;
+  const h=document.querySelector('header.top'),t=document.querySelector('.htabs');const top=Math.max(0,h.getBoundingClientRect().bottom),bar=getComputedStyle(t).position==='fixed'?window.innerHeight-t.getBoundingClientRect().top:0;
   document.getElementById('atlas').style.height=Math.max(320,window.innerHeight-top-bar)+'px'};
 window.atlasEnter=function(){
   if(atlasApp)return atlasApp.enter();
