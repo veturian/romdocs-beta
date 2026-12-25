@@ -1,7 +1,7 @@
 
 <header class="top"><div class="bar">
   <div class="titlerow"><div class="left"><div class="brand"><a class="hb" href="{{HOME}}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>All hacks</span></a><h1>Pokémon {{NAME}}<span class="ver">{{VERSION}}</span><small>Pokédex and Wild Encounters Guide</small></h1><img class="rd-seal" alt="" width="38" height="38" src="{{UP}}assets/img/5cf91f3b24.png"></div></div><div class="right"><div class="credit"><span class="by">Hack created by <b>{{CREATOR}}</b></span>{{LINKS}}</div><div class="tools"><div class="fs" role="group" aria-label="Text size"><button id="fsm" title="Smaller text" aria-label="Smaller text">A−</button><button id="fsp" title="Larger text" aria-label="Larger text">A+</button></div><button id="theme" class="tbtn" title="Switch light/dark mode">🌙 Dark</button></div></div></div>
-  <div class="htabs" role="tablist" aria-label="Sections"><button id="tabdex" class="htab" data-s="Dex" role="tab" type="button" aria-selected="true" aria-label="Pokédex" title="Pokédex"><span class="tl">Pokédex</span><img class="ti" alt="" width="24" height="24" src="{{UP}}assets/img/546f8a06a3.png"></button><button id="tabenc" class="htab" data-s="Wild" role="tab" type="button" aria-selected="false" aria-label="Wild Encounters" title="Wild Encounters"><span class="tl">Wild Encounters</span><img class="ti" alt="" width="24" height="24" src="{{UP}}assets/img/42623bc736.png"></button><button id="tabitems" class="htab" data-s="Items" role="tab" type="button" aria-selected="false" aria-label="Items" title="Items"><span class="tl">Items</span><img class="ti" alt="" width="24" height="24" src="{{UP}}assets/img/0bb3e736e2.png"></button><button id="tabinfo" class="htab" data-s="Info" role="tab" type="button" aria-selected="false" aria-label="Info" title="Info"><span class="tl">Info</span><svg class="ti" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="7.4" r="1.5" fill="currentColor"/><rect x="10.8" y="10.4" width="2.4" height="7" rx="1" fill="currentColor"/></svg></button></div>
+  <div class="htabs" role="tablist" aria-label="Sections"><button id="tabdex" class="htab" data-s="Dex" role="tab" type="button" aria-selected="true" aria-label="Pokédex" title="Pokédex"><span class="tl">Pokédex</span><img class="ti" alt="" width="24" height="24" src="{{UP}}assets/img/546f8a06a3.png"></button><button id="tabenc" class="htab" data-s="Wild" role="tab" type="button" aria-selected="false" aria-label="Wild Encounters" title="Wild Encounters"><span class="tl">Wild Encounters</span><img class="ti" alt="" width="24" height="24" src="{{UP}}assets/img/42623bc736.png"></button><button id="tabtr" class="htab" data-s="Trainers" role="tab" type="button" aria-selected="false" aria-label="Trainers" title="Trainers"><span class="tl">Trainers</span><svg class="ti" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button><button id="tabitems" class="htab" data-s="Items" role="tab" type="button" aria-selected="false" aria-label="Items" title="Items"><span class="tl">Items</span><img class="ti" alt="" width="24" height="24" src="{{UP}}assets/img/0bb3e736e2.png"></button><button id="tabinfo" class="htab" data-s="Info" role="tab" type="button" aria-selected="false" aria-label="Info" title="Info"><span class="tl">Info</span><svg class="ti" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="7.4" r="1.5" fill="currentColor"/><rect x="10.8" y="10.4" width="2.4" height="7" rx="1" fill="currentColor"/></svg></button></div>
   <div class="ctlwrap"><div id="encCtl">
   <div class="controls">
     <input id="q" type="search" placeholder="Search species, route, method…" autocomplete="off">
@@ -17,6 +17,11 @@
     <span class="fgrp"><button id="dbtn" class="fbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters"><span class="bi">⚙</span><span class="bl">Filters</span> <i id="dbadge" hidden>0</i></button></span>
     <span id="dcount"></span>
   </div><div id="msug"><div id="msugbox" role="listbox" aria-label="Move suggestions" hidden></div></div><div class="tags" id="dtags"></div></div>
+  <div id="trCtl" hidden><div class="controls">
+    <input id="tq" type="search" placeholder="Search trainers or Pokémon…" autocomplete="off" aria-label="Search trainers or Pokémon">
+    <span class="fgrp"><button id="tbtn" class="fbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters"><span class="bi">⚙</span><span class="bl">Filters</span></button></span>
+    <select id="tjump" class="sel" aria-label="Jump to area"></select>
+  </div></div>
   <div id="itCtl" hidden><div class="controls">
     <input id="iq" type="search" placeholder="Search items or areas…" autocomplete="off" aria-label="Search items or areas">
     <select id="ijump" class="sel" aria-label="Jump to category"><option value="">Jump to category…</option></select>
@@ -30,6 +35,8 @@
 <div id="dex" role="main" hidden>
   <div id="dxlist"><div class="grid" id="dgrid"></div><div class="empty" id="dempty" hidden>No Pokémon match those filters.</div></div>
   <div id="dxentry" hidden></div>
+  <div id="trlist" hidden></div>
+  <div id="trentry" hidden></div>
   <div id="itlist" hidden></div>
   <div id="itentry" hidden></div>
   <div id="info" hidden></div>

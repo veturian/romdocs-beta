@@ -50,8 +50,8 @@ let lastAreas=0;
 function placePanel(){const p=$('fpanel');const hb=document.querySelector('header.top').getBoundingClientRect().bottom;
   if(innerWidth<=820){p.style.left=p.style.top='';p.style.maxHeight=Math.round(innerHeight*.85)+'px'}
   else{const b=pbtn().getBoundingClientRect(),w=p.offsetWidth;p.style.top=(hb+6)+'px';p.style.left=Math.max(8,Math.min(b.left,innerWidth-w-8))+'px';p.style.maxHeight=(innerHeight-hb-20)+'px'}}
-function openPanel(){pmode==='dex'?buildDPanel():buildPanel();$('fback').hidden=false;$('fpanel').hidden=false;pbtn().setAttribute('aria-expanded','true');placePanel();pmode==='dex'?dxSync(dLast):syncFilterUI(lastAreas)}
-function closePanel(){$('fback').hidden=true;$('fpanel').hidden=true;$('fbtn').setAttribute('aria-expanded','false');$('dbtn').setAttribute('aria-expanded','false')}
+function openPanel(){pmode==='dex'?buildDPanel():pmode==='tr'?buildTPanel():buildPanel();$('fback').hidden=false;$('fpanel').hidden=false;pbtn().setAttribute('aria-expanded','true');placePanel();pmode==='dex'?dxSync(dLast):pmode==='tr'?trRender():syncFilterUI(lastAreas)}
+function closePanel(){$('fback').hidden=true;$('fpanel').hidden=true;$('fbtn').setAttribute('aria-expanded','false');$('dbtn').setAttribute('aria-expanded','false');$('tbtn').setAttribute('aria-expanded','false')}
 $('fbtn').onclick=()=>{if(!$('fpanel').hidden&&pmode==='enc')return closePanel();pmode='enc';openPanel()};
 $('fback').onclick=closePanel;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fpanel').hidden){closePanel();pbtn().focus()}});
@@ -59,7 +59,7 @@ window.addEventListener('resize',()=>{if(!$('fpanel').hidden)placePanel()});
 const setOf=k=>k==='m'?selM:k==='t'?selT:selE;
 function toggleF(k,v){const st=setOf(k);st.has(v)?st.delete(v):st.add(v);if(!$('fpanel').hidden)buildPanel();render()}
 function clearF(){selM.clear();selT.clear();selE.clear();if(!$('fpanel').hidden)buildPanel();render()}
-$('fpanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fgo')return closePanel();if(pmode==='dex'){if(b.id==='fclr')return dxClear();if(b.dataset.df)dxToggle(b.dataset.df,b.dataset.v);return}if(b.id==='fclr')return clearF();if(b.dataset.f)toggleF(b.dataset.f,b.dataset.v)});
+$('fpanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fgo')return closePanel();if(pmode==='tr'){if(b.dataset.diff)trSetDiff(+b.dataset.diff);return}if(pmode==='dex'){if(b.id==='fclr')return dxClear();if(b.dataset.df)dxToggle(b.dataset.df,b.dataset.v);return}if(b.id==='fclr')return clearF();if(b.dataset.f)toggleF(b.dataset.f,b.dataset.v)});
 $('tags').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toggleF(b.dataset.f,b.dataset.v)});
 function syncFilterUI(areas){lastAreas=areas;const n=selM.size+selT.size+selE.size;
   const bd=$('fbadge');bd.textContent=n;bd.hidden=!n;
@@ -243,7 +243,7 @@ $('dq').addEventListener('focus',sugShow);
 
 /* filters panel for the Pokédex (reuses the Encounters panel shell) */
 let pmode='enc';
-const pbtn=()=>pmode==='dex'?$('dbtn'):$('fbtn');
+const pbtn=()=>pmode==='dex'?$('dbtn'):pmode==='tr'?$('tbtn'):$('fbtn');
 function buildDPanel(){
   const ts=TYPES.map(t=>`<button type="button" class="ftype${dxs.types.has(t)?' on':''}" data-df="t" data-v="${t}" title="${cap(t)}" aria-label="${cap(t)}" aria-pressed="${dxs.types.has(t)}"><span class="ty ty-${t}"></span></button>`);
   const ms=METHODS.filter(m=>present.has(m)).map(m=>`<button type="button" class="chip${dxs.m.has(m)?' on':''}" data-m="${m}" data-df="m" data-v="${m}" aria-pressed="${dxs.m.has(m)}">${m}</button>`);
@@ -392,21 +392,24 @@ $('ov').onclick=e=>{if(e.target===$('ov')||e.target.id==='pcl')closeMove()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeMove()});
 
 /* ---------- tabs and routing ---------- */
-const mem={dex:0,enc:0,items:0};let view=null;
-function setTabs(v){const it=v==='iList'||v==='iEntry';$('tabdex').setAttribute('aria-selected',v!=='enc'&&v!=='info'&&!it);$('tabenc').setAttribute('aria-selected',v==='enc');$('tabitems').setAttribute('aria-selected',it);$('tabinfo').setAttribute('aria-selected',v==='info')}
-function leave(){if(view==='enc')mem.enc=window.scrollY;else if(view==='list')mem.dex=window.scrollY;else if(view==='iList')mem.items=window.scrollY}
+const mem={dex:0,enc:0,items:0,tr:0};let view=null;
+function setTabs(v){const it=v==='iList'||v==='iEntry';$('tabdex').setAttribute('aria-selected',v!=='enc'&&v!=='info'&&!it);$('tabenc').setAttribute('aria-selected',v==='enc');$('tabitems').setAttribute('aria-selected',it);$('tabinfo').setAttribute('aria-selected',v==='info');const tr=v==='tList'||v==='tEntry';$('tabtr').setAttribute('aria-selected',tr);if(tr)$('tabdex').setAttribute('aria-selected',false)}
+function leave(){if(view==='enc')mem.enc=window.scrollY;else if(view==='list')mem.dex=window.scrollY;else if(view==='iList')mem.items=window.scrollY;else if(view==='tList')mem.tr=window.scrollY}
 function route(){
   const p=RT.hash().slice(1).split('/');
   closePanel();closeMove();
   let next;
-  if(p[0]==='enc')next='enc';else if(p[0]==='info'&&INFO.length)next='info';else if(p[0]==='dex'&&p[1]&&BYKEY[p[1]])next='entry';else if(p[0]==='items'&&ITEMS.length)next=(p[1]&&ITBY[p[1]])?'iEntry':'iList';else next='list';
+  if(p[0]==='enc')next='enc';else if(p[0]==='tr'&&window.trRender)next=(TRN.areas[+p[1]]&&TRN.areas[+p[1]].tr[+p[2]])?'tEntry':'tList';else if(p[0]==='info'&&INFO.length)next='info';else if(p[0]==='dex'&&p[1]&&BYKEY[p[1]])next='entry';else if(p[0]==='items'&&ITEMS.length)next=(p[1]&&ITBY[p[1]])?'iEntry':'iList';else next='list';
   leave();
   view=next;
   $('main').hidden=next!=='enc';$('encCtl').hidden=next!=='enc';
   $('dex').hidden=next==='enc';$('dexCtl').hidden=next!=='list';
-  $('dxlist').hidden=next!=='list';$('dxentry').hidden=next!=='entry';$('itlist').hidden=next!=='iList';$('itentry').hidden=next!=='iEntry';$('itCtl').hidden=next!=='iList';$('info').hidden=next!=='info';
+  $('dxlist').hidden=next!=='list';$('dxentry').hidden=next!=='entry';$('itlist').hidden=next!=='iList';$('itentry').hidden=next!=='iEntry';$('itCtl').hidden=next!=='iList';$('info').hidden=next!=='info';$('trlist').hidden=next!=='tList';$('trentry').hidden=next!=='tEntry';$('trCtl').hidden=next!=='tList';
   setTabs(next);
-  if(next==='enc'){
+  if(next==='tList'){document.title='Pokémon '+HACKNAME+' – Trainers';trRender();padHdr();
+    const el=p[1]&&document.getElementById('t'+(+p[1]));if(el){$('tq').value='';trRender();setTimeout(()=>{padHdr();document.getElementById('t'+(+p[1])).scrollIntoView()},0)}else window.scrollTo(0,mem.tr)}
+  else if(next==='tEntry'){padHdr();trShow(+p[1],+p[2]);window.scrollTo(0,0)}
+  else if(next==='enc'){
     document.title='Pokémon '+HACKNAME+' Documentation & Wiki – Pokédex, Locations, Items';
     if(p[1]!==undefined&&p[1]!==''&&DATA[+p[1]]){selM.clear();selT.clear();selE.clear();$('q').value='';render();padHdr();
       const el=document.getElementById('a'+(+p[1]));if(el)setTimeout(()=>{padHdr();el.scrollIntoView()},0)}
@@ -419,6 +422,7 @@ function route(){
 }
 $('tabdex').onclick=()=>{RT.go('#dex')};
 $('tabenc').onclick=()=>{RT.go('#enc')};
+$('tabtr').onclick=()=>{RT.go('#tr')};if(!TRN)$('tabtr').style.display='none';
 $('tabitems').onclick=()=>{RT.go('#items')};if(!ITEMS.length)$('tabitems').style.display='none';
 $('tabinfo').onclick=()=>{RT.go('#info')};if(!INFO.length)$('tabinfo').style.display='none';
 window.addEventListener('hashchange',route);

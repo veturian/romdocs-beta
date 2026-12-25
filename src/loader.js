@@ -5,11 +5,12 @@ const site=new URL('../',me.src).href, base=new URL(slug+'/',site).pathname;
 window.RD={site,slug,base};
 const get=f=>fetch(site+slug+'/data/'+f+'.json?v='+v).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
 const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.appendChild(s)});
-Promise.all(['dex','moves','sprites','encounters','items','info'].map(get)).then(async parts=>{
+Promise.all(['dex','moves','sprites','encounters','items','info'].map(get).concat(get('trainers').catch(()=>({TRN:null})))).then(async parts=>{
   Object.assign(window,...parts);
   await add(site+'assets/router.js?v='+v);
   const seo=document.getElementById('seo'); if(seo)seo.remove();
   await add(site+'assets/app.js?v='+v);
+  if(TRN)await add(site+'assets/trainers.js?v='+v);
   RT.ready();
   if('serviceWorker' in navigator&&location.protocol==='https:')
     navigator.serviceWorker.register(site+'sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage({save:slug}));
