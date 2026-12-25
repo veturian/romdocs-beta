@@ -12,7 +12,6 @@
   <div class="tags" id="tags"></div></div>
   <div id="dexCtl" hidden><div class="controls">
     <input id="dq" type="search" placeholder="Search by name or type…" autocomplete="off" aria-label="Search the Pokédex">
-    <div class="seg" id="dmode" role="group" aria-label="Which Pokédex"><button type="button" data-m="cf" aria-pressed="true">{{REGION}}</button><button type="button" data-m="nat" aria-pressed="false">National</button></div>
     <select id="dsort" class="sel" aria-label="Sort by"></select><button id="ddir" class="fbtn" type="button" aria-label="Reverse sort direction"></button>
     <span class="fgrp"><button id="dbtn" class="fbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters"><span class="bi">⚙</span><span class="bl">Filters</span> <i id="dbadge" hidden>0</i></button></span>
     <span id="dcount"></span>
@@ -34,7 +33,7 @@
 <div id="fpanel" role="dialog" aria-label="Filters" hidden></div>
 <main id="main"></main>
 <div id="dex" role="main" hidden>
-  <div id="dxlist"><div class="grid" id="dgrid"></div><div class="empty" id="dempty" hidden>No Pokémon match those filters.</div></div>
+  <div id="dxlist"><div id="ctbar"><span class="ctico-slot" id="ctico"></span><span id="ctnum"></span><em id="ctpct"></em><i id="ctfill"></i></div><div class="grid" id="dgrid"></div><div class="empty" id="dempty" hidden>No Pokémon match those filters.</div></div>
   <div id="dxentry" hidden></div>
   <div id="trlist" hidden></div>
   <div id="trentry" hidden></div>

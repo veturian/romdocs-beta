@@ -131,9 +131,7 @@ const BYKEY={};
 DX.forEach(c=>{BYKEY[c.k]=c});
 const bst=c=>c.s.reduce((a,b)=>a+b,0);
 const dno=n=>'#'+String(n).padStart(3,'0');
-const numOf=c=>dxs.mode==='cf'&&c.rn?dno(c.rn):dno(c.no);
-const numLine=c=>(c.rn?REGION+' '+dno(c.rn)+' · ':'')+'National '+dno(c.no);
-const dxTotal=()=>dxs.mode==='cf'?DX.filter(c=>c.rn).length:DX.length;
+const numOf=c=>dno(c.no);
 
 /* where each species is found, built from the same DATA the Encounters tab uses */
 const WILD={},WM={};
@@ -176,7 +174,7 @@ function evoWords(t){
   return t.split(' or ').map(one).join(' or ')}
 
 /* ---------- list page ---------- */
-const dxs={q:'',types:new Set(),m:new Set(),ev:new Set(),mode:'cf',mv:new Set()};
+const dxs={q:'',types:new Set(),m:new Set(),ev:new Set(),mv:new Set(),c:''};
 const SF=[['dex','Dex number'],['name','Name'],['bst','Total (BST)'],['0','HP'],['1','Attack'],['2','Defense'],['3','Sp. Atk'],['4','Sp. Def'],['5','Speed']];
 $('dsort').innerHTML=SF.map(x=>`<option value="${x[0]}">Sort: ${x[1]}</option>`).join('');
 let ddesc=false;
@@ -195,28 +193,44 @@ const mvSet=c=>c._mv||(c._mv=new Set(allForms(c).flatMap(f=>[...f.lv.map(r=>r[1]
 const knows=(c,n)=>MVID[n].some(i=>mvSet(c).has(i));
 function dxOk(c,ts){
   if(![...dxs.mv].every(n=>knows(c,n)))return false;
-  if(dxs.mode==='cf'&&!c.rn)return false;
+  if(dxs.c&&(c.mg||caught.has(c.k)!==(dxs.c==='got')))return false;
   if(!ts.every(t=>dtext(c).includes(t)))return false;
   if(dxs.types.size&&!allForms(c).some(f=>[...dxs.types].every(t=>f.t.includes(t))))return false;
   if(dxs.m.size&&![...dxs.m].some(m=>WM[c.k]&&WM[c.k].has(m)))return false;
   if(dxs.ev.size&&!allForms(c).some(f=>[...dxs.ev].some(i=>f.ev[i]>0)))return false;
   return true}
+/* ---------- Dex tracker: which species this player has caught, kept on their device ---------- */
+const CTKEY='dex-'+RD.slug,caught=new Set();
+try{JSON.parse(localStorage.getItem(CTKEY)||'[]').forEach(k=>{if(BYKEY[k]&&!BYKEY[k].mg)caught.add(k)})}catch(e){}
+const CTALL=DX.filter(c=>!c.mg).length;
+/* the hack's own Poké Ball icon; hacks without item icons get a tick */
+const BALL=(()=>{const o=ITEMS.find(x=>x.k==='poke-ball');return o&&ITIMG[o.im]?`<img class="ctico" alt="" src="${RD.site}sprites/${ITIMG[o.im]}.png">`:'<span class="ctico tick" aria-hidden="true">✓</span>'})();
+function ctBtn(b,k){const on=caught.has(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Caught: ':'Mark as caught: ')+BYKEY[k].n)}
+function ctBar(){const n=caught.size,p=Math.floor(n/CTALL*100);
+  $('ctnum').textContent=`Caught ${n} of ${CTALL}`;$('ctpct').textContent=(n&&!p?'<1':p)+'%';$('ctfill').style.width=n/CTALL*100+'%'}
+function ctEntry(){const b=$('ctent');if(!b)return;ctBtn(b,b.dataset.k);b.querySelector('span:last-child').textContent=caught.has(b.dataset.k)?'Caught':'Mark caught'}
+function ctPaint(){if(!$('ctico').firstChild)$('ctico').innerHTML=BALL;for(const x of CARDS){if(x.mark){ctBtn(x.mark,x.c.k);x.el.classList.toggle('got',caught.has(x.c.k))}}ctBar();ctEntry()}
+function ctToggle(k){caught.has(k)?caught.delete(k):caught.add(k);try{localStorage.setItem(CTKEY,JSON.stringify([...caught]))}catch(e){}ctPaint();if(dxs.c)dxRender()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(b){e.preventDefault();ctToggle(b.dataset.ct||b.dataset.k)}});
+addEventListener('storage',e=>{if(e.key!==CTKEY)return;caught.clear();try{JSON.parse(e.newValue||'[]').forEach(k=>caught.add(k))}catch(x){}ctPaint();if(dxs.c)dxRender()});
 const CARDS=DX.map((c,i)=>{const a=document.createElement('a');a.className='dc';a.href='#dex/'+c.k;a.style.setProperty('--tint',TCOL[c.t[0]]);
   a.innerHTML=`<div class="pic"><img loading="lazy" alt="" src="${U(SPR[c.k][0])}"><span class="no">${dno(c.no)}</span></div><div class="dbody"><div class="nm"><b></b>${c.mg?`<span class="mgtag">${c.tg}</span>`:''}</div><div class="types"></div></div><span class="sv" hidden></span>`;
-  return {c,i,el:a,no:a.querySelector('.no'),b:a.querySelector('b'),ty:a.querySelector('.types'),sv:a.querySelector('.sv')}});
+  const el=document.createElement('div');el.className='dcw';el.append(a);let mark=null;
+  if(!c.mg){mark=document.createElement('button');mark.type='button';mark.className='ctm';mark.dataset.ct=c.k;mark.innerHTML=BALL;el.append(mark);el.classList.add('can')}
+  return {c,i,el,mark,no:a.querySelector('.no'),b:a.querySelector('b'),ty:a.querySelector('.types'),sv:a.querySelector('.sv')}});
 function dxRender(){
   const ts=dterms(),f=$('dsort').value;
   const list=CARDS.filter(x=>dxOk(x.c,ts));
   list.sort((a,b)=>{let r;
-    if(f==='dex')r=(dxs.mode==='cf'?a.c.rn-b.c.rn:0)||a.i-b.i;else if(f==='name')r=a.c.n.localeCompare(b.c.n)||a.i-b.i;else r=dval(a.c,f)-dval(b.c,f);
+    if(f==='dex')r=(a.c.no||1e9)-(b.c.no||1e9)||a.i-b.i;else if(f==='name')r=a.c.n.localeCompare(b.c.n)||a.i-b.i;else r=dval(a.c,f)-dval(b.c,f);
     if(f==='dex'||f==='name')return ddesc?-r:r;
-    return (ddesc?-r:r)||a.i-b.i});
+    return (ddesc?-r:r)||(a.c.no||1e9)-(b.c.no||1e9)||a.i-b.i});
   list.forEach(x=>{x.b.innerHTML=hl(x.c.n,ts);x.no.textContent=numOf(x.c);
     x.ty.innerHTML=[...new Set(x.c.t)].map(t=>`<span class="tp"><span class="ty ty-${t}"></span>${hl(cap(t),ts)}</span>`).join('');
     if(f==='dex'||f==='name')x.sv.hidden=true;else{x.sv.hidden=false;x.sv.textContent=dval(x.c,f)}});
   $('dgrid').replaceChildren(...list.map(x=>x.el));
   $('dempty').hidden=list.length>0;
-  $('dcount').textContent=`${list.length} of ${dxTotal()} Pokémon`;
+  $('dcount').textContent=`${list.length} of ${DX.length} Pokémon`;
   dxSync(list.length)}
 $('dq').oninput=e=>{dxs.q=e.target.value;dxRender();sugShow()};
 /* move suggestions under the search box */
@@ -251,7 +265,8 @@ function buildDPanel(){
   const ts=TYPES.map(t=>`<button type="button" class="ftype${dxs.types.has(t)?' on':''}" data-df="t" data-v="${t}" title="${cap(t)}" aria-label="${cap(t)}" aria-pressed="${dxs.types.has(t)}"><span class="ty ty-${t}"></span></button>`);
   const ms=METHODS.filter(m=>present.has(m)).map(m=>`<button type="button" class="chip${dxs.m.has(m)?' on':''}" data-m="${m}" data-df="m" data-v="${m}" aria-pressed="${dxs.m.has(m)}">${m}</button>`);
   const es=EVA.map((k,i)=>`<button type="button" class="fev${dxs.ev.has(i)?' on':''}" data-df="e" data-v="${i}" title="${EVN[i]}" aria-pressed="${dxs.ev.has(i)}">${k}</button>`);
-  $('fpanel').innerHTML=`<div class="fsec"><h4>Type</h4>${lines(ts,6,'t')}</div><div class="fsec"><h4>Where it appears</h4>${lines(ms,4)}</div><div class="fsec"><h4>EV yield</h4>${lines(es,3,'e')}</div><div class="ffoot"><button type="button" class="fclr" id="fclr">Clear all</button><button type="button" class="fgo" id="fgo"></button></div>`;
+  const cs=[['','All'],['miss','Missing'],['got','Caught']].map(([v,l])=>`<button type="button" class="fev${dxs.c===v?' on':''}" data-df="c" data-v="${v}" aria-pressed="${dxs.c===v}">${l}</button>`);
+  $('fpanel').innerHTML=`<div class="fsec"><h4>Caught</h4><div class="fline">${cs.join('')}</div></div><div class="fsec"><h4>Type</h4>${lines(ts,6,'t')}</div><div class="fsec"><h4>Where it appears</h4>${lines(ms,4)}</div><div class="fsec"><h4>EV yield</h4>${lines(es,3,'e')}</div><div class="ffoot"><button type="button" class="fclr" id="fclr">Clear all</button><button type="button" class="fgo" id="fgo"></button></div>`;
   /* phones: sort order and direction live here instead of the control row */
   $('fpanel').insertAdjacentHTML('afterbegin',`<div class="fsec fsort"><h4>Sort</h4><div><select id="psort" class="sel" aria-label="Sort by">${$('dsort').innerHTML}</select><button id="pdir" class="fbtn" type="button" aria-label="Reverse sort direction"></button></div></div>`);
   const pdir=()=>{$('pdir').innerHTML=$('ddir').innerHTML;$('pdir').setAttribute('aria-label',$('ddir').getAttribute('aria-label'))};
@@ -260,10 +275,10 @@ function buildDPanel(){
   $('pdir').onclick=ev=>{ev.stopPropagation();$('ddir').onclick();pdir()}}
 let dLast=0;
 function dxSync(n){dLast=n;
-  $('dtags').innerHTML=[...dxs.mv].map(v=>`<span class="tagc">Move: ${esc(v)}<button type="button" data-mv="${esc(v)}" aria-label="Remove ${esc(v)}">×</button></span>`).join('');const c=dxs.types.size+dxs.m.size+dxs.ev.size;const b=$('dbadge');b.textContent=c;b.hidden=!c;
+  $('dtags').innerHTML=[...dxs.mv].map(v=>`<span class="tagc">Move: ${esc(v)}<button type="button" data-mv="${esc(v)}" aria-label="Remove ${esc(v)}">×</button></span>`).join('');const c=dxs.types.size+dxs.m.size+dxs.ev.size+(dxs.c?1:0);const b=$('dbadge');b.textContent=c;b.hidden=!c;
   const g=$('fgo');if(g&&pmode==='dex')g.textContent=n?`Show ${n} Pokémon`:'No matches';padHdr()}
-function dxToggle(k,v){const s=k==='t'?dxs.types:k==='m'?dxs.m:dxs.ev;const val=k==='e'?+v:v;s.has(val)?s.delete(val):s.add(val);if(!$('fpanel').hidden)buildDPanel();dxRender()}
-function dxClear(){dxs.types.clear();dxs.m.clear();dxs.ev.clear();dxs.mv.clear();if(!$('fpanel').hidden)buildDPanel();dxRender()}
+function dxToggle(k,v){if(k==='c'){dxs.c=v;if(!$('fpanel').hidden)buildDPanel();return dxRender()}const s=k==='t'?dxs.types:k==='m'?dxs.m:dxs.ev;const val=k==='e'?+v:v;s.has(val)?s.delete(val):s.add(val);if(!$('fpanel').hidden)buildDPanel();dxRender()}
+function dxClear(){dxs.c='';dxs.types.clear();dxs.m.clear();dxs.ev.clear();dxs.mv.clear();if(!$('fpanel').hidden)buildDPanel();dxRender()}
 $('dbtn').onclick=()=>{if(!$('fpanel').hidden&&pmode==='dex')return closePanel();pmode='dex';openPanel()};
 
 /* ---------- entry page ---------- */
@@ -356,12 +371,13 @@ function entryHtml(c){
   const root=rootOf(c.k),hasEvo=!!(KIDS[root]&&KIDS[root].length);
   const tabs=MT.filter(([k])=>{const n=k==='lv'?c.lv:k==='tm'?c.tm:k==='egg'?c.eggm:c.tu;return n.length});
   if(!tabs.some(t=>t[0]===cur.tab))cur.tab=tabs.length?tabs[0][0]:'lv';
-  return `<button class="dback" id="dxback" type="button"><span>←</span> Back to Pokédex</button>
+  const mark=c.mg?'':`<button type="button" class="ctent" id="ctent" data-ct="" data-k="${c.k}">${BALL}<span></span></button>`;
+  return `<div class="tbar"><button class="dback" id="dxback" type="button"><span>←</span> Back to Pokédex</button>${mark}</div>
  ${navHtml(c).top}
  <section class="card hero" id="hero" aria-label="${esc(c.n)} overview">
   <div class="sprites"><button class="star" id="star" type="button" aria-pressed="false" aria-label="Show shiny sprites" title="Shiny">★</button>${GEN[c.k]?`<div class="gnd" id="gnd" role="group" aria-label="Sprite gender"><button class="gb" type="button" data-g="0" aria-pressed="true" aria-label="Male sprites" title="Male">♂</button><button class="gb" type="button" data-g="1" aria-pressed="false" aria-label="Female sprites" title="Female">♀</button></div>`:''}
    <div class="pair"><figure><img id="sf" alt="${esc(c.n)} front sprite" src="">Front</figure><figure><img id="sb" alt="${esc(c.n)} back sprite" src="">Back</figure></div>${forms}</div>
-  <div><div class="dexno">${numLine(c)}</div><div class="dxname">${esc(c.n)}</div><div class="cat">${esc(c.cat)} Pokémon</div><div class="types" id="htypes"></div>
+  <div><div class="dexno">${numOf(c)}</div><div class="dxname">${esc(c.n)}</div><div class="cat">${esc(c.cat)} Pokémon</div><div class="types" id="htypes"></div>
    <p class="txt" id="htxt">${esc(c.tx)}</p>
    <div class="facts"><div class="fact" id="hh"><b>Height</b>${c.h?(c.h/10).toFixed(1)+' m':'—'}</div><div class="fact" id="hw"><b>Weight</b>${c.w?(c.w/10).toFixed(1)+' kg':'—'}</div><div class="fact" id="hc"><b>Body color</b>${esc(c.co)}</div><div class="fact"><b>Catch rate</b>${c.ca}</div></div>
    ${c.bs?'<div class="note">Pokédex text, height and weight are the base form\'s.</div>':''}</div></section>
@@ -374,9 +390,9 @@ function entryHtml(c){
  <section class="card"><h2>Moves</h2>${tabs.length?`<div class="mtabs" role="tablist" id="mtabs">${tabs.map(([k,l])=>`<button class="mtab" type="button" role="tab" aria-selected="${k===cur.tab}" data-t="${k}"><span class="ml">${l}</span><span class="ms">${MSHORT[k]}</span> <small><i>(</i>${(k==='lv'?c.lv:k==='tm'?c.tm:k==='egg'?c.eggm:c.tu).length}<i>)</i></small></button>`).join('')}</div><div class="scroll" id="mv">${movesBody(c,cur.tab)}</div><div class="note">Click a move for what it does.${[c.nl,c.nt,c.nu,c.ne].some(a=>a.length)?' NEW marks a move this Pokémon does not learn in the base game.':''}</div>`:'<div class="note">No moves listed.</div>'}</section>
  <section class="card where"><h2>Where to find it</h2>${whereHtml(c)}</section>
  ${navHtml(c).bar}`}
-function redraw(){const c=curC();E.innerHTML=entryHtml(c);$('star').setAttribute('aria-pressed',cur.shiny);fillSprites();fillTypes();navSize()}
+function redraw(){const c=curC();E.innerHTML=entryHtml(c);ctEntry();$('star').setAttribute('aria-pressed',cur.shiny);fillSprites();fillTypes();navSize()}
 function showEntryPage(k){const f=+RT.hash().split('/')[2]||0;cur={k,shiny:false,fem:false,form:FORMS[k]&&FORMS[k][f]?f:0,tab:'lv'};const c=curC();
-  E.innerHTML=entryHtml(c);fillSprites();fillTypes();navSize();document.title=c.n+' – Pokémon '+HACKNAME+' Pokédex'}
+  E.innerHTML=entryHtml(c);ctEntry();fillSprites();fillTypes();navSize();document.title=c.n+' – Pokémon '+HACKNAME+' Pokédex'}
 E.addEventListener('click',e=>{
   if(e.target.closest('#dxback')){RT.go('#dex');return}
   const gbt=e.target.closest('[data-g]');if(gbt){cur.fem=gbt.dataset.g==='1';fillSprites();return}
@@ -443,16 +459,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('#moremenu [data-
 document.addEventListener('keydown',e=>{if(e.key==='Escape')moreMenu(false)});
 window.addEventListener('hashchange',route);
 
-/* ---------- tab extras: regional/national switch, hash links, phone header ---------- */
+/* ---------- tab extras: hash links, phone header ---------- */
 (function(){
-  /* regional / National switch; hidden (National only) when no species has a regional number */
-  const HAS_RN=!!REGION&&DX.some(c=>c.rn);
-  if(!HAS_RN){dxs.mode='nat';$('dmode').hidden=true}
-  else try{const m=localStorage.getItem('dexMode');if(m==='cf'||m==='nat')dxs.mode=m}catch(e){}
-  const bs=[...document.querySelectorAll('#dmode button')];
-  const sync=()=>bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===dxs.mode));
-  bs.forEach(b=>b.onclick=()=>{dxs.mode=b.dataset.m;try{localStorage.setItem('dexMode',dxs.mode)}catch(e){}sync();dxRender();window.scrollTo(0,0)});
-  sync();
   /* links to #... must work inside embedded viewers, where a plain href="#x" resolves against about:blank */
   document.addEventListener('click',ev=>{
     if(ev.defaultPrevented||ev.button||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;
@@ -538,7 +546,7 @@ function infoRender(){
   $('info').querySelectorAll('.ifind').forEach(i=>i.oninput=()=>infoFind(i));
   const js=$('ijs');if(js)js.onchange=()=>{if(js.value){RT.go('#info/'+js.value);js.value=''}};
   $('info').dataset.done=1}
-dlabel();dxRender();route();
+dlabel();ctPaint();dxRender();route();
 /* names shrink to fit instead of splitting mid-word */
 (()=>{const SEL='.nm b,#dex .dxname,#dex .ic b,#dex .node b,.dnav b,.mnav b,.sp .n,.st .n';
 const over=e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1;
