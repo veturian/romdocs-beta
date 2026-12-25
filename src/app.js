@@ -86,7 +86,7 @@ window.addEventListener('resize',()=>{if(!$('fpanel').hidden)placePanel()});
 const setOf=k=>k==='m'?selM:k==='t'?selT:selE;
 function toggleF(k,v){const st=setOf(k);st.has(v)?st.delete(v):st.add(v);if(!$('fpanel').hidden)buildPanel();render()}
 function clearF(){selM.clear();selT.clear();selE.clear();if(!$('fpanel').hidden)buildPanel();render()}
-$('fpanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fgo')return closePanel();if(pmode==='dex'){if(b.id==='fclr')return dxClear();if(b.dataset.df)dxToggle(b.dataset.df,b.dataset.v);return}if(b.id==='fclr')return clearF();if(b.dataset.f)toggleF(b.dataset.f,b.dataset.v)});
+$('fpanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fgo')return closePanel();if(pmode==='dex'){if(b.id==='ctclear')return ctClear(b);if(b.id==='fclr')return dxClear();if(b.dataset.df)dxToggle(b.dataset.df,b.dataset.v);return}if(b.id==='fclr')return clearF();if(b.dataset.f)toggleF(b.dataset.f,b.dataset.v)});
 $('tags').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toggleF(b.dataset.f,b.dataset.v)});
 function syncFilterUI(areas){lastAreas=areas;const n=selM.size+selT.size+selE.size;
   const bd=$('fbadge');bd.textContent=n;bd.hidden=!n;
@@ -254,6 +254,12 @@ function ctEntry(){const b=$('ctent');if(!b)return;ctBtn(b,b.dataset.k);b.queryS
 function ctPaint(){if(!$('ctico').firstChild)$('ctico').innerHTML=BALL;for(const x of CARDS){if(x.mark){ctBtn(x.mark,x.c.k);x.el.classList.toggle('got',caught.has(x.c.k))}}ctBar();ctEntry()}
 function ctToggle(k){caught.has(k)?caught.delete(k):caught.add(k);try{localStorage.setItem(CTKEY,JSON.stringify([...caught]))}catch(e){}ctPaint();if(dxs.c)dxRender()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(b){e.preventDefault();ctToggle(b.dataset.ct||b.dataset.k)}});
+/* starting a new run: clear the whole tracker. The first tap only arms the button. */
+function ctClear(b){
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent=`Tap again to clear ${caught.size}`;setTimeout(()=>{if(b.classList.contains('armed')){b.classList.remove('armed');b.textContent='Clear all caught'}},4000);return}
+  caught.clear();try{localStorage.setItem(CTKEY,'[]')}catch(e){}
+  b.classList.remove('armed');b.textContent='Clear all caught';b.disabled=true;ctPaint();dxRender()
+}
 addEventListener('storage',e=>{if(e.key!==CTKEY)return;caught.clear();try{JSON.parse(e.newValue||'[]').forEach(k=>caught.add(k))}catch(x){}ctPaint();if(dxs.c)dxRender()});
 const CARDS=DX.map((c,i)=>{const a=document.createElement('a');a.className='dc';a.href='#dex/'+c.k;a.style.setProperty('--tint',TCOL[c.t[0]]);
   a.innerHTML=`<div class="pic"><img loading="lazy" alt="" src="${U(SPR[c.k][0])}"><span class="no">${dno(c.no)}</span></div><div class="dbody"><div class="nm"><b></b>${c.mg?`<span class="mgtag">${c.tg}</span>`:''}</div><div class="types"></div></div><span class="sv" hidden></span>`;
@@ -308,7 +314,7 @@ function buildDPanel(){
   const ms=METHODS.filter(m=>present.has(m)).map(m=>`<button type="button" class="chip${dxs.m.has(m)?' on':''}" data-m="${m}" data-df="m" data-v="${m}" aria-pressed="${dxs.m.has(m)}">${m}</button>`);
   const es=EVA.map((k,i)=>`<button type="button" class="fev${dxs.ev.has(i)?' on':''}" data-df="e" data-v="${i}" title="${EVN[i]}" aria-pressed="${dxs.ev.has(i)}">${k}</button>`);
   const cs=[['','All'],['miss','Missing'],['got','Caught']].map(([v,l])=>`<button type="button" class="fev${dxs.c===v?' on':''}" data-df="c" data-v="${v}" aria-pressed="${dxs.c===v}">${l}</button>`);
-  $('fpanel').innerHTML=`<div class="fsec"><h4>Caught</h4><div class="fline">${cs.join('')}</div></div><div class="fsec"><h4>Type</h4>${lines(ts,6,'t')}</div><div class="fsec"><h4>Where it appears</h4>${lines(ms,4)}</div><div class="fsec"><h4>EV yield</h4>${lines(es,3,'e')}</div><div class="ffoot"><button type="button" class="fclr" id="fclr">Clear all</button><button type="button" class="fgo" id="fgo"></button></div>`;
+  $('fpanel').innerHTML=`<div class="fsec"><h4>Caught</h4><div class="fline">${cs.join('')}</div><button type="button" class="fev ctclear" id="ctclear"${caught.size?'':' disabled'}>Clear all caught</button></div><div class="fsec"><h4>Type</h4>${lines(ts,6,'t')}</div><div class="fsec"><h4>Where it appears</h4>${lines(ms,4)}</div><div class="fsec"><h4>EV yield</h4>${lines(es,3,'e')}</div><div class="ffoot"><button type="button" class="fclr" id="fclr">Clear all</button><button type="button" class="fgo" id="fgo"></button></div>`;
   /* phones: sort order and direction live here instead of the control row */
   $('fpanel').insertAdjacentHTML('afterbegin',`<div class="fsec fsort"><h4>Sort</h4><div><select id="psort" class="sel" aria-label="Sort by">${$('dsort').innerHTML}</select><button id="pdir" class="fbtn" type="button" aria-label="Reverse sort direction"></button></div></div>`);
   const pdir=()=>{$('pdir').innerHTML=$('ddir').innerHTML;$('pdir').setAttribute('aria-label',$('ddir').getAttribute('aria-label'))};
