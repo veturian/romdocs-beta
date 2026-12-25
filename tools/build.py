@@ -1,3 +1,4 @@
+import base64
 #!/usr/bin/env python3
 """Build the whole site into _site/ from src/ (shared) and hacks/<slug>/ (data)."""
 import json,re,html,shutil,hashlib,pathlib
@@ -173,8 +174,12 @@ for hd in sorted((R/'hacks').iterdir()):
     used=set(D['IM'])|set(D['ITIMG'])|{t['img'] for a in (D['TRN'] or {}).get('areas',[]) for t in a['tr'] if t.get('img')}
     if atl:
         por=atl['portraits']; used|=set(por.values() if isinstance(por,dict) else por)
-    files=[slug+'/index.html']+[slug+'/data/%s?v=%s'%(f.name,v) for f in (out/'data').glob('*.json')]+['assets/%s?v=%s'%(f,av) for f in ('app.css','app.js','trainers.js','team.js','router.js','loader.js')+(('atlas.js',) if atl else ())]+['assets/img/'+p.name for p in sorted((R/'src/img').iterdir())]+['sprites/%s.png'%x for x in sorted(used)]+['sprites/%s.webp'%x for x in (atl['imgs'] if atl else [])]
-    (out/'files.json').write_text(json.dumps({'v':v,'files':files}))
+    files=[slug+'/index.html']+[slug+'/data/%s?v=%s'%(f.name,v) for f in (out/'data').glob('*.json')]+['assets/%s?v=%s'%(f,av) for f in ('app.css','app.js','trainers.js','team.js','router.js','loader.js')+(('atlas.js',) if atl else ())]
+    # every picture travels in one bundle, so saving a guide for offline is a handful of requests, not thousands
+    pics=['assets/img/'+p.name for p in sorted((R/'src/img').iterdir())]+['sprites/%s.png'%x for x in sorted(used)]+['sprites/%s.webp'%x for x in (atl['imgs'] if atl else [])]
+    (out/'pack.json').write_text(json.dumps({x:base64.b64encode((OUT/x).read_bytes()).decode() for x in pics if (OUT/x).exists()}))
+    print(slug,'offline bundle: %d pictures, %.1f MB'%(len(pics),(out/'pack.json').stat().st_size/1e6),'; missing',sum(not (OUT/x).exists() for x in pics))
+    (out/'files.json').write_text(json.dumps({'v':v,'files':files,'pack':slug+'/pack.json?v='+v}))
     guides.append((slug,name,cfg['version']))
 home='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>ROMDocs beta</title></head><body style="font-family:system-ui;padding:2rem"><h1>ROMDocs beta</h1><ul>%s</ul></body></html>'%''.join('<li><a href="%s/">%s</a> %s</li>'%(s,E_(n),E_(vv)) for s,n,vv in guides)
 (OUT/'index.html').write_text(home,encoding='utf-8')
