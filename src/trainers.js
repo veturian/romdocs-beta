@@ -44,6 +44,13 @@ const trFacts=team=>`${trRange(team)} · ${monCount(team.length)}`;
 let trStart='';
 try{trStart=localStorage.getItem('trStart-'+RD.slug)||''}catch(e){}
 const trVariants=(a,t)=>a.tr.map((v,j)=>({t:v,j})).filter(v=>v.t.if&&v.t.o===t.o&&v.t.p===t.p&&v.t.d[trDiff]!=null);
+/* Some games pick a team by how many badges you have (`b`, with its label `w`). The page shows only
+   that one, and the choice is remembered for every such trainer. A trainer with no team for that exact
+   number uses the nearest one below it. */
+let trBadge=0;
+try{trBadge=+localStorage.getItem('trBadge-'+RD.slug)||0}catch(e){}
+const trSteps=es=>[...new Map(es.map(e=>[e.t.b,e.t.w])).entries()].sort((x,y)=>x[0]-y[0]);
+const trAtBadge=es=>{const s=trSteps(es),b=(s.filter(x=>x[0]<=trBadge).pop()||s[0])[0];return es.filter(e=>e.t.b===b)};
 const trTop=team=>Math.max(...team.map(m=>m[1]));
 /* Everyone with the same `p` is one person: all their battles are on one page, weakest first.
    For a starter-dependent rival that means the battles for one starter. */
@@ -79,6 +86,8 @@ function trRender(){
       const first=trBattles(trEntries(i,mine[0].j).filter(e=>e.i===i),trDiff)[0];
       const link=first.refs.find(r=>mine.some(v=>v.j===r.j))||mine[0];
       const n=trBattles(trEntries(i,link.j),trDiff).length;
+      if(link.t.w){const now=trBattles(trAtBadge(trEntries(i,link.j)),trDiff)[0].team;
+        units.push({t:link.t,j:link.j,top:Infinity,last:1,facts:trFacts(now)});return}
       units.push({t:link.t,j:link.j,top:trTop(first.team),last:link.t.k?1:0,facts:trFacts(first.team)+(n>1?' · '+n+' battles':'')});
     });
     units.sort((x,y)=>x.top-y.top||x.last-y.last);
@@ -86,7 +95,7 @@ function trRender(){
     opts+=`<option value="${i}">${a.no}. ${esc(a.name)}</option>`;
     h+=`<section id="t${i}"><h2 class="ah"><i>${a.no}</i>${esc(a.name)}</h2><div class="tgrid">${cards}</div></section>`;
   });
-  trRoot.innerHTML=h||'<div class="empty">No trainers match that search.</div>';
+  trRoot.innerHTML=(h&&TRN.note?`<p class="tnote">${esc(TRN.note)}</p>`:'')+h||'<div class="empty">No trainers match that search.</div>';
   $('tjump').innerHTML=opts;
   if(TRN.diffs.length>1)$('tpick').innerHTML=trDiffPick(trDiff,()=>true);
   padHdr();
@@ -108,15 +117,16 @@ function trShow(i,j){
   const a=TRN.areas[i],t=a.tr[j],all=trEntries(i,j);
   const has=x=>all.some(e=>e.t.d[x]!=null);
   const d=has(trDiff)?trDiff:TRN.diffs.find(x=>has(x[1]))[1];
-  const battles=trBattles(all,d),one=battles.length===1;
+  const pool=t.w?trAtBadge(all):all,battles=trBattles(pool,d),one=battles.length===1;
   const vars=t.if?trVariants(a,t):[];
   const who=vars.length<2?'':`<span class="dpick spick"><button type="button" class="sbtn" aria-haspopup="true" aria-expanded="false">If you chose ${esc(t.if)} <i aria-hidden="true">▾</i></button><span class="dmenu" role="menu" hidden>${vars.map(v=>`<button type="button" role="menuitemradio" data-start="${v.j}" aria-checked="${v.j===j}">${esc(v.t.if)}</button>`).join('')}</span></span>`;
+  const badges=t.w?`<span class="dpick spick"><button type="button" class="sbtn" aria-haspopup="true" aria-expanded="false">${esc(pool[0].t.w)} <i aria-hidden="true">▾</i></button><span class="dmenu" role="menu" hidden>${trSteps(all).map(([b,w])=>`<button type="button" role="menuitemradio" data-badge="${b}" aria-checked="${b===pool[0].t.b}">${esc(w)}</button>`).join('')}</span></span>`:'';
   document.title=`${trName(t)} – ${a.name} – Pokémon ${HACKNAME}`;
   const pick=TRN.diffs.length<2?'':`<div class="dpick">${trDiffPick(d,has)}</div>`;
-  const places=b=>[...new Set(b.refs.map(r=>TRN.areas[r.i].name))].join(' and ');
+  const places=b=>{const n=[...new Set(b.refs.map(r=>TRN.areas[r.i].name))];return n.length>2?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n.join(' and ')};
   const sub=one?[places(battles[0]),trSub(battles[0].t,battles[0].team),trDiffName(d)]:[battles.length+' battles',trDiffName(d)];
   trPage.innerHTML=`<div class="tbar"><button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>${pick}</div>
-  <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(who?t.n:trName(t))}</h2>${who}<small>${esc(sub.filter(Boolean).join(' · '))}</small></span></div>
+  <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(who?t.n:trName(t))}</h2>${who}${badges}<small>${esc(sub.filter(Boolean).join(' · '))}</small></span></div>
   ${battles.map((b,x)=>`${one?'':`<h3 class="bh"${b.refs.some(r=>r.i===i&&r.j===j)?' data-here':''}>Battle ${x+1}<small>${esc([places(b),b.t.x?'Double battle':''].filter(Boolean).join(' · '))}</small></h3>`}
   <div class="pmons">${b.team.map((m,k)=>trMon(m,k,b.t)).join('')}</div>`).join('')}`;
   $('trback').onclick=()=>{RT.go('#tr')};
@@ -134,6 +144,8 @@ function trMenu(pick){document.querySelectorAll('.dpick').forEach(p=>{const m=p.
 document.addEventListener('click',e=>{
   const o=e.target.closest('.dbtn,.sbtn');if(o&&o.closest('.dpick'))return trMenu(o.parentNode);
   const s=e.target.closest('.dmenu [data-start]');
+  const g=e.target.closest('[data-badge]');
+  if(g){trBadge=+g.dataset.badge;try{localStorage.setItem('trBadge-'+RD.slug,trBadge)}catch(x){}trRender();return trShow(...trAt)}
   if(s){const j=+s.dataset.start;trStart=TRN.areas[trAt[0]].tr[j].if;try{localStorage.setItem('trStart-'+RD.slug,trStart)}catch(x){}trRender();return RT.go('#tr/'+trAt[0]+'/'+j,true)}
   const b=e.target.closest('.dmenu [data-diff]');
   if(b){const y=window.scrollY,onPage=!trPage.hidden;trMenu();trSetDiff(+b.dataset.diff);if(onPage)trShow(...trAt);window.scrollTo(0,y);return}
