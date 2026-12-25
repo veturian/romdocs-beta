@@ -54,6 +54,8 @@ A tab with no data hides itself. A hack with one difficulty shows no difficulty 
 - A trainer whose team depends on your badges has one entry per team, with `b` (badge count; 9 for a
   post-game rematch) and `w` (its label). Only those pages get a badge dropdown, which shows one team
   and is remembered; never stack every version on the page.
+- The same fields cover other games that pick one team at a time, such as a League with numbered
+  stages: `b` is the step number and `w` its label ("Stage 3").
 - A trainer's page shows only the battles in the area you opened it from, even if the same person is
   fought elsewhere. A fight that can only happen at one badge count is a plain battle, with no dropdown. `TRN.note` is one short line shown above the list.
 - Trainer teams must be what the game actually builds in battle, not only what its trainer table

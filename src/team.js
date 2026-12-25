@@ -165,7 +165,7 @@ function foeStats(x){const [k,level,,,,nat,evs,form,ivs]=x;if(!ivs||!nat)return 
 function tmVs(){
   const all=bosses(),sel=all.find(e=>e.key===TM.vs);
   const areas=[...new Set(all.map(e=>e.i))];
-  const pick=`<div class="tmvsbar"><select data-vs aria-label="Opponent">${opt('','Choose an opponent…',TM.vs)}${areas.map(i=>{const seen={};return `<optgroup label="${esc(TRN.areas[i].name)}">${all.filter(e=>e.i===i).map(e=>{const n=trName(e.t);seen[n]=(seen[n]||0)+1;return opt(e.key,seen[n]>1?`${n} (${seen[n]})`:n,TM.vs)}).join('')}</optgroup>`}).join('')}</select><div class="tmlv">Lv${levelBox()}</div>${TRN.diffs.length>1?`<div class="dpick">${trDiffPick(trDiff,()=>true)}</div>`:''}</div>`;
+  const pick=`<div class="tmvsbar"><select data-vs aria-label="Opponent">${opt('','Choose an opponent…',TM.vs)}${areas.map(i=>{const seen={};return `<optgroup label="${esc(TRN.areas[i].name)}">${all.filter(e=>e.i===i).map(e=>{const n=trName(e.t)+(e.t.w?' – '+e.t.w:'');seen[n]=(seen[n]||0)+1;return opt(e.key,seen[n]>1?`${n} (${seen[n]})`:n,TM.vs)}).join('')}</optgroup>`}).join('')}</select><div class="tmlv">Lv${levelBox()}</div>${TRN.diffs.length>1?`<div class="dpick">${trDiffPick(trDiff,()=>true)}</div>`:''}</div>`;
   if(!mine().length)return tmNav('vs')+pick+none;
   if(!sel)return tmNav('vs')+pick+'<div class="empty">Pick a leader, boss or rival to see how your team lines up.</div>';
   const t=sel.t;
