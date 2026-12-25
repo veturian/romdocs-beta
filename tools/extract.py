@@ -61,8 +61,16 @@ def atlas():
             x['pins']=pins
     (out/'atlas.json').write_text(json.dumps({'ATLAS':A},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 atlas()
+def lit(n,src):
+    m=re.search(r'^const %s=\{(.*?)\};'%n,src,re.M); return dict(re.findall(r"'?([\w ]+?)'?:'([^']*)'",m[1])) if m else {}
+over={n:lit(n,s) for n in ('KIND','KINDL','rodCls')}
+app=(ROOT/'src/app.js').read_text(encoding='utf-8')
+over={n:{k:v for k,v in d.items() if lit(n,app).get(k)!=v} for n,d in over.items()}
+over={n:d for n,d in over.items() if d}
 cfg={'slug':slug,'name':json.loads(one(r'\nconst HACKNAME=(.*?);\n')),'region':json.loads(one(r'\nconst REGION=(.*?);\n')),
  'version':html.unescape(one(r'<span class="ver">(.*?)</span>')),'creator':html.unescape(one(r'Hack created by <b>(.*?)</b>')),'links':links}
+if "' ft '" in s: cfg['units']='imperial'
+if over: cfg['over']=over
 (ROOT/'hacks'/slug/'hack.json').write_text(json.dumps(cfg,ensure_ascii=False,indent=1)+'\n',encoding='utf-8')
 if not shared: print('data written for',slug); sys.exit()
 

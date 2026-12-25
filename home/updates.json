@@ -1,0 +1,809 @@
+{
+ "hacks": [
+  {
+   "id": "emerald-adventure",
+   "name": "Emerald Adventure"
+  },
+  {
+   "id": "rowe",
+   "name": "R.O.W.E."
+  },
+  {
+   "id": "classic",
+   "name": "Classic"
+  },
+  {
+   "id": "ceruleum",
+   "name": "Ceruleum"
+  },
+  {
+   "id": "bills-secret-garden-dx",
+   "name": "Bill's Secret Garden DX"
+  },
+  {
+   "id": "crestfall",
+   "name": "Crestfall"
+  },
+  {
+   "id": "elysium",
+   "name": "Elysium"
+  },
+  {
+   "id": "crystal-inheritance",
+   "name": "Crystal Inheritance"
+  },
+  {
+   "id": "riverteal",
+   "name": "RiverTeal"
+  },
+  {
+   "id": "brisk-emerald",
+   "name": "Brisk Emerald"
+  },
+  {
+   "id": "phoenix-red",
+   "name": "Phoenix Red"
+  },
+  {
+   "id": "silver-mirror",
+   "name": "Silver Mirror"
+  },
+  {
+   "id": "aesthetic-red",
+   "name": "Aesthetic Red"
+  },
+  {
+   "id": "mystic-crystal",
+   "name": "Mystic Crystal"
+  },
+  {
+   "id": "gen-3-evolved",
+   "name": "Generation 3 Evolved"
+  },
+  {
+   "id": "lazarus",
+   "name": "Lazarus"
+  },
+  {
+   "id": "gold",
+   "name": "gold."
+  },
+  {
+   "id": "crystal-advance-redux",
+   "name": "Crystal Advance Redux"
+  },
+  {
+   "id": "journey",
+   "name": "Journey"
+  },
+  {
+   "id": "extreme-yellow",
+   "name": "Extreme Yellow"
+  },
+  {
+   "id": "unbound",
+   "name": "Unbound"
+  },
+  {
+   "id": "modern-emerald",
+   "name": "Modern Emerald"
+  }
+ ],
+ "entries": [
+  {
+   "date": "2026-12-24",
+   "hacks": [],
+   "title": "added 4 external hacks",
+   "site": true,
+   "details": "Radical Red, Emerald Legacy, Emerald Imperium, and Emerald Azure"
+  },
+  {
+   "date": "2026-12-24",
+   "hacks": [
+    "modern-emerald"
+   ],
+   "title": "Added v3.6"
+  },
+  {
+   "date": "2026-12-23",
+   "hacks": [
+    "unbound"
+   ],
+   "title": "added Unbound v2.1.1.1"
+  },
+  {
+   "date": "2026-12-23",
+   "hacks": [
+    "crystal-advance-redux"
+   ],
+   "title": "updated for v23-12-2026"
+  },
+  {
+   "date": "2026-12-22",
+   "hacks": [],
+   "title": "Added community documentation for 5 ROMs",
+   "site": true,
+   "details": "Added Amethyst, Elite Redux, Soul Gold, Heart & Soul, and Sword & Shield Ultimate+, who have all created their own documentation in a similar fashion to mine. I will not be updating anything from their guides, but just providing a central place to find even more documentation."
+  },
+  {
+   "date": "2026-12-22",
+   "hacks": [
+    "gold"
+   ],
+   "title": "Updated for v2.0.3"
+  },
+  {
+   "date": "2026-12-22",
+   "hacks": [
+    "crystal-advance-redux"
+   ],
+   "title": "Updated for v22-12-2026"
+  },
+  {
+   "date": "2026-12-22",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "added gender pickers; updated fonts"
+  },
+  {
+   "date": "2026-12-20",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "Updated to v2026-12-21"
+  },
+  {
+   "date": "2026-12-19",
+   "hacks": [
+    "extreme-yellow"
+   ],
+   "title": "Added Extreme Yellow v2.0"
+  },
+  {
+   "date": "2026-12-17",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "Corrected overlapping atlas issue",
+   "details": "Hoenn Wilderness was overlapping Route 119; corrected and added gate pins to show its connections to 111 and 119."
+  },
+  {
+   "date": "2026-12-16",
+   "hacks": [
+    "crystal-advance-redux"
+   ],
+   "title": "Updated for v16-12-2026"
+  },
+  {
+   "date": "2026-12-15",
+   "hacks": [
+    "journey"
+   ],
+   "title": "Updated for v1.0.5"
+  },
+  {
+   "date": "2026-12-14",
+   "hacks": [
+    "crystal-advance-redux",
+    "gold",
+    "lazarus",
+    "gen-3-evolved",
+    "mystic-crystal",
+    "aesthetic-red",
+    "silver-mirror",
+    "phoenix-red",
+    "brisk-emerald",
+    "riverteal",
+    "crystal-inheritance",
+    "elysium",
+    "crestfall",
+    "bills-secret-garden-dx",
+    "ceruleum",
+    "classic",
+    "rowe",
+    "emerald-adventure"
+   ],
+   "title": "Added move searchability & mobile changes",
+   "details": "Added ability to search by learned moves (levelup, evo, tm, etc.), plus the move tabs and location cards are cleaner on mobile"
+  },
+  {
+   "date": "2026-12-13",
+   "hacks": [
+    "journey",
+    "crystal-advance-redux",
+    "gold",
+    "lazarus",
+    "gen-3-evolved",
+    "mystic-crystal",
+    "aesthetic-red",
+    "silver-mirror",
+    "phoenix-red",
+    "brisk-emerald",
+    "riverteal",
+    "crystal-inheritance",
+    "elysium",
+    "crestfall",
+    "bills-secret-garden-dx",
+    "ceruleum",
+    "classic",
+    "rowe",
+    "emerald-adventure"
+   ],
+   "title": "format change and added easier dex navigation",
+   "details": "overhauled formatting and added prev/next dex buttons for all roms"
+  },
+  {
+   "date": "2026-12-12",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "reformatted and added prev/next buttons"
+  },
+  {
+   "date": "2026-12-10",
+   "hacks": [],
+   "title": "Major visual overhaul",
+   "site": true,
+   "details": "Hacks are now game boxes you can flip for details, with a refreshed header and new region and dex size filters."
+  },
+  {
+   "date": "2026-12-10",
+   "hacks": [
+    "journey"
+   ],
+   "title": "Added Journey v1.0.4"
+  },
+  {
+   "date": "2026-12-09",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "updated for v1.1.6",
+   "details": "Corrected move tutor list visibility; added new key item."
+  },
+  {
+   "date": "2026-12-08",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "updated for v1.1.5"
+  },
+  {
+   "date": "2026-12-08",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "small visual update",
+   "details": "Two photos were inadvertently in the wrong place; swapped."
+  },
+  {
+   "date": "2026-12-07",
+   "hacks": [
+    "crystal-advance-redux"
+   ],
+   "title": "updated for v7-12-26",
+   "details": "Minor move and ability changes"
+  },
+  {
+   "date": "2026-12-07",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "Updates to Legendaries & Roamers",
+   "details": "Moved all roaming Pokémon into the Roaming Pokémon section, split by region with their own Roaming label and filter. Added what you need to do first before each roamer and several legendaries appear."
+  },
+  {
+   "date": "2026-12-06",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "Updated for v2026-12-07",
+   "details": "Added the Battle Frontier, Route 325 and Underfall Cave to the Atlas, plus a Pickup table, Shiny filter and updated Shiny palettes, and refreshed the Info tab with new features, shops and services."
+  },
+  {
+   "date": "2026-12-06",
+   "hacks": [
+    "crystal-advance-redux"
+   ],
+   "title": "Added Crystal Advance Redux",
+   "details": "v3-12-26"
+  },
+  {
+   "date": "2026-12-06",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "Updated for v1.1.3"
+  },
+  {
+   "date": "2026-12-05",
+   "hacks": [
+    "crystal-inheritance"
+   ],
+   "title": "Updated to v1.2"
+  },
+  {
+   "date": "2026-12-05",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "Updated to v1.1.2"
+  },
+  {
+   "date": "2026-12-05",
+   "hacks": [
+    "gold"
+   ],
+   "title": "Added Pokemon gold. v2.0.2"
+  },
+  {
+   "date": "2026-12-05",
+   "hacks": [],
+   "title": "Added \"recently updated\" sort",
+   "site": true,
+   "details": "The homepage now lists the most recently updated guides first by default. Pinned guides still stay at the top."
+  },
+  {
+   "date": "2026-12-05",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "Added several form changer udpates",
+   "details": "Form changer now toggles the actual dex entry, and included form switching info via the item for various mons."
+  },
+  {
+   "date": "2026-12-05",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "Updated for v1.1.0"
+  },
+  {
+   "date": "2026-12-03",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Added interactive Atlas",
+   "details": "Added fully interactive atlas of both Kanto and Johto, includes items, trainers, and all maps/caves/etc."
+  },
+  {
+   "date": "2026-11-30",
+   "hacks": [],
+   "title": "ROMDocs is now installable",
+   "site": true,
+   "details": "Added an Install ROMDocs button so the site can be added to your home screen as an app. Guides you've opened before work offline."
+  },
+  {
+   "date": "2026-11-30",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "Corrected Porygon & Gen 4+ BST diffs",
+   "details": "Correct misaligned Porygon stat changes and added BST changes for all Gen 4+ mons."
+  },
+  {
+   "date": "2026-11-29",
+   "hacks": [
+    "lazarus"
+   ],
+   "title": "Added Lazarus Documentation",
+   "details": "Includes full dex, wild encounters, items, info tab, and a fully interactive atlas!"
+  },
+  {
+   "date": "2026-11-29",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "Added missing Trades",
+   "details": "Added missing trade information, including locations and necessary mons to provide."
+  },
+  {
+   "date": "2026-11-28",
+   "hacks": [],
+   "title": "Major aesthetic overhaul",
+   "site": true,
+   "details": "Overhauled the look and feel of the entire site, including rebranding as ROMDocs. :)"
+  },
+  {
+   "date": "2026-11-28",
+   "hacks": [
+    "aesthetic-red"
+   ],
+   "title": "Added atlas; various small fixes",
+   "details": "Added an interactive atlas of Kanto and Sevii, and added badge count picker for gym leaders. Fixed Pokémon Tower floors, Lost Cave room names and Power Plant static encounters."
+  },
+  {
+   "date": "2026-11-28",
+   "hacks": [
+    "gen-3-evolved"
+   ],
+   "title": "Added Generation 3 Evolved",
+   "details": "Includes all normal pages, plus a fully explorable atlas of all available areas."
+  },
+  {
+   "date": "2026-11-26",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "Added Shiny Toggle for entire dex",
+   "details": "New toggle in the filters of the dex tab can turn the entire dex shiny at once; pokemon stay their shiny forms when you open a card. always toggleable off or with \"clear filters\""
+  },
+  {
+   "date": "2026-11-26",
+   "hacks": [
+    "mystic-crystal"
+   ],
+   "title": "Added Atlas tab",
+   "details": "Added an interactive map of Johto and Kanto with wild encounters, items, trainers and connections for every route, town, cave and forest."
+  },
+  {
+   "date": "2026-11-25",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Updated to v1.2.2",
+   "details": "Updated TM compatibility and various movesets."
+  },
+  {
+   "date": "2026-11-25",
+   "hacks": [
+    "mystic-crystal"
+   ],
+   "title": "Corrected overflow encounter data in dex entries",
+   "details": "Some dex entries had all day part encounters listed under Day instead of broken out appropriately. These are fixed."
+  },
+  {
+   "date": "2026-11-25",
+   "hacks": [
+    "mystic-crystal"
+   ],
+   "title": "Added Mystic Crystal"
+  },
+  {
+   "date": "2026-11-24",
+   "hacks": [
+    "aesthetic-red"
+   ],
+   "title": "Added Aesthetic Red"
+  },
+  {
+   "date": "2026-11-23",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "Corrected one encounter table",
+   "details": "Corrected one encounter table from cave to land to be less misleading."
+  },
+  {
+   "date": "2026-11-23",
+   "hacks": [
+    "crestfall"
+   ],
+   "title": "Added Aerodactylite"
+  },
+  {
+   "date": "2026-11-22",
+   "hacks": [
+    "bills-secret-garden-dx",
+    "brisk-emerald",
+    "ceruleum",
+    "crestfall",
+    "crystal-inheritance",
+    "emerald-adventure",
+    "phoenix-red",
+    "rowe",
+    "riverteal",
+    "silver-mirror"
+   ],
+   "title": "Added versioning indicators",
+   "details": "Small pill at the top of each page shows which version the data is based on. Should help with confusion around things changing as updates release and I try to keep up with them."
+  },
+  {
+   "date": "2026-11-22",
+   "hacks": [
+    "crestfall"
+   ],
+   "title": "Updated for v2.1.0",
+   "details": "Corrected six evolution methods, updated four evolution item descriptions, and added the Battle Crucible prizes and Shiny Candy to the Items tab."
+  },
+  {
+   "date": "2026-11-20",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Amulet Coin location fixed"
+  },
+  {
+   "date": "2026-11-17",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Item location updates",
+   "details": "Added Master Ball, Kurt's Son Apricorn Ball locations, Great Ball at S.S. Anne and the Wide Lens binoculars event. Rooftop sale no longer lists pre-Hall of Fame stock."
+  },
+  {
+   "date": "2026-11-17",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "Added Info tab with mobile optimization",
+   "details": "Added full info tab with additional references, notes from the dev, maps, etc. Optimized that page for better mobile view on smaller screens."
+  },
+  {
+   "date": "2026-11-16",
+   "hacks": [],
+   "title": "Mobile homepage upgrades",
+   "site": true,
+   "details": "Filters now open in a bottom sheet on phones so the hack cards show sooner, and the What's new panel is easier to read and close, with the overlapping text fixed. Formatting of the filters changes based on width of viewing screen, so rotating your phone will bring back normal filters; shrinking your desktop browser window will revert to mobile collapsed drawer view."
+  },
+  {
+   "date": "2026-11-15",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Items sorted alphabetically",
+   "details": "Items are now listed alphabetically within each category. Shortened the Rainbow Wing location note."
+  },
+  {
+   "date": "2026-11-15",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Item notes, Rock Smash encounters & legendary respawns",
+   "details": "Added the missing Rock Smash encounters to the Wild Encounters tab and a respawn note to the legendary Pokémon. Added key item updates plus clearer notes for the Ice Beam, Thunderbolt, Flamethrower and Berserk Gene pickups."
+  },
+  {
+   "date": "2026-11-15",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Item locations & encounter updates",
+   "details": "Corrected several items showing inaccurate locations; changed a few to be more specific to be easier to find. Updated Olivine & Vermillion encounter tables to separate city vs port tables. Added the Goldenrod Dept Store rooftop sale to the Items tab, with sale prices, for items before and after the Hall of Fame. Rainbow Wing now has a new Event tag and a clearer location note."
+  },
+  {
+   "date": "2026-11-15",
+   "hacks": [
+    "phoenix-red"
+   ],
+   "title": "Added wild held items.",
+   "details": "Added wild held items to Pokédex entries and item pages"
+  },
+  {
+   "date": "2026-11-15",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Updated encounters",
+   "details": "Split Vermillion into separate city & port encounter tables."
+  },
+  {
+   "date": "2026-11-15",
+   "hacks": [
+    "emerald-adventure"
+   ],
+   "title": "Added full dex, items, and wild held items",
+   "details": "Pokédex and Items tabs added. Every Pokémon now has full stats, moves and evolutions, plus the wild held items it carries, and every item shows where to find it. Corrected a few existing item locations and updated Game Corner prizes."
+  },
+  {
+   "date": "2026-11-14",
+   "hacks": [
+    "crestfall"
+   ],
+   "title": "Added wild held items; small other updates",
+   "details": "Added wild held-item chances to the Pokédex and Items tabs. Added new items and replaced placeholder item icons with the game’s own icons. Reordered Mega Stones alphabetically."
+  },
+  {
+   "date": "2026-11-14",
+   "hacks": [
+    "rowe"
+   ],
+   "title": "Added wild held items",
+   "details": "Added wild held items to the Pokédex and Items tabs, with each Pokémon’s exact chance, and 23 newly listed items."
+  },
+  {
+   "date": "2026-11-14",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "Added wild held items.",
+   "details": "Pokédex entries now show which items wild Pokémon can hold and the chance, and each item’s page lists its holders; 25 held items were added to the Items tab."
+  },
+  {
+   "date": "2026-11-14",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Added wild held items.",
+   "details": "Added wild held item chances to the Pokédex entries and the Items tab."
+  },
+  {
+   "date": "2026-11-14",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Item, TM, and Encounter updates.",
+   "details": "Added Exp. Share, TMs and pager upgrades, updated wild encounter levels, added Apricorn Balls details, and fixed Sun Stone and Dusk Stone locations."
+  },
+  {
+   "date": "2026-11-14",
+   "hacks": [],
+   "title": "Small tweaks to header/update banner",
+   "site": true,
+   "details": "Added option for site updates directly, not tied to a ROM. Reformatted banners for slimness and reduced interference with main page functions."
+  },
+  {
+   "date": "2026-11-14",
+   "hacks": [],
+   "title": "Added 'Follow my Progress' option to main page.",
+   "site": true,
+   "details": "Added banner for linking to my ROMLog, where I track all ROMs I've played."
+  },
+  {
+   "date": "2026-11-14",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Added key items.",
+   "details": "Added several missing key items, cleaned up duplicate location mapping."
+  },
+  {
+   "date": "2026-11-14",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Corrected several shiny palettes.",
+   "details": "A number of shiny and regular palettes had been swapped; this should be fixed now."
+  },
+  {
+   "date": "2026-11-13",
+   "hacks": [
+    "silver-mirror"
+   ],
+   "title": "Silver Mirror added",
+   "details": "New guide with the Pokédex, Wild Encounters and Items tabs."
+  },
+  {
+   "date": "2026-11-13",
+   "hacks": [
+    "phoenix-red"
+   ],
+   "title": "Discord link added",
+   "details": "Added a permalink to their Discord."
+  },
+  {
+   "date": "2026-11-13",
+   "hacks": [
+    "phoenix-red"
+   ],
+   "title": "Phoenix Red added",
+   "details": "New guide with the Pokédex, Wild Encounters and Items tabs."
+  },
+  {
+   "date": "2026-11-11",
+   "hacks": [
+    "crestfall"
+   ],
+   "title": "Updated for Crestfall 2.0",
+   "details": "Keldeo is now listed as roaming. Added the Tera Orb, Bottle Caps, Auspicious and Malicious Armor and the type Tera Shards to the Items tab, plus a second Master Ball source. Added a Join the Discord button."
+  },
+  {
+   "date": "2026-11-11",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "Discord invite link updated",
+   "details": "The Riverteal Discord button now uses a permanent invite link."
+  },
+  {
+   "date": "2026-11-09",
+   "hacks": [],
+   "title": "Privacy-friendly visit counter added",
+   "site": true,
+   "details": "Added an anonymous visit counter (GoatCounter) to every guide. Nothing about the guides' content changed."
+  },
+  {
+   "date": "2026-11-08",
+   "hacks": [
+    "rowe"
+   ],
+   "title": "Items tab added; guide rebuilt for v2.1.9.1 Experimental",
+   "details": "Pokédex, Wild Encounters and the new Items tab now match the current Experimental build."
+  },
+  {
+   "date": "2026-11-08",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "White Flute and Soul Dew added; areas reordered",
+   "details": "Added White Flute (Grindel City) and Soul Dew (held by Latias and Latios). Wild Encounters areas now follow the story order from Route 310 onward."
+  },
+  {
+   "date": "2026-11-07",
+   "hacks": [
+    "bills-secret-garden-dx",
+    "brisk-emerald",
+    "ceruleum",
+    "classic",
+    "crestfall",
+    "crystal-inheritance"
+   ],
+   "title": "Items tabs added",
+   "details": "Every item with a confirmed location, with where to get it and shop prices. TMs and HMs show the move they teach. Crestfall was also checked against ROM v1.2.5."
+  },
+  {
+   "date": "2026-11-07",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "Updated for the creator's latest release",
+   "details": "Pokédex, moves, encounters and items updated for the new version. The water route label now reads River route."
+  },
+  {
+   "date": "2026-11-02",
+   "hacks": [
+    "riverteal"
+   ],
+   "title": "Items tab added; fishing and route order corrected",
+   "details": "Added the Items tab. Fishing now uses the hack's single Rod, and the first areas follow the order you reach them."
+  },
+  {
+   "date": "2026-11-01",
+   "hacks": [
+    "brisk-emerald"
+   ],
+   "title": "Fixed a malformed Mega name",
+   "details": "One Mega Dragonite entry showed a doubled letter in its name."
+  },
+  {
+   "date": "2026-10-31",
+   "hacks": [
+    "riverteal",
+    "brisk-emerald"
+   ],
+   "title": "RiverTeal and Brisk Emerald added",
+   "details": "New guides with the Pokédex and Wild Encounters tabs."
+  },
+  {
+   "date": "2026-10-30",
+   "hacks": [
+    "crystal-inheritance"
+   ],
+   "title": "Crystal Inheritance added",
+   "details": "New guide with the Pokédex and Wild Encounters tabs."
+  },
+  {
+   "date": "2026-10-29",
+   "hacks": [
+    "elysium"
+   ],
+   "title": "Elysium added",
+   "details": "New guide with the Pokédex and Wild Encounters tabs, covering both parts of the game."
+  },
+  {
+   "date": "2026-10-29",
+   "hacks": [
+    "rowe"
+   ],
+   "title": "Pokédex tab added",
+   "details": "Full Pokédex with stats, moves, evolutions and where to find each Pokémon."
+  },
+  {
+   "date": "2026-10-28",
+   "hacks": [
+    "crestfall",
+    "bills-secret-garden-dx"
+   ],
+   "title": "Crestfall and Bill's Secret Garden DX added",
+   "details": "New guides with the Pokédex and Wild Encounters tabs."
+  },
+  {
+   "date": "2026-10-27",
+   "hacks": [
+    "ceruleum"
+   ],
+   "title": "Ceruleum added",
+   "details": "New guide with the Pokédex and Wild Encounters tabs."
+  }
+ ]
+}

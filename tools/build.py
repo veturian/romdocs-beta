@@ -80,6 +80,12 @@ def table(head,rows):
     return '<table><tr>'+''.join('<th>%s</th>'%E_(x) for x in head)+'</tr>'+''.join('<tr>'+''.join('<td>%s</td>'%x for x in r)+'</tr>' for r in rows)+'</table>' if rows else ''
 for hd in sorted((R/'hacks').iterdir()):
     cfg=json.loads((hd/'hack.json').read_text(encoding='utf-8')); slug=cfg['slug']; name='Pokémon '+cfg['name']
+    if (hd/'legacy.html').exists():
+        t=(hd/'legacy.html').read_text(encoding='utf-8')
+        t=re.sub(r'<script[^>]*data-goatcounter[^>]*></script>','',t).replace('https://romdocs.app/"','../"')
+        if site['noindex']: t=t.replace('<head>','<head><meta name="robots" content="noindex,nofollow">',1)
+        (OUT/slug).mkdir(); (OUT/slug/'index.html').write_text(t,encoding='utf-8')
+        print(slug,'published as its own page (not yet converted)'); urls.append(site['url']+slug+'/'); guides.append((slug,name,cfg['version'])); continue
     D={}; dh=hashlib.sha1(av.encode())
     for f in sorted((hd/'data').glob('*.json')): D.update(json.loads(f.read_text(encoding='utf-8'))); dh.update(f.read_bytes())
     dh.update((hd/'hack.json').read_bytes()); v=dh.hexdigest()[:10]
@@ -113,7 +119,7 @@ for hd in sorted((R/'hacks').iterdir()):
         b=body
         for k,x in {'UP':up,'HOME':up,'NAME':E_(cfg['name']),'VERSION':E_(cfg['version']),'CREATOR':E_(cfg['creator']),'LINKS':cfg['links'],'REGION':E_(cfg['region'])}.items():
             b=b.replace('{{%s}}'%k,x)
-        boot='<script>window.RD_CFG=%s</script>'%json.dumps({'name':cfg['name'],'region':cfg['region'],'breeding':cfg.get('breeding'),'levels':cfg.get('levels'),'atlas':(out/'data/atlas.json').exists()}).replace('</','<\\/')
+        boot='<script>window.RD_CFG=%s</script>'%json.dumps({'name':cfg['name'],'region':cfg['region'],'breeding':cfg.get('breeding'),'levels':cfg.get('levels'),'atlas':(out/'data/atlas.json').exists(),'units':cfg.get('units'),'over':cfg.get('over')}).replace('</','<\\/')
         doc='<!DOCTYPE html>\n<html lang="en"><head>\n%s\n</head><body>\n%s\n<div id="seo" class="card">%s</div>\n%s\n<script src="%sassets/loader.js?v=%s" onerror="document.documentElement.classList.remove(\'booting\')" data-slug="%s" data-v="%s"></script>\n</body></html>\n'%('\n'.join(head),b,content,boot,up,av,slug,v)
         p=out/rel/'index.html'; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(doc,encoding='utf-8'); urls.append(url)
     link=lambda rel,depth,text:'<a href="%s%s">%s</a>'%('../'*depth,rel,E_(text))
@@ -183,6 +189,12 @@ for hd in sorted((R/'hacks').iterdir()):
     guides.append((slug,name,cfg['version']))
 home='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>ROMDocs beta</title></head><body style="font-family:system-ui;padding:2rem"><h1>ROMDocs beta</h1><ul>%s</ul></body></html>'%''.join('<li><a href="%s/">%s</a> %s</li>'%(s,E_(n),E_(vv)) for s,n,vv in guides)
 (OUT/'index.html').write_text(home,encoding='utf-8')
+if (R/'home').exists():
+    shutil.copytree(R/'home',OUT,dirs_exist_ok=True)
+    t=(OUT/'index.html').read_text(encoding='utf-8')
+    t=re.sub(r'<script[^>]*data-goatcounter[^>]*></script>','',t)
+    if site['noindex']: t=t.replace('<head>','<head><meta name="robots" content="noindex,nofollow">',1)
+    (OUT/'index.html').write_text(t,encoding='utf-8')
 (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>%s</loc></url>\n'%u for u in urls)+'</urlset>\n')
 (OUT/'.nojekyll').write_text('')
 print(len(urls),'pages')
