@@ -9,6 +9,7 @@ const RT=(()=>{
   const toPath=h=>{const [t,a,f]=h.slice(1).split('/');
     if(t==='tr')return 'trainers/'+(trArea[+a]!==undefined&&a!==undefined?trArea[+a]+'/'+(f!==undefined?f+'/':''):'');
     if(t==='enc')return 'encounters/'+(a!==undefined&&areaSlug[+a]?areaSlug[+a]+'/':'');
+    if(t==='atlas')return 'atlas/'+(a?'?'+a:'');
     if(t==='items')return 'items/'+(a?a+'/':'');
     if(t==='team')return 'team/'+(a?a+'/':'');
     if(t==='info')return 'info/'+(a?a+'/':'');
@@ -17,6 +18,7 @@ const RT=(()=>{
   const hash=()=>{const p=decodeURIComponent(location.pathname.slice(RD.base.length)).replace(/index\.html$/,'').split('/');
     if(p[0]==='encounters')return '#enc'+(p[1] in area?'/'+area[p[1]]:'');
     if(p[0]==='trainers'){const i=trArea.indexOf(p[1]);return '#tr'+(i<0?'':'/'+i+(p[2]?'/'+p[2]:''))}
+    if(p[0]==='atlas'){const q=location.search.slice(1);return '#atlas'+(q?'/'+q:'')}
     if(p[0]==='items')return '#items'+(p[1]?'/'+p[1]:'');
     if(p[0]==='team')return '#team'+(p[1]?'/'+p[1]:'');
     if(p[0]==='info')return '#info'+(p[1]?'/'+p[1]:'');
@@ -29,15 +31,16 @@ const RT=(()=>{
     else if(t==='info')n='Info';
     else if(t==='tr')n='Trainers';
     else if(t==='team')n='Team builder';
+    else if(t==='atlas')n='Atlas';
     document.title=(n?n+' – ':'')+'Pokémon '+HACKNAME+(n?'':' Documentation & Wiki – Pokédex, Locations, Items')};
   const fire=()=>dispatchEvent(new Event('hashchange'));
   const go=(h,swap)=>{const u=RD.base+toPath(h);if(u!==location.pathname+location.search)history[swap?'replaceState':'pushState'](null,'',u);fire()};
   const links=root=>root.querySelectorAll&&root.querySelectorAll('a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h.length>1){a.dataset.h=h;a.setAttribute('href',RD.base+toPath(h))}});
   /* old links such as unbound/#dex/gible keep working */
-  const old=()=>{if(/^#(dex|enc|tr|items|info|team)(\/|$)/.test(location.hash))history.replaceState(null,'',RD.base+toPath(location.hash))};
+  const old=()=>{if(/^#(dex|enc|tr|items|info|team|atlas)(\/|$)/.test(location.hash))history.replaceState(null,'',RD.base+toPath(location.hash))};
   old(); history.scrollRestoration='manual';
   addEventListener('popstate',fire);
-  return {hash,go,ready(){
+  return {hash,go,url:h=>RD.base+toPath(h),ready(){
     addEventListener('hashchange',()=>{old();title()});
     new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>n.nodeType===1&&links(n.parentNode||n)))).observe(document.body,{childList:true,subtree:true});
     links(document.body); fire();

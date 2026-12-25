@@ -63,3 +63,9 @@ mon that lists no moves is given the last four it has learned at its final level
 ## Breeding
 
 `"breeding": false`, or `{"incense": true}` / `{"incense": false}`. Only whether the game has it matters.
+
+## Atlas and tab order
+
+A hack with `data/atlas.json` gets the Atlas tab; `tools/extract.py` writes it from a guide that has one. The map code is
+shared (`src/atlas.js`). Tabs run Dex, Wild, Items, Atlas, then More on phones; without an Atlas, Trainers takes the
+fourth spot. Not yet handled: a guide with two encounter modes, whose map markers change with the mode.

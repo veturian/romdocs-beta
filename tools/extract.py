@@ -14,6 +14,7 @@ def const(n):
     return m[0],json.loads(m[0][1])
 data={n:const(n)[1] for n in NAMES}
 for n in ('FALT','FNAME','GEN'): data[n]=data[n] or {}
+data['INFO']=data['INFO'] or []   # a hack with no Info tab
 def png(b):
     raw=base64.b64decode(b); h=hashlib.sha1(raw).hexdigest()[:14]
     d=ROOT/'sprites'; d.mkdir(exist_ok=True); (d/(h+'.png')).write_bytes(raw); return h
@@ -23,6 +24,43 @@ for f,ns in GROUPS.items():
     (out/(f+'.json')).write_text(json.dumps({n:data[n] for n in ns},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 def one(p): m=re.search(p,s,re.S); return m[1] if m else ''
 links=one(r'<span class="by">Hack created by <b>.*?</b></span>(.*?)</div><div class="tools">')
+# the Atlas: one format, whichever way the guide wrote it
+def atlas():
+    blob=lambda i:re.search(r'<script id="%s" type="application/json">(.*?)</script>'%i,s,re.S)
+    if not blob('atlasdata'): return
+    A=json.loads(blob('atlasdata')[1]); js=s[s.index('function atlasBoot'):]
+    def save(b64,ext):
+        raw=base64.b64decode(b64); h=hashlib.sha1(raw).hexdigest()[:14]; (ROOT/'sprites'/(h+'.'+ext)).write_bytes(raw); return h
+    A['imgs']=[save(x,'webp') for x in json.loads(blob('atlasimgs')[1])]
+    P=A.get('portraits') or []
+    A['portraits']={k:save(v,'png') for k,v in P.items()} if isinstance(P,dict) else [save(v,'png') for v in P]
+    m=re.search(r"REGIONS=\[[^\]]*\],RNAME=\{([^}]*)\}",js)
+    if m: A['regions']=[list(x) for x in re.findall(r"(\w+):'([^']*)'",m[1])]
+    elif "REGION==='Johto'" in js or "['Johto','Kanto']" in js: A['regions']=[['Johto','Johto'],['Kanto','Kanto']]
+    else:
+        w=re.search(r"viewNames=\{world:'([^']*)'\}",js); A['regions']=[['world',w[1] if w else 'Overview']]
+    if len(A['regions'])==1:
+        for x in A['maps']: x['region']=A['regions'][0][0]
+    e=re.search(r'<div class="eyebrow">(.*?)</div>',s); A['eyebrow']=html.unescape(e[1]) if e else ''
+    area={a['name']:a for a in data['DATA']}
+    subs=lambda x:{r.get('sub') or '' for r in area.get(x['name'],{}).get('rows',[])}
+    # which of an area's tables belong to which map
+    if 'const floors=' in js:
+        for x in A['maps']: x['ws']=sorted(t for t in subs(x) if x.get('roomLabel') in t.split(', '))
+    # item pins that only point at the Items list get their kind and note written in
+    if 'l[2]===p[5]' in js:
+        items={o['k']:o for o in data['ITEMS']}
+        for x in A['maps']:
+            pins=[]
+            for p in x['pins']:
+                if p[0]!='item': pins.append(p); continue
+                l=next((l for l in items.get(p[3],{}).get('loc',[]) if l[0]==x['name'] and (p[5]=='?' or l[2]==p[5])),None)
+                if not l: continue
+                note=' · '.join(n for n in ('inside the building at this door' if len(p)>6 and p[6]=='in' else '',l[3] if len(l)>3 else '') if n)
+                pins.append(p[:5]+[l[2],note])
+            x['pins']=pins
+    (out/'atlas.json').write_text(json.dumps({'ATLAS':A},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+atlas()
 cfg={'slug':slug,'name':json.loads(one(r'\nconst HACKNAME=(.*?);\n')),'region':json.loads(one(r'\nconst REGION=(.*?);\n')),
  'version':html.unescape(one(r'<span class="ver">(.*?)</span>')),'creator':html.unescape(one(r'Hack created by <b>(.*?)</b>')),'links':links}
 (ROOT/'hacks'/slug/'hack.json').write_text(json.dumps(cfg,ensure_ascii=False,indent=1)+'\n',encoding='utf-8')
