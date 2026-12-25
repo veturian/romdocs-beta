@@ -1038,3 +1038,10 @@ header.top .brand h1.two .br{display:inline}
   .tmc>img{width:128px;height:128px}
   .tmc>span{align-items:center;width:100%}
 }
+/* cards in a row line up: sprite box, then name, then types, all at the same heights */
+@media(min-width:700px){
+  .tmc{justify-content:flex-start;gap:8px;padding:14px 8px 10px}
+  .tmc.tmadd{justify-content:center}
+  .tmc>span b{white-space:nowrap}
+}
+@media(max-width:699px){.tmc>span{align-self:flex-start;padding-top:8px}.tmc.tmadd{align-items:center}}

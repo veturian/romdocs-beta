@@ -182,11 +182,27 @@ function tmVs(){
   return tmNav('vs')+pick+`<div class="tmfoes">${foes}</div><p class="tmnote">Best type matchup from each side's moves, not a damage figure. Your team is counted at Lv ${TM.level}. Speed ignores items, abilities and boosts.</p>`;
 }
 
+/* Sprites sit differently inside their 64px frames. Centre what is actually drawn, so every one
+   sits evenly in its box, with nothing pushed out of it. */
+function evenSprites(){
+  tmRoot.querySelectorAll('.tmc>img,.tmpic img').forEach(img=>{
+    const go=()=>{try{
+      const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;
+      const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0);
+      const d=g.getImageData(0,0,w,h).data;let l=w,r=0,t=h,b=0;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]){if(x<l)l=x;if(x>=r)r=x+1;if(y<t)t=y;if(y>=b)b=y+1}
+      if(r>l)img.style.transform=`translate(${(w-l-r)/2/w*100}%,${(h-t-b)/2/h*100}%)`;
+    }catch(e){}};
+    img.complete&&img.naturalWidth?go():img.addEventListener('load',go,{once:true});
+  });
+}
+
 let tmView='';
 function tmShow(v){
   tmView=v||'';
   const edit=/^([sp])([0-5])$/.exec(tmView);
   tmRoot.innerHTML=edit?(edit[1]==='s'?tmEdit(+edit[2]):tmPick(+edit[2])):tmView==='checks'?tmChecks():tmView==='vs'&&TRN?tmVs():tmList();
+  evenSprites();
   if($('tmq'))tmResults();
   if(edit&&edit[1]==='s')tmTotals(+edit[2]);
 }
