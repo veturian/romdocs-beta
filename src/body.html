@@ -1,0 +1,37 @@
+
+<header class="top"><div class="bar">
+  <div class="titlerow"><div class="left"><div class="brand"><a class="hb" href="{{HOME}}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>All hacks</span></a><h1>Pokémon {{NAME}}<span class="ver">{{VERSION}}</span><small>Pokédex and Wild Encounters Guide</small></h1><img class="rd-seal" alt="" width="38" height="38" src="{{UP}}assets/img/5cf91f3b24.png"></div></div><div class="right"><div class="credit"><span class="by">Hack created by <b>{{CREATOR}}</b></span>{{LINKS}}</div><div class="tools"><div class="fs" role="group" aria-label="Text size"><button id="fsm" title="Smaller text" aria-label="Smaller text">A−</button><button id="fsp" title="Larger text" aria-label="Larger text">A+</button></div><button id="theme" class="tbtn" title="Switch light/dark mode">🌙 Dark</button><button id="top" class="topbtn" title="Back to top">↑ Top</button></div></div></div>
+  <div class="htabs" role="tablist" aria-label="Sections"><button id="tabdex" class="htab" role="tab" type="button" aria-selected="true" aria-label="Pokédex" title="Pokédex"><span class="tl">Pokédex</span><img class="ti" alt="" width="24" height="24" src="{{UP}}assets/img/546f8a06a3.png"></button><button id="tabenc" class="htab" role="tab" type="button" aria-selected="false" aria-label="Wild Encounters" title="Wild Encounters"><span class="tl">Wild Encounters</span><img class="ti" alt="" width="24" height="24" src="{{UP}}assets/img/42623bc736.png"></button><button id="tabitems" class="htab" role="tab" type="button" aria-selected="false" aria-label="Items" title="Items"><span class="tl">Items</span><img class="ti" alt="" width="24" height="24" src="{{UP}}assets/img/0bb3e736e2.png"></button><button id="tabinfo" class="htab" role="tab" type="button" aria-selected="false" aria-label="Info" title="Info"><span class="tl">Info</span><svg class="ti" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="7.4" r="1.5" fill="currentColor"/><rect x="10.8" y="10.4" width="2.4" height="7" rx="1" fill="currentColor"/></svg></button></div>
+  <div class="ctlwrap"><div id="encCtl">
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search species, route, method…" autocomplete="off">
+    <select id="jump"><option value="">Jump to area…</option></select>
+    <span class="fgrp"><button id="fbtn" class="fbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters"><span class="bi">⚙</span><span class="bl">Filters</span> <i id="fbadge" hidden>0</i></button></span>
+    <span id="count"></span>
+  </div>
+  <div class="tags" id="tags"></div></div>
+  <div id="dexCtl" hidden><div class="controls">
+    <input id="dq" type="search" placeholder="Search by name or type…" autocomplete="off" aria-label="Search the Pokédex">
+    <div class="seg" id="dmode" role="group" aria-label="Which Pokédex"><button type="button" data-m="cf" aria-pressed="true">{{REGION}}</button><button type="button" data-m="nat" aria-pressed="false">National</button></div>
+    <select id="dsort" class="sel" aria-label="Sort by"></select><button id="ddir" class="fbtn" type="button" aria-label="Reverse sort direction"></button>
+    <span class="fgrp"><button id="dbtn" class="fbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Filters"><span class="bi">⚙</span><span class="bl">Filters</span> <i id="dbadge" hidden>0</i></button></span>
+    <span id="dcount"></span>
+  </div><div id="msug"><div id="msugbox" role="listbox" aria-label="Move suggestions" hidden></div></div><div class="tags" id="dtags"></div></div>
+  <div id="itCtl" hidden><div class="controls">
+    <input id="iq" type="search" placeholder="Search items or areas…" autocomplete="off" aria-label="Search items or areas">
+    <select id="ijump" class="sel" aria-label="Jump to category"><option value="">Jump to category…</option></select>
+    <span id="icount"></span>
+  </div></div></div>
+</div></header>
+<div id="fback" hidden></div>
+<button id="ftop" type="button" aria-label="Back to top">↑</button>
+<div id="fpanel" role="dialog" aria-label="Filters" hidden></div>
+<main id="main"></main>
+<div id="dex" role="main" hidden>
+  <div id="dxlist"><div class="grid" id="dgrid"></div><div class="empty" id="dempty" hidden>No Pokémon match those filters.</div></div>
+  <div id="dxentry" hidden></div>
+  <div id="itlist" hidden></div>
+  <div id="itentry" hidden></div>
+  <div id="info" hidden></div>
+  <div class="ov" id="ov" hidden><div class="pop" id="pop" role="dialog" aria-modal="true" aria-label="Move details"></div></div>
+</div>
