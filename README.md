@@ -56,6 +56,10 @@ A tab with no data hides itself. A hack with one difficulty shows no difficulty 
   and is remembered; never stack every version on the page.
 - The same fields cover other games that pick one team at a time, such as a League with numbered
   stages: `b` is the step number and `w` its label ("Stage 3").
+- Any trainer whose team follows your starter (not only rivals) has one entry per team with `if`, so
+  the page shows one with an "If you chose" dropdown. Read the battle's script to find these. If the game
+  also picks one of several teams at random, number them with `b` and `w`. `when` is a short note on
+  when the battle opens up.
 - A trainer's page shows only the battles in the area you opened it from, even if the same person is
   fought elsewhere. A fight that can only happen at one badge count is a plain battle, with no dropdown. `TRN.note` is one short line shown above the list.
 - Trainer teams must be what the game actually builds in battle, not only what its trainer table

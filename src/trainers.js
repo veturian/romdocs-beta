@@ -43,7 +43,8 @@ const trFacts=team=>`${trRange(team)} · ${monCount(team.length)}`;
 /* a rival fight is one card; its page asks which starter you chose, and the answer is remembered */
 let trStart='';
 try{trStart=localStorage.getItem('trStart-'+RD.slug)||''}catch(e){}
-const trVariants=(a,t)=>a.tr.map((v,j)=>({t:v,j})).filter(v=>v.t.if&&v.t.o===t.o&&v.t.p===t.p&&v.t.d[trDiff]!=null);
+const trVariants=(a,t)=>a.tr.map((v,j)=>({t:v,j})).filter((v,x,l)=>v.t.if&&v.t.o===t.o&&v.t.p===t.p&&v.t.d[trDiff]!=null
+  &&l.findIndex(u=>u.t.if===v.t.if&&u.t.o===v.t.o&&u.t.p===v.t.p)===x);
 /* Some games pick a team by how many badges you have (`b`, with its label `w`). The page shows only
    that one, and the choice is remembered for every such trainer. A trainer with no team for that exact
    number uses the nearest one below it. */
@@ -87,8 +88,8 @@ function trRender(){
       const link=first.refs.find(r=>mine.some(v=>v.j===r.j))||mine[0];
       const n=trBattles(trEntries(i,link.j),trDiff).length;
       if(link.t.w){const now=trBattles(trAtBadge(trEntries(i,link.j)),trDiff)[0].team;
-        units.push({t:link.t,j:link.j,top:Infinity,last:1,facts:trFacts(now)});return}
-      units.push({t:link.t,j:link.j,top:trTop(first.team),last:link.t.k?1:0,facts:trFacts(first.team)+(n>1?' · '+n+' battles':'')});
+        units.push({t:link.t,j:link.j,top:Infinity,last:1,facts:[trFacts(now),link.t.when].filter(Boolean).join(' · ')});return}
+      units.push({t:link.t,j:link.j,top:trTop(first.team),last:link.t.k?1:0,facts:[trFacts(first.team),n>1?n+' battles':'',link.t.when].filter(Boolean).join(' · ')});
     });
     units.sort((x,y)=>x.top-y.top||x.last-y.last);
     const cards=units.map(({t,j,facts})=>`<a class="tc tr1${t.k?' k-'+t.k:''}" href="#tr/${i}/${j}">${trImg(t)}<span><b>${esc(t.n)}</b><small>${facts}</small></span></a>`).join('');
@@ -119,12 +120,12 @@ function trShow(i,j){
   const d=has(trDiff)?trDiff:TRN.diffs.find(x=>has(x[1]))[1];
   const pool=t.w?trAtBadge(all):all,battles=trBattles(pool,d),one=battles.length===1;
   const vars=t.if?trVariants(a,t):[];
-  const who=vars.length<2?'':`<span class="dpick spick"><button type="button" class="sbtn" aria-haspopup="true" aria-expanded="false">If you chose ${esc(t.if)} <i aria-hidden="true">▾</i></button><span class="dmenu" role="menu" hidden>${vars.map(v=>`<button type="button" role="menuitemradio" data-start="${v.j}" aria-checked="${v.j===j}">${esc(v.t.if)}</button>`).join('')}</span></span>`;
+  const who=vars.length<2?'':`<span class="dpick spick"><button type="button" class="sbtn" aria-haspopup="true" aria-expanded="false">If you chose ${esc(t.if)} <i aria-hidden="true">▾</i></button><span class="dmenu" role="menu" hidden>${vars.map(v=>`<button type="button" role="menuitemradio" data-start="${v.j}" aria-checked="${v.t.if===t.if}">${esc(v.t.if)}</button>`).join('')}</span></span>`;
   const badges=t.w?`<span class="dpick spick"><button type="button" class="sbtn" aria-haspopup="true" aria-expanded="false">${esc(pool[0].t.w)} <i aria-hidden="true">▾</i></button><span class="dmenu" role="menu" hidden>${trSteps(all).map(([b,w])=>`<button type="button" role="menuitemradio" data-badge="${b}" aria-checked="${b===pool[0].t.b}">${esc(w)}</button>`).join('')}</span></span>`:'';
   document.title=`${trName(t)} – ${a.name} – Pokémon ${HACKNAME}`;
   const pick=TRN.diffs.length<2?'':`<div class="dpick">${trDiffPick(d,has)}</div>`;
   const places=b=>{const n=[...new Set(b.refs.map(r=>TRN.areas[r.i].name))];return n.length>2?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n.join(' and ')};
-  const sub=one?[places(battles[0]),trSub(battles[0].t,battles[0].team),trDiffName(d)]:[battles.length+' battles',trDiffName(d)];
+  const sub=one?[places(battles[0]),trSub(battles[0].t,battles[0].team),trDiffName(d),t.when]:[battles.length+' battles',trDiffName(d),t.when];
   trPage.innerHTML=`<div class="tbar"><button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>${pick}</div>
   <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(who?t.n:trName(t))}</h2>${who}${badges}<small>${esc(sub.filter(Boolean).join(' · '))}</small></span></div>
   ${battles.map((b,x)=>`${one?'':`<h3 class="bh"${b.refs.some(r=>r.i===i&&r.j===j)?' data-here':''}>Battle ${x+1}<small>${esc([places(b),b.t.x?'Double battle':''].filter(Boolean).join(' · '))}</small></h3>`}
