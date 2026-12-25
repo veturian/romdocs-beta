@@ -50,6 +50,14 @@ def own_info():
     data['INFOHTML']=inner; data['INFOCSS']=rules(css); data['INFO']=[{'k':'about','t':'Info','b':[]}]
     GROUPS['info']=['INFO','INFOHTML','INFOCSS']
 own_info()
+# two versions of the game in one guide: the second one is a set of changes laid over the first
+ma=re.search(r'^const ALT=(\{.*\});\s*$',s,re.M)
+if ma and 'id="vsw"' in s:
+    data['ALT']=json.loads(ma[1]); data['ALT']['IM']=[png(b) for b in data['ALT']['IM']]
+    box=s[s.index('id="vsw"'):]; box=box[:box.index('</div>')]
+    data['VERSIONS']=[list(x) for x in re.findall(r'data-v="(\w+)"[^>]*>([^<]+)<',box)]
+    GROUPS['alt']=['ALT','VERSIONS']
+mR=re.search(r'\bconst ROAM=(\{[^}]*\});',s)
 out=ROOT/'hacks'/slug/'data'; out.mkdir(parents=True,exist_ok=True)
 for f,ns in GROUPS.items():
     (out/(f+'.json')).write_text(json.dumps({n:data[n] for n in ns},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
@@ -105,6 +113,7 @@ if mr: over['ROAMONLY']=json.loads(mr[1])
 def cst(n,alt):
     v=one(r'\nconst %s=(.*?);\n'%n); return json.loads(v) if v else alt
 if not links: links=one(r'Hack created by <b>.*?</b></span>(<a class="dl".*?</a>)')
+if mR: over['ROAM']=json.loads(mR[1])
 cfg={'slug':slug,'name':cst('HACKNAME',html.unescape(one(r'<h1>Pokémon ([^<]+?)<'))),'region':cst('REGION',''),
  'version':html.unescape(one(r'<span class="ver">(.*?)</span>')),'creator':html.unescape(one(r'Hack created by <b>(.*?)</b>')),'links':links}
 if "' ft '" in s: cfg['units']='imperial'

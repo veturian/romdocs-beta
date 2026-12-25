@@ -99,6 +99,7 @@ for hd in sorted((R/'hacks').iterdir()):
         (out/'data'/f.name).write_text(json.dumps({k:D[k] for k in part},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     if not (out/'data/trainers.json').exists(): (out/'data/trainers.json').write_text('{"TRN":null}')
     if not (out/'data/types.json').exists(): (out/'data/types.json').write_text('{"TY":null}')
+    if not (out/'data/alt.json').exists(): (out/'data/alt.json').write_text('{"ALT":null}')
     MV=D['MV']; DX=D['DX']; DATA=D['DATA']; ITEMS=D['ITEMS']
     seen={}; aslug=[]
     for a in DATA:
@@ -177,7 +178,7 @@ for hd in sorted((R/'hacks').iterdir()):
     if D['TY']:
         for rel in ['','checks/']+(['vs/'] if D['TRN'] else [])+['%s%d/'%(k,i) for k in 'sp' for i in range(6)]:
             page('team/'+rel,'Team builder – '+name,'Build a team for %s and check its matchups.'%name,'<h2>Team builder</h2>')
-    used=set(D['IM'])|set(D['ITIMG'])|{t['img'] for a in (D['TRN'] or {}).get('areas',[]) for t in a['tr'] if t.get('img')}
+    used=set((D.get('ALT') or {}).get('IM',[]))|set(D['IM'])|set(D['ITIMG'])|{t['img'] for a in (D['TRN'] or {}).get('areas',[]) for t in a['tr'] if t.get('img')}
     if atl:
         por=atl['portraits']; used|=set(por.values() if isinstance(por,dict) else por)
     files=[slug+'/index.html']+[slug+'/data/%s?v=%s'%(f.name,v) for f in (out/'data').glob('*.json')]+['assets/%s?v=%s'%(f,av) for f in ('app.css','app.js','trainers.js','team.js','router.js','loader.js')+(('atlas.js',) if atl else ())]

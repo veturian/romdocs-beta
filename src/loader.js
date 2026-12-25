@@ -5,8 +5,14 @@ const site=new URL('../',me.src).href, base=new URL(slug+'/',site).pathname;
 window.RD={site,slug,base,v};
 const get=f=>fetch(site+slug+'/data/'+f+'.json?v='+v).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()});
 const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.appendChild(s)});
-Promise.all(['dex','moves','sprites','encounters','items','info'].map(get).concat(get('trainers').catch(()=>({TRN:null})),get('types').catch(()=>({TY:null})))).then(async parts=>{
+Promise.all(['dex','moves','sprites','encounters','items','info'].map(get).concat(get('trainers').catch(()=>({TRN:null})),get('types').catch(()=>({TY:null})),get('alt').catch(()=>({ALT:null})))).then(async parts=>{
   Object.assign(window,...parts);
+  if(window.ALT){   // lay the chosen version over the data before anything reads it
+    try{RD.ver=localStorage.getItem('ver-'+slug)}catch(e){}
+    RD.ver=RD.ver||VERSIONS[0][0];
+    if(RD.ver!==VERSIONS[0][0]){const A=ALT;DX.forEach(c=>{if(A.DX[c.k])Object.assign(c,A.DX[c.k])});Object.assign(MV,A.MV);IM=A.IM;PL=A.PL;SPR=A.SPR;
+      Object.keys(A.DEX).forEach(n=>{if(DEX[n])DEX[n].t=A.DEX[n].t});ITEMS.forEach(o=>{if(A.ITEMS[o.k])o.loc=A.ITEMS[o.k]})}
+  }
   await add(site+'assets/router.js?v='+v);
   const seo=document.getElementById('seo'); if(seo)seo.remove();
   await add(site+'assets/app.js?v='+v);

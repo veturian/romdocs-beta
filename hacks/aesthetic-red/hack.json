@@ -1,5 +1,23 @@
 {
  "slug": "aesthetic-red",
  "name": "Aesthetic Red",
- "version": "v1.2"
+ "region": "",
+ "version": "v1.2",
+ "creator": "libertytwins",
+ "links": "<a class=\"dl\" href=\"https://www.hackdex.app/hack/pokemon-aesthetic-red-a-visual-and-musical-overhaul-of-fire-red\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Download on </span>Hackdex</span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a><a class=\"dl dsc\" href=\"https://discord.gg/ApM4sW9qSv\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Join the </span>Discord</span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+ "over": {
+  "ITCATS": [
+   "Items",
+   "Key Items",
+   "Battle Items",
+   "TMs & HMs",
+   "Poké Balls",
+   "Evolution Items",
+   "Held Items",
+   "Berries"
+  ],
+  "ROAM": {
+   "celebi": "Roaming after the 5th Gym Leader."
+  }
+ }
 }

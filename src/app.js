@@ -425,8 +425,9 @@ function whereHtml(c){
   const pre=[],egg=breedLine(c);
   if(c.mg){const e=MPAR[c.k];if(e){const vm=/^(Mega Evolve|Primal Reversion|Ultra Burst) /.exec(e.t);pre.push(`${vm?vm[1]:'Change'} <a href="#dex/${e.a}">${esc(BYKEY[e.a].n)}</a> ${esc(e.t.replace(/^(Mega Evolve|Primal Reversion|Ultra Burst) /,''))}.`)}}
   else(PAR[c.k]||[]).filter(e=>!FALT[c.k]||!e.fb||e.fb.includes(fi)).forEach(e=>pre.push(`Evolve <a href="#dex/${e.a}">${esc(BYKEY[e.a].n)}</a> ${esc(evoWords(e.t))}.`));
+  if((OVER.ROAM||{})[c.k])pre.push(OVER.ROAM[c.k].replace(/\.$/,''));
   if(egg)pre.push(egg);
-  if(!w.length)h+=`<p style="margin:0">${c.mg?'':'Not found in the wild. '}${pre.length?pre.join(' Or: '):'No wild or evolution source.'}</p>`;
+  if(!w.length)h+=`<p style="margin:0">${c.mg||(OVER.ROAM||{})[c.k]?'':'Not found in the wild. '}${pre.length?pre.join(' Or: '):'No wild or evolution source.'}</p>`;
   else if(pre.length)h+=`<p style="margin:10px 0 0">Or: ${pre.join(' Or: ')}</p>`;
   return h}
 /*RD-JS*/
@@ -663,3 +664,8 @@ addEventListener('resize',go);addEventListener('hashchange',go);if(document.font
     if(vv.scale>1.15||g<1||g>160)g=0; /* zoomed in, or the keyboard is up: leave things alone */
     if(g===was)return;was=g;document.documentElement.style.setProperty('--under',g+'px');if(view==='atlas'&&window.atlasSize)atlasSize()};
   vv.addEventListener('resize',set);vv.addEventListener('scroll',set);addEventListener('scroll',set,{passive:true});set()})();
+
+/* version switch, for guides that carry two versions of a game */
+if(window.ALT){const t=document.querySelector('header.top .tools'),d=document.createElement('div');d.className='vsw';d.setAttribute('role','group');d.setAttribute('aria-label','Game version');
+  d.innerHTML=VERSIONS.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${v===RD.ver}">${esc(l)}</button>`).join('');
+  d.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v===RD.ver)return;try{localStorage.setItem('ver-'+RD.slug,b.dataset.v)}catch(e){}location.reload()};t.prepend(d)}
