@@ -79,6 +79,9 @@ for hd in sorted((R/'hacks').iterdir()):
              '<h2>%s</h2><p>%s type. Abilities: %s.</p>%s%s%s'%(E_(c['n']),E_(ty),E_(ab),stats,loc,lv))
     if 'TRN' in D:
         TRN=D['TRN']; dn={c['k']:c['n'] for c in DX}
+        for a in TRN['areas']:
+            for t in a['tr']:
+                if 'if' in t: t['n']+=' – if you chose '+t['if']
         page('trainers/','Trainers – '+name,'Every trainer in %s, area by area, with their teams.'%name,
              '<h2>Trainers</h2><p>%s</p>'%' · '.join(link('trainers/%s/'%slugify(a['name']),1,'%d. %s'%(a['no'],a['name'])) for a in TRN['areas']))
         order=[TRN['def']]+[x[1] for x in TRN['diffs']]
@@ -94,7 +97,7 @@ for hd in sorted((R/'hacks').iterdir()):
         page('items/%s/'%o['k'],'%s location – %s'%(o['n'],name),'Where to get %s in %s.'%(o['n'],name),
              '<h2>%s</h2><p>%s</p>%s'%(E_(o['n']),E_(o['d']),table(['Area','Details'],[[E_(l[0]),E_(l[3])] for l in o['loc']])))
     if D['INFO']: page('info/','Info – '+name,'Game information for %s.'%name,'<h2>Info</h2><p>%s</p>'%', '.join(E_(x['t']) for x in D['INFO']))
-    used=set(D['IM'])|set(D['ITIMG'])
+    used=set(D['IM'])|set(D['ITIMG'])|{t['img'] for a in D.get('TRN',{}).get('areas',[]) for t in a['tr']}
     files=[slug+'/index.html']+[slug+'/data/%s?v=%s'%(f.name,v) for f in (hd/'data').glob('*.json')]+['assets/%s?v=%s'%(f,av) for f in ('app.css','app.js','trainers.js','router.js','loader.js')]+['assets/img/'+p.name for p in sorted((R/'src/img').iterdir())]+['sprites/%s.png'%x for x in sorted(used)]
     (out/'files.json').write_text(json.dumps({'v':v,'files':files}))
     guides.append((slug,name,cfg['version']))

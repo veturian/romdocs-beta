@@ -1,6 +1,7 @@
 /* ===================== Trainers tab ===================== */
 /* TRN (hacks/<slug>/data/trainers.json): areas in play order, one team per difficulty.
-   A mon is [dex key, level, move ids, item, ability, nature, EVs, form]; anything unset is left off. */
+   A mon is [dex key, level, move ids, item, ability, nature, EVs, form]; anything unset is left off.
+   A trainer is {n:name, k:card colour, x:double, d:[team per difficulty], img, if:starter you chose, o:rival fight}. */
 const trRoot=document.getElementById('trlist'),trPage=document.getElementById('trentry');
 Object.assign(MV,Object.fromEntries(Object.entries(TRN.mv||{}).map(([k,v])=>[k,Object.assign({a:'—',pp:'—',d:'',x:''},v)])));
 let trDiff=TRN.def;
@@ -12,21 +13,37 @@ const monName=m=>{const c=BYKEY[m[0]],f=monForm(m);return f&&FORMS[m[0]]?`${c.n}
 const monImg=m=>U((FORMS[m[0]]?FORMS[m[0]][monForm(m)][1]:SPR[m[0]])[0]);
 const monTypes=m=>{const c=BYKEY[m[0]],f=monForm(m),alt=(FALT[m[0]]||[])[f];return [...new Set((alt&&alt.t)||(FTYPES[m[0]]&&FTYPES[m[0]][f])||c.t)]};
 const monCount=n=>n+' Pokémon';
-const trSub=(t,team)=>[t.v?BYKEY[t.v].n+' team':'',monCount(team.length),t.x?'Double battle':''].filter(Boolean).join(' · ');
+const trSub=(t,team)=>[monCount(team.length),t.x?'Double battle':''].filter(Boolean).join(' · ');
+const trImg=t=>`<img class="tpic" loading="lazy" alt="" width="64" height="64" src="${RD.site}sprites/${t.img}.png">`;
+const trRange=team=>{const l=team.map(m=>m[1]),a=Math.min(...l),b=Math.max(...l);return 'Lv '+(a===b?a:a+'–'+b)};
+const trName=t=>t.n+(t.if?' – if you chose '+t.if:'');
+const trFacts=team=>`${trRange(team)} · ${monCount(team.length)}`;
 
 function trRender(){
   const words=$('tq').value.toLowerCase().split(/\s+/).filter(Boolean);
   let h='',n=0,opts='<option value="">Jump to area…</option>';
   TRN.areas.forEach((a,i)=>{
-    let cards='';
+    const found=[];
     a.tr.forEach((t,j)=>{
       const id=t.d[trDiff];if(id==null)return;
       const team=TRN.teams[id];
       if(words.length){const hay=(a.name+' '+t.n+' '+team.map(monName).join(' ')).toLowerCase();if(!words.every(w=>hay.includes(w)))return}
-      n++;
-      cards+=`<a class="tc${t.b?' boss':''}" href="#tr/${i}/${j}"><div class="trn"><b>${esc(t.n)}</b><small>${esc(trSub(t,team))}</small></div><div class="tiles">${team.map(m=>`<div class="tile"><img loading="lazy" alt="" width="56" height="56" src="${monImg(m)}"><b>${esc(monName(m))}</b><small>Lv ${m[1]}</small></div>`).join('')}</div></a>`;
+      found.push({t,j,team});
     });
-    if(!cards)return;
+    if(!found.length)return;
+    let cards='';
+    for(let x=0;x<found.length;x++){
+      const {t,j,team}=found[x],k=t.k?' k-'+t.k:'';
+      if(t.if){ /* one card per rival fight, a row for each starter */
+        let rows='';
+        for(;x<found.length&&found[x].t.if&&found[x].t.o===t.o;x++){const f=found[x];
+          rows+=`<a class="rvrow" href="#tr/${i}/${f.j}"><b>If you chose ${esc(f.t.if)}</b><small>${trFacts(f.team)}</small></a>`}
+        x--;n++;
+        cards+=`<div class="tc rv${k}"><div class="rvhead">${trImg(t)}<b>${esc(t.n)}</b></div>${rows}</div>`;
+      }else{n++;
+        cards+=`<a class="tc tr1${k}" href="#tr/${i}/${j}">${trImg(t)}<span><b>${esc(t.n)}</b><small>${trFacts(team)}</small></span></a>`;
+      }
+    }
     opts+=`<option value="${i}">${a.no}. ${esc(a.name)}</option>`;
     h+=`<section id="t${i}"><h2 class="ah"><i>${a.no}</i>${esc(a.name)}</h2><div class="tgrid">${cards}</div></section>`;
   });
@@ -40,9 +57,9 @@ function trShow(i,j){
   const a=TRN.areas[i],t=a.tr[j];
   const d=t.d[trDiff]!=null?trDiff:TRN.diffs.find(x=>t.d[x[1]]!=null)[1];
   const team=TRN.teams[t.d[d]];
-  document.title=`${t.n} – ${a.name} – Pokémon ${HACKNAME}`;
+  document.title=`${trName(t)} – ${a.name} – Pokémon ${HACKNAME}`;
   trPage.innerHTML=`<button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>
-  <div class="hd"><h2>${esc(t.n)}</h2><small>${esc(a.name)} · ${esc(trSub(t,team))} · ${esc(trDiffName(d))}</small></div>
+  <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(trName(t))}</h2><small>${esc(a.name)} · ${esc(trSub(t,team))} · ${esc(trDiffName(d))}</small></span></div>
   <div class="pmons">${team.map((m,k)=>{
     const ty=monTypes(m),[,lvl,moves,item,abil,nat,evs]=m;
     const line1=[abil?esc(abil):'',item?`<b>${esc(item)}</b>`:''].filter(Boolean).join(' · ');
