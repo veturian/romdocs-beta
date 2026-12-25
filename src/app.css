@@ -868,7 +868,7 @@ header.top .brand h1.two .br{display:inline}
 .spick .sbtn i{font-style:normal}
 .spick .dmenu{left:0;right:auto;z-index:14;display:block}
 .spick .dmenu[hidden]{display:none}
-.htabs .htab[data-s="Trainers"] .ti{image-rendering:auto}
+
 @media(max-width:820px){
   #trCtl .controls{column-gap:6px}
   #trCtl .controls #tq{flex:1 1 calc(100% - 4rem);width:auto}
@@ -1368,5 +1368,4 @@ html[data-theme=dark] #atlas .mapSelect{animation-name:atSelD}
 
 /* Atlas takes the fourth spot; Trainers goes under More */
 @media(max-width:820px){html.hasatlas.hasmore .htabs #tabtr{display:none!important}}
-.htabs .htab[data-s="Atlas"] .ti{image-rendering:auto}
 #atlas[hidden]{display:none}
