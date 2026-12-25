@@ -34,7 +34,7 @@ self.addEventListener('fetch',e=>{
   }
   const saved=async()=>await caches.match(req)||await caches.match(req,{ignoreSearch:true});
   /* when GitHub says "too many requests" or is down, a saved copy beats its error page */
-  e.respondWith(fetch(req,{cache:'no-cache'}).then(async r=>(r.status===429||r.status>=500)&&await saved()||r).catch(async()=>{
+  e.respondWith(fetch(req,{cache:'no-cache'}).catch(()=>new Promise(ok=>setTimeout(ok,600)).then(()=>fetch(req.url))).then(async r=>(r.status===429||r.status>=500)&&await saved()||r).catch(async()=>{
     const hit=await saved(); if(hit)return hit;
     if(req.mode==='navigate'){
       const slug=req.url.slice(ROOT.length).split('/')[0], home=await caches.match(ROOT+slug+'/index.html');
