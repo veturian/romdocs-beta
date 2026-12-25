@@ -27,19 +27,14 @@ function statAt(base,iv,ev,level,i,nature,key){
 }
 const tmStats=(m,level)=>tmForm(m).s.map((b,i)=>statAt(b,m.iv[i],m.ev[i],level,i,m.nat,m.k));
 
-/* every move it can legitimately have: its own lists, plus level-up and egg moves from earlier stages */
+/* the moves on its Dex entry; a Mega is taught through its regular form, so it uses that entry */
 function learnable(m){
-  const f=tmForm(m),lists=[['Level up',f.lv.map(r=>r[1])],['TM & HM',f.tm.map(r=>r[1])],['Tutor',f.tu],['Egg',[...f.eggm]]];
-  /* a Mega has its base form's moves; anything else keeps egg and level-up moves from earlier stages */
-  let k=m.k;
-  if(MPAR[k]){k=MPAR[k].a;const p=BYKEY[k];lists[0][1]=[...lists[0][1],...p.lv.map(r=>r[1])];lists[1][1]=[...lists[1][1],...p.tm.map(r=>r[1])];lists[2][1]=[...lists[2][1],...p.tu];lists[3][1].push(...p.eggm)}
-  const earlier=[];
-  for(let n=0;n<4&&PAR[k];n++){k=PAR[k][0].a;const p=BYKEY[k];earlier.push(...p.lv.map(r=>r[1]),...p.eggm,...p.tu)}
-  lists.push(['From earlier stages',earlier]);
-  const seen=new Set();
-  return lists.map(([label,ids])=>[label,ids.filter(id=>MV[id]&&!seen.has(id)&&seen.add(id))])
-    .map(([label,ids])=>[label,ids.sort((a,b)=>MV[a].n.localeCompare(MV[b].n))]).filter(l=>l[1].length);
+  const f=MPAR[m.k]?BYKEY[MPAR[m.k].a]:tmForm(m),seen=new Set();
+  return [['Level up',f.lv.map(r=>r[1])],['TM & HM',f.tm.map(r=>r[1])],['Tutor',f.tu],['Egg',f.eggm]]
+    .map(([label,ids])=>[label,ids.filter(id=>MV[id]&&!seen.has(id)&&seen.add(id)).sort((a,b)=>MV[a].n.localeCompare(MV[b].n))]).filter(l=>l[1].length);
 }
+/* a saved team only keeps moves the Dex entry still lists */
+TM.mons.forEach(m=>{if(m){const ok=new Set(learnable(m).flatMap(l=>l[1]));m.moves=m.moves.map(id=>ok.has(id)?id:'')}});
 
 /* ---------- type maths, using the game's chart ---------- */
 const IMMUNE={Levitate:['ground'],'Flash Fire':['fire'],'Water Absorb':['water'],'Storm Drain':['water'],'Dry Skin':['water'],
@@ -85,7 +80,7 @@ function tmEdit(i){
   const m=TM.mons[i];if(!m)return tmPick(i);
   const f=tmForm(m),lists=learnable(m),abil=[...new Set(f.ab.map(a=>a[0]))],info=f.ab.find(a=>a[0]===m.ab);
   const moveSel=s=>{const cur=m.moves[s]||'',v=MV[cur];
-    return `<div class="tmmove"${v?` style="border-left-color:${TC[v.t]}"`:''}><select data-move="${s}" aria-label="Move ${s+1}">${opt('','Move '+(s+1),cur)}${lists.map(([l,ids])=>`<optgroup label="${l}">${ids.map(id=>opt(id,MV[id].n,cur)).join('')}</optgroup>`).join('')}</select>${v?`<button type="button" class="tminfo" data-m="${cur}" aria-label="About ${esc(v.n)}"><span>${tag(v.t)}<b>${v.p}</b></span>${K(v.k)}</button>`:'<span class="tminfo"></span>'}</div>`};
+    return `<div class="tmmove"${v?` style="border-left-color:${TC[v.t]}"`:''}><select data-move="${s}" aria-label="Move ${s+1}">${opt('','Move '+(s+1),cur)}${lists.map(([l,ids])=>`<optgroup label="${l}">${ids.map(id=>opt(id,MV[id].n,cur)).join('')}</optgroup>`).join('')}</select>${v?`<button type="button" class="tminfo" data-m="${cur}" aria-label="About ${esc(v.n)}">${T(v.t)}${K(v.k)}<b>${v.p}</b></button>`:'<span class="tminfo"></span>'}</div>`};
   return back('#team','Back to team')+`
   <div class="hd tc"><img class="tpic" alt="" width="64" height="64" src="${tmImg(m)}"><span><h2>${esc(tmName(m))}</h2><span class="tmts">${tmTypes(m).map(tag).join('')}</span></span></div>
   <div class="tmrow"><a class="tmbtn" href="#team/p${i}">Change</a><button type="button" class="tmbtn" data-remove>Remove</button></div>
@@ -118,17 +113,15 @@ function tmChecks(){
   const rows=TYPELIST.map(t=>{const v=mine().map(e=>eff(t,tmTypes(e.m),e.m.ab));return {t,weak:v.filter(x=>x>1).length,res:v.filter(x=>x<1).length}})
     .sort((a,b)=>(b.weak-b.res)-(a.weak-a.res)||b.weak-a.weak);
   const n=(v,cls)=>v?`<b class="${cls}">${v}</b>`:'<span>–</span>';
-  const cover=TYPELIST.map(d=>({d,by:mine().filter(e=>e.m.moves.some(id=>hits(id)&&eff(MV[id].t,[d])>1))}));
-  const gaps=cover.filter(c=>!c.by.length);
+  const two=(cls,head,list,row)=>`<div class="tmtwo ${cls}">${[list.slice(0,Math.ceil(list.length/2)),list.slice(Math.ceil(list.length/2))].map(half=>`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${half.map(row).join('')}</tbody></table>`).join('')}</div>`;
+  const cover=TYPELIST.map(d=>({d,by:mine().filter(e=>e.m.moves.some(id=>hits(id)&&eff(MV[id].t,[d])>1)).length})).sort((a,b)=>b.by-a.by);
   return tmNav('checks')+`
-  <section class="tmbox"><h3>Weaknesses and resists</h3>
-    <div class="tmdef">${[rows.slice(0,Math.ceil(rows.length/2)),rows.slice(Math.ceil(rows.length/2))].map(half=>`<table><thead><tr><th>Type</th><th>Weak</th><th>Res</th></tr></thead><tbody>
-    ${half.map(r=>`<tr${r.weak>=3&&r.weak>r.res?' class="warn"':''}><td>${tag(r.t)}</td><td>${n(r.weak,'bad')}</td><td>${n(r.res,'good')}</td></tr>`).join('')}
-    </tbody></table>`).join('')}</div><p class="tmnote">How many of your team take more or less damage. Abilities that block or soften a type are counted.</p></section>
-  <section class="tmbox"><h3>Move coverage</h3>
-    <p class="tmnote">Super effective against</p><div class="tmts wrap">${cover.filter(c=>c.by.length).map(c=>`<span class="tmcov">${tag(c.d)}<small>${c.by.length}</small></span>`).join('')||'<span class="tmnote">Nothing yet. Add some moves.</span>'}</div>
-    ${gaps.length?`<p class="tmnote">No super effective move against</p><div class="tmts wrap">${gaps.map(c=>tag(c.d)).join('')}</div>`:''}
-    <p class="tmnote">The small number is how many of your team have such a move. Hidden Power and fixed-damage moves aren't counted.</p></section>`;
+  <section class="tmbox"><h3>Weaknesses &amp; Resistances</h3>
+    ${two('tmdef',['Type','Weak','Res'],rows,r=>`<tr${r.weak>=3&&r.weak>r.res?' class="warn"':''}><td>${tag(r.t)}</td><td>${n(r.weak,'bad')}</td><td>${n(r.res,'good')}</td></tr>`)}
+    <p class="tmnote">How many of your team take more or less damage. Abilities that block or soften a type are counted.</p></section>
+  <section class="tmbox"><h3>Move Coverage</h3>
+    ${two('tmhit',['Type','Team'],cover,c=>`<tr${c.by?'':' class="warn"'}><td>${tag(c.d)}</td><td>${n(c.by,'good')}</td></tr>`)}
+    <p class="tmnote">How many of your team have a super effective move against each type. Hidden Power and fixed-damage moves aren't counted.</p></section>`;
 }
 
 /* every leader, boss, Elite Four member and rival fight, in play order */

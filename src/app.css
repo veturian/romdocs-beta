@@ -917,9 +917,7 @@ header.top .brand h1.two .br{display:inline}
 .tmpick button{display:flex;align-items:center;gap:8px;min-width:0;padding:3px 8px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;content-visibility:auto;contain-intrinsic-height:auto 56px}
 .tmpick img{width:48px;height:48px;flex:none;image-rendering:pixelated}
 .tmpick b{flex:1;min-width:0;font-size:.9rem}
-.tmmove{display:grid;grid-template-columns:minmax(0,1fr) 6.6rem;gap:6px;align-items:center;border-left:4px solid var(--line);padding-left:6px}
 .tmmove select{width:100%;min-width:0}
-.tminfo{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:.74rem;font-weight:700;cursor:pointer}
 .tmbox table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.82rem}
 .tmbox :is(th,td){padding:3px 2px;text-align:center;border-bottom:1px solid var(--line)}
 .tmbox thead th{font-size:.68rem;color:var(--muted);text-transform:uppercase}
@@ -929,11 +927,6 @@ header.top .brand h1.two .br{display:inline}
 .tmtot{font-weight:800;font-size:.95rem}
 .tmtot[data-n=up]{color:var(--up)}.tmtot[data-n=down]{color:var(--dn)}
 .tmbox b.good{color:var(--up)}.tmbox b.bad{color:var(--dn)}
-.tmdef{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:start}
-.tmdef th:first-child,.tmdef td:first-child{width:56%}
-.tmdef tr.warn{background:color-mix(in srgb,var(--dn) 12%,transparent)}
-.tmcov{display:inline-flex;align-items:center;gap:3px}
-.tmcov small{color:var(--muted);font-weight:800;font-size:.7rem}
 .tmvsbar{display:flex;gap:6px;align-items:center}
 .tmvsbar>select{flex:1;min-width:0}
 .tmlv{display:flex;align-items:center;gap:4px;font-weight:800;font-size:.82rem;color:var(--muted);flex:none}
@@ -953,18 +946,25 @@ header.top .brand h1.two .br{display:inline}
   html.hasmore .htabs #tabmore{display:flex}
 }
 @media(min-width:821px){#moremenu{display:none}}
-.tminfo span{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1}
-.tminfo span b{font-size:.72rem}
 .tmbox label.tmlv{justify-content:flex-start;gap:8px}
 .tmbox label.tmlv input{flex:none;width:4.6rem}
 .tmpick .tmts{flex-direction:column;align-items:flex-end}
 .tmbox th,.tmbox td{white-space:normal}
 @media(max-width:360px){.tmvs{font-size:.74rem}.tmvs th:first-child,.tmvs td:first-child{width:29%}.tmvs td:last-child,.tmvs th:last-child{width:19%}.tmvs thead th{font-size:.6rem}}
-.tmdef th:first-child,.tmdef td:first-child{width:50%}
-.tmdef thead th{font-size:.6rem;padding-left:0;padding-right:0}
 @media(max-width:360px){#teamview .tmbox{padding:8px 6px}.tmvs th:first-child,.tmvs td:first-child{width:31%;font-size:.72rem}.tmvs td:last-child,.tmvs th:last-child{width:18%}}
-#teamview .tmdef :is(th,td){padding:3px 1px;letter-spacing:0;font-size:.66rem}
-#teamview .tmdef :is(th,td):first-child{width:52%}
-#teamview .tmdef td b{font-size:.82rem}
 #teamview .tmvs :is(th,td){padding-left:2px;padding-right:2px;letter-spacing:0}
-@media(max-width:360px){#teamview .tmdef{gap:0 6px}.tmdef .tmty{font-size:.58rem;padding:2px 4px}.tmvs td small{font-size:.62rem;overflow-wrap:anywhere}}
+
+.tmtwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:start}
+#teamview .tmtwo :is(th,td){padding:3px 1px;letter-spacing:0;font-size:.66rem;text-align:center}
+#teamview .tmtwo :is(th,td):first-child{width:52%;text-align:left}
+#teamview .tmtwo td b{font-size:.82rem}
+.tmtwo tr.warn{background:color-mix(in srgb,var(--dn) 12%,transparent)}
+@media(max-width:360px){#teamview .tmtwo{gap:0 6px}.tmtwo .tmty{font-size:.58rem;padding:2px 4px}}
+/* move rows line up in fixed columns: move, type, kind, power */
+.tmmove{display:grid;grid-template-columns:minmax(0,1fr) 8.8rem;gap:6px;align-items:center;border-left:4px solid var(--line);padding-left:6px}
+.tminfo{display:grid;grid-template-columns:4.7rem 30px minmax(0,1fr);gap:4px;align-items:center;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
+#dex .tminfo .t{display:block;text-align:center;padding:2px 0;font-size:.66rem;letter-spacing:0}
+#dex .tminfo .k{width:30px}
+.tminfo b{font-size:.8rem;text-align:right}
+@media(max-width:360px){.tmmove{grid-template-columns:minmax(0,1fr);gap:3px;padding-bottom:3px}.tminfo{justify-self:end;grid-template-columns:4.7rem 30px 2.4rem}}
+.tmtwo tbody tr{height:26px}
