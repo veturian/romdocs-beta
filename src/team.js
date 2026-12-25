@@ -27,10 +27,15 @@ function statAt(base,iv,ev,level,i,nature,key){
 }
 const tmStats=(m,level)=>tmForm(m).s.map((b,i)=>statAt(b,m.iv[i],m.ev[i],level,i,m.nat,m.k));
 
-/* the moves on its Dex entry; a Mega is taught through its regular form, so it uses that entry */
+/* The moves on its Dex entry, plus anything an earlier stage of the same line can learn (it keeps them
+   when it evolves). Only direct ancestors are followed, so a sibling evolution's moves never count.
+   A Mega is taught through its regular form, so it starts from that entry. */
 function learnable(m){
-  const f=MPAR[m.k]?BYKEY[MPAR[m.k].a]:tmForm(m),seen=new Set();
-  return [['Level up',f.lv.map(r=>r[1])],['TM & HM',f.tm.map(r=>r[1])],['Tutor',f.tu],['Egg',f.eggm]]
+  const k=MPAR[m.k]?MPAR[m.k].a:m.k,f=MPAR[m.k]?BYKEY[k]:tmForm(m),seen=new Set();
+  const earlier=[],queue=[k],done=new Set(queue);
+  while(queue.length)(PAR[queue.shift()]||[]).forEach(e=>{if(done.has(e.a))return;done.add(e.a);queue.push(e.a);
+    const p=BYKEY[e.a];earlier.push(...p.lv.map(r=>r[1]),...p.tm.map(r=>r[1]),...p.tu,...p.eggm)});
+  return [['Level up',f.lv.map(r=>r[1])],['TM & HM',f.tm.map(r=>r[1])],['Tutor',f.tu],['Egg',f.eggm],['From earlier stages',earlier]]
     .map(([label,ids])=>[label,ids.filter(id=>MV[id]&&!seen.has(id)&&seen.add(id)).sort((a,b)=>MV[a].n.localeCompare(MV[b].n))]).filter(l=>l[1].length);
 }
 /* a saved team only keeps moves the Dex entry still lists */
