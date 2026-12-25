@@ -858,8 +858,10 @@ header.top .brand h1.two .br{display:inline}
 #dex .tbar{position:sticky;top:calc(var(--mtop,0px) + 8px);z-index:15;display:flex;gap:6px;align-self:stretch}
 #dex .tbar .dback{position:static;flex:1;width:auto;min-width:0;height:34px;box-sizing:border-box;padding-top:0;padding-bottom:0}
 .dpick{position:relative;flex:none}
-.dpick .dbtn{display:flex;align-items:center;justify-content:center;width:42px;height:34px;padding:0;border:1px solid var(--ctl);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.dpick .dbtn{justify-content:center;align-items:center;white-space:nowrap}
+#dex .tbar .dbtn{display:flex;gap:6px;height:34px;min-width:42px;box-sizing:border-box;padding:0 12px;border:1px solid var(--ctl);border-radius:12px;background:var(--card);font-size:.9rem;box-shadow:0 2px 8px rgba(0,0,0,.14)}
 .dpick .dbtn[aria-expanded="true"]{background:var(--hover)}
+@media(max-width:820px){.dpick .dbtn .bl{display:none}#dex .tbar .dbtn{width:42px;padding:0}}
 .dmenu{position:absolute;right:0;top:calc(100% + 4px);min-width:9.5rem;padding:4px;background:var(--card);border:1px solid var(--ctl);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.24)}
 .dmenu[hidden]{display:none}
 .dmenu button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:.88rem;text-align:left;cursor:pointer}

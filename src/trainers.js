@@ -8,7 +8,7 @@ let trDiff=TRN.def;
 try{const s=localStorage.getItem('trDiff-'+RD.slug),f=TRN.diffs.find(d=>d[0]===s);if(f)trDiff=f[1]}catch(e){}
 /* a hack with one difficulty shows no difficulty control or label */
 const trDiffName=d=>TRN.diffs.length>1?(TRN.diffs.find(x=>x[1]===d)||[''])[0]:'';
-if(TRN.diffs.length<2){$('trCtl').classList.add('nofilter');$('tbtn').parentNode.hidden=true}
+if(TRN.diffs.length<2){$('trCtl').classList.add('nofilter');$('tpick').hidden=true}
 /* a row shows only when this hack records that fact at all, so every guide lines up the same way */
 const trHas=i=>Object.values(TRN.teams).some(t=>t.some(m=>m[i]!=null));
 const HAS={item:trHas(3),abil:trHas(4),nat:trHas(5),evs:trHas(6),ivs:trHas(8)};
@@ -52,7 +52,7 @@ function trBattles(entries,d){
 
 function trRender(){
   const words=$('tq').value.toLowerCase().split(/\s+/).filter(Boolean);
-  let h='',n=0,opts='<option value="">Jump to area…</option>';
+  let h='',opts='<option value="">Jump to area…</option>';
   TRN.areas.forEach((a,i)=>{
     const found=[];
     a.tr.forEach((t,j)=>{
@@ -74,17 +74,21 @@ function trRender(){
       units.push({t:link.t,j:link.j,top:trTop(first.team),last:link.t.k?1:0,facts:trFacts(first.team)+(n>1?' · '+n+' battles':'')});
     });
     units.sort((x,y)=>x.top-y.top||x.last-y.last);
-    n+=units.length;
     const cards=units.map(({t,j,facts})=>`<a class="tc tr1${t.k?' k-'+t.k:''}" href="#tr/${i}/${j}">${trImg(t)}<span><b>${esc(t.n)}</b><small>${facts}</small></span></a>`).join('');
     opts+=`<option value="${i}">${a.no}. ${esc(a.name)}</option>`;
     h+=`<section id="t${i}"><h2 class="ah"><i>${a.no}</i>${esc(a.name)}</h2><div class="tgrid">${cards}</div></section>`;
   });
   trRoot.innerHTML=h||'<div class="empty">No trainers match that search.</div>';
   $('tjump').innerHTML=opts;
-  const g=$('fgo');if(g&&pmode==='tr')g.textContent=n?`Show ${n} trainers`:'No matches';
+  if(TRN.diffs.length>1)$('tpick').innerHTML=trDiffPick(trDiff,()=>true);
   padHdr();
 }
 
+/* the one difficulty control, used on the list and on every trainer's page: crossed swords that drop
+   down the choices. Wide screens also spell out "Difficulty". */
+function trDiffPick(cur,has){
+  return `<button type="button" class="fbtn dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${esc(trDiffName(cur))}">${SWORDS}<span class="bl">Difficulty</span></button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===cur}"${has(x[1])?'':' disabled'}>${esc(x[0])}</button>`).join('')}</div>`;
+}
 function trMon(m,k,t){
   const ty=monTypes(m),[,lvl,moves]=m;
   return `<article class="pm"><a class="ph" href="#dex/${m[0]}${monForm(m)?'/'+monForm(m):''}"><span class="ps" style="background:color-mix(in srgb,${TC[ty[0]]} 28%,var(--card))"><img alt="" width="60" height="60" src="${monImg(m)}"></span><span class="pi"><span class="pl"><b>${esc(monName(m))}</b><span>Lv ${lvl}</span></span><span class="ty2">${ty.map(x=>`<i style="background:${TC[x]}">${x}</i>`).join('')}</span></span></a>
@@ -100,7 +104,7 @@ function trShow(i,j){
   const vars=t.if?trVariants(a,t):[];
   const who=vars.length<2?'':`<span class="dpick spick"><button type="button" class="sbtn" aria-haspopup="true" aria-expanded="false">If you chose ${esc(t.if)} <i aria-hidden="true">▾</i></button><span class="dmenu" role="menu" hidden>${vars.map(v=>`<button type="button" role="menuitemradio" data-start="${v.j}" aria-checked="${v.j===j}">${esc(v.t.if)}</button>`).join('')}</span></span>`;
   document.title=`${trName(t)} – ${a.name} – Pokémon ${HACKNAME}`;
-  const pick=TRN.diffs.length<2?'':`<div class="dpick"><button type="button" class="dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${esc(trDiffName(d))}">${SWORDS}</button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===d}"${has(x[1])?'':' disabled'}>${esc(x[0])}</button>`).join('')}</div></div>`;
+  const pick=TRN.diffs.length<2?'':`<div class="dpick">${trDiffPick(d,has)}</div>`;
   const places=b=>[...new Set(b.refs.map(r=>TRN.areas[r.i].name))].join(' and ');
   const sub=one?[places(battles[0]),trSub(battles[0].t,battles[0].team),trDiffName(d)]:[battles.length+' battles',trDiffName(d)];
   trPage.innerHTML=`<div class="tbar"><button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>${pick}</div>
@@ -118,23 +122,19 @@ function trFocus(){
 }
 let trAt=[0,0];
 const SWORDS='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.500 18 3h3v3l-3.5 3.500M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>';
-function trMenu(pick){trPage.querySelectorAll('.dpick').forEach(p=>{const m=p.querySelector('.dmenu'),open=p===pick&&m.hidden;m.hidden=!open;p.firstElementChild.setAttribute('aria-expanded',open)})}
-/* switching difficulty on a trainer's page keeps you on that page, at the same spot */
-trPage.addEventListener('click',e=>{
-  const m=e.target.closest('.m2');if(m)return openMove(m.dataset.m);
-  const o=e.target.closest('.dbtn,.sbtn');if(o)return trMenu(o.parentNode);
+function trMenu(pick){document.querySelectorAll('.dpick').forEach(p=>{const m=p.querySelector('.dmenu');if(!m)return;const open=p===pick&&m.hidden;m.hidden=!open;p.firstElementChild.setAttribute('aria-expanded',open)})}
+/* switching difficulty or starter keeps you where you are */
+document.addEventListener('click',e=>{
+  const o=e.target.closest('.dbtn,.sbtn');if(o&&o.closest('.dpick'))return trMenu(o.parentNode);
   const s=e.target.closest('.dmenu [data-start]');
   if(s){const j=+s.dataset.start;trStart=TRN.areas[trAt[0]].tr[j].if;try{localStorage.setItem('trStart-'+RD.slug,trStart)}catch(x){}trRender();return RT.go('#tr/'+trAt[0]+'/'+j,true)}
-  const b=e.target.closest('.dmenu [data-diff]');if(!b)return;
-  const y=window.scrollY;trSetDiff(+b.dataset.diff);trShow(...trAt);window.scrollTo(0,y);
+  const b=e.target.closest('.dmenu [data-diff]');
+  if(b){const y=window.scrollY,onPage=!trPage.hidden;trMenu();trSetDiff(+b.dataset.diff);if(onPage)trShow(...trAt);window.scrollTo(0,y);return}
+  if(!e.target.closest('.dpick'))trMenu();
 });
-document.addEventListener('click',e=>{if(!e.target.closest('.dpick'))trMenu()});
+trPage.addEventListener('click',e=>{const m=e.target.closest('.m2');if(m)openMove(m.dataset.m)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')trMenu()});
 
-function buildTPanel(){
-  $('fpanel').innerHTML=`<div class="fsec"><h4>Difficulty</h4><div class="seg3" role="group" aria-label="Difficulty">${TRN.diffs.map(x=>`<button type="button" data-diff="${x[1]}" aria-pressed="${x[1]===trDiff}">${esc(x[0])}</button>`).join('')}</div></div><div class="ffoot"><button type="button" class="fgo" id="fgo"></button></div>`;
-}
-function trSetDiff(d){trDiff=d;try{localStorage.setItem('trDiff-'+RD.slug,trDiffName(d))}catch(e){}buildTPanel();trRender()}
-$('tbtn').onclick=()=>{if(!$('fpanel').hidden&&pmode==='tr')return closePanel();pmode='tr';openPanel()};
+function trSetDiff(d){trDiff=d;try{localStorage.setItem('trDiff-'+RD.slug,trDiffName(d))}catch(e){}trRender()}
 $('tq').addEventListener('input',()=>{trRender();window.scrollTo(0,0)});
 $('tjump').onchange=e=>{const el=document.getElementById('t'+e.target.value);e.target.value='';if(el){padHdr();el.scrollIntoView()}};

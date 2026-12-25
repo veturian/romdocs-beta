@@ -45,7 +45,9 @@ A tab with no data hides itself. A hack with one difficulty shows no difficulty 
   `rival` blue, `boss` red (villain admins, leaders and bosses), empty for everyone else.
 - A rival fight that depends on the starter has one team per starter, shown behind one card
   (`if` = the player's starter, `o` = which fight).
-- A trainer's page has Back pinned at top with a crossed-swords button beside it that drops down the difficulties.
+- A trainer's page has Back pinned at top.
+- Difficulty is always the same control, on the list and on a trainer's page: a crossed-swords button
+  that drops down the choices. Wide screens also say "Difficulty"; phones show only the icon.
 - A trainer's page shows, per Pokémon: level and types, then one slim table (position, nature,
   ability, held item, EVs, IVs), then moves. A table row is left off only when the hack has no
   such fact anywhere.

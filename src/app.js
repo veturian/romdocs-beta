@@ -50,8 +50,8 @@ let lastAreas=0;
 function placePanel(){const p=$('fpanel');const hb=document.querySelector('header.top').getBoundingClientRect().bottom;
   if(innerWidth<=820){p.style.left=p.style.top='';p.style.maxHeight=Math.round(innerHeight*.85)+'px'}
   else{const b=pbtn().getBoundingClientRect(),w=p.offsetWidth;p.style.top=(hb+6)+'px';p.style.left=Math.max(8,Math.min(b.left,innerWidth-w-8))+'px';p.style.maxHeight=(innerHeight-hb-20)+'px'}}
-function openPanel(){pmode==='dex'?buildDPanel():pmode==='tr'?buildTPanel():buildPanel();$('fback').hidden=false;$('fpanel').hidden=false;pbtn().setAttribute('aria-expanded','true');placePanel();pmode==='dex'?dxSync(dLast):pmode==='tr'?trRender():syncFilterUI(lastAreas)}
-function closePanel(){$('fback').hidden=true;$('fpanel').hidden=true;$('fbtn').setAttribute('aria-expanded','false');$('dbtn').setAttribute('aria-expanded','false');$('tbtn').setAttribute('aria-expanded','false')}
+function openPanel(){pmode==='dex'?buildDPanel():buildPanel();$('fback').hidden=false;$('fpanel').hidden=false;pbtn().setAttribute('aria-expanded','true');placePanel();pmode==='dex'?dxSync(dLast):syncFilterUI(lastAreas)}
+function closePanel(){$('fback').hidden=true;$('fpanel').hidden=true;$('fbtn').setAttribute('aria-expanded','false');$('dbtn').setAttribute('aria-expanded','false')}
 $('fbtn').onclick=()=>{if(!$('fpanel').hidden&&pmode==='enc')return closePanel();pmode='enc';openPanel()};
 $('fback').onclick=closePanel;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fpanel').hidden){closePanel();pbtn().focus()}});
@@ -59,7 +59,7 @@ window.addEventListener('resize',()=>{if(!$('fpanel').hidden)placePanel()});
 const setOf=k=>k==='m'?selM:k==='t'?selT:selE;
 function toggleF(k,v){const st=setOf(k);st.has(v)?st.delete(v):st.add(v);if(!$('fpanel').hidden)buildPanel();render()}
 function clearF(){selM.clear();selT.clear();selE.clear();if(!$('fpanel').hidden)buildPanel();render()}
-$('fpanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fgo')return closePanel();if(pmode==='tr'){if(b.dataset.diff)trSetDiff(+b.dataset.diff);return}if(pmode==='dex'){if(b.id==='fclr')return dxClear();if(b.dataset.df)dxToggle(b.dataset.df,b.dataset.v);return}if(b.id==='fclr')return clearF();if(b.dataset.f)toggleF(b.dataset.f,b.dataset.v)});
+$('fpanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='fgo')return closePanel();if(pmode==='dex'){if(b.id==='fclr')return dxClear();if(b.dataset.df)dxToggle(b.dataset.df,b.dataset.v);return}if(b.id==='fclr')return clearF();if(b.dataset.f)toggleF(b.dataset.f,b.dataset.v)});
 $('tags').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toggleF(b.dataset.f,b.dataset.v)});
 function syncFilterUI(areas){lastAreas=areas;const n=selM.size+selT.size+selE.size;
   const bd=$('fbadge');bd.textContent=n;bd.hidden=!n;
@@ -243,7 +243,7 @@ $('dq').addEventListener('focus',sugShow);
 
 /* filters panel for the Pokédex (reuses the Encounters panel shell) */
 let pmode='enc';
-const pbtn=()=>pmode==='dex'?$('dbtn'):pmode==='tr'?$('tbtn'):$('fbtn');
+const pbtn=()=>pmode==='dex'?$('dbtn'):$('fbtn');
 function buildDPanel(){
   const ts=TYPES.map(t=>`<button type="button" class="ftype${dxs.types.has(t)?' on':''}" data-df="t" data-v="${t}" title="${cap(t)}" aria-label="${cap(t)}" aria-pressed="${dxs.types.has(t)}"><span class="ty ty-${t}"></span></button>`);
   const ms=METHODS.filter(m=>present.has(m)).map(m=>`<button type="button" class="chip${dxs.m.has(m)?' on':''}" data-m="${m}" data-df="m" data-v="${m}" aria-pressed="${dxs.m.has(m)}">${m}</button>`);
