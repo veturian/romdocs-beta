@@ -1,0 +1,12 @@
+.scbar{box-sizing:border-box;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:12px auto 4px;padding:12px;width:calc(100% - 24px);max-width:1000px;background:var(--card);border:1px solid var(--ctl);border-radius:14px}
+.scbar[hidden]{display:none}
+.scg{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sct{font-size:.8125rem;font-weight:800;color:var(--muted);text-align:center}
+.sct b{color:var(--ink);font-size:1rem}
+.scseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--ctl);border-radius:10px;overflow:hidden}
+.scseg button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:.82rem;font-weight:700;min-height:44px;padding:0 2px;cursor:pointer;min-width:0}
+.scseg button+button{border-left:1px solid var(--ctl)}
+.scseg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.scstep{display:flex;align-items:center;gap:10px}
+.scstep button{flex:0 0 44px;height:44px;border:1px solid var(--ctl);border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:1.3rem;font-weight:700;cursor:pointer;touch-action:manipulation}
+.scstep input{flex:1;min-width:0;margin:0;accent-color:var(--ink)}

@@ -19,6 +19,7 @@ Promise.all(['dex','moves','sprites','encounters','items','info'].map(get).conca
   if(TRN)await add(site+'assets/trainers.js?v='+v);
   if(TY)await add(site+'assets/team.js?v='+v);
   if(RD_CFG.atlas)await add(site+'assets/atlas.js?v='+v);
+  if(RD_CFG.extra)await add(site+slug+'/extra.js?v='+v);   // a feature only this hack has
   RT.ready();
   document.documentElement.classList.remove('booting');
   if('serviceWorker' in navigator&&location.protocol==='https:')
