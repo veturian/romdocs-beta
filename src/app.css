@@ -819,16 +819,13 @@ header.top .brand h1.two .br{display:inline}
 .tc{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;color:var(--ink);text-decoration:none;min-width:0}
 .tc.k-gym{--kc:#e0ac1f}.tc.k-elite{--kc:#8257d6}.tc.k-rival{--kc:#2f7fe0}.tc.k-boss{--kc:#d0463c}
 .tc[class*=" k-"]{background:color-mix(in srgb,var(--kc) 30%,var(--card));border-color:var(--kc)}
-.tr1,.rvhead,.hd{display:flex;align-items:center;gap:10px}
+.tr1,.hd{display:flex;align-items:center;gap:10px}
 .tr1{padding:4px 10px}
 .tpic{width:64px;height:64px;flex:none;image-rendering:pixelated}
 .tr1>span,.hd>span{min-width:0;flex:1}
-.tr1 b,.tr1 small{display:block}.tr1 b,.rvhead b{font-size:.95rem}
-.tr1 small,.rvrow small{color:var(--muted);font-weight:700;font-size:.76rem}
+.tr1 b,.tr1 small{display:block}.tr1 b{font-size:.95rem}
+.tr1 small{color:var(--muted);font-weight:700;font-size:.76rem}
 .tc[class*=" k-"] small{color:var(--ink)}
-.rvhead{padding:4px 10px}
-.rvrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 8px;margin:0 6px 6px;padding:8px 10px;background:var(--card);border-radius:10px;color:var(--ink);text-decoration:none;font-size:.85rem}
-.tc[class*=" k-"] .rvrow small{color:var(--muted)}
 .hd.tc{display:flex;padding:4px 10px}#dex .hd h2{margin:0;font-size:1.25rem;color:var(--ink);text-transform:none;letter-spacing:0}.hd small{color:var(--muted);font-weight:700;font-size:.75rem}.hd.tc[class*=" k-"] small{color:var(--ink)}
 .pmons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr));gap:8px;align-items:start}
 .pm{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;min-width:0}
@@ -866,6 +863,12 @@ header.top .brand h1.two .br{display:inline}
 .dmenu button[aria-checked="true"]{background:var(--acc);color:var(--bg)}
 .dmenu button[aria-checked="true"]::after{content:"✓"}
 .dmenu button:disabled{opacity:.4;cursor:default;background:none}
+.hd.tc{overflow:visible}
+.spick{display:table;margin:2px 0}
+.spick .sbtn{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--ctl);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:.8rem;cursor:pointer}
+.spick .sbtn i{font-style:normal}
+.spick .dmenu{left:0;right:auto;z-index:14;display:block}
+.spick .dmenu[hidden]{display:none}
 .htabs .htab[data-s="Trainers"] .ti{image-rendering:auto}
 @media(max-width:820px){
   #trCtl .controls{column-gap:6px}

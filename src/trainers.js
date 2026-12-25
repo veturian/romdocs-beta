@@ -32,6 +32,11 @@ const trImg=t=>!t.img?'':`<img class="tpic" loading="lazy" alt="" width="64" hei
 const trRange=team=>{const l=team.map(m=>m[1]),a=Math.min(...l),b=Math.max(...l);return 'Lv '+(a===b?a:a+'–'+b)};
 const trName=t=>t.n+(t.if?' – if you chose '+t.if:'');
 const trFacts=team=>`${trRange(team)} · ${monCount(team.length)}`;
+/* a rival fight is one card; its page asks which starter you chose, and the answer is remembered */
+let trStart='';
+try{trStart=localStorage.getItem('trStart-'+RD.slug)||''}catch(e){}
+const trVariants=(a,t)=>a.tr.map((v,j)=>({t:v,j})).filter(v=>v.t.if&&v.t.o===t.o&&v.t.d[trDiff]!=null);
+const trTop=team=>Math.max(...team.map(m=>m[1]));
 
 function trRender(){
   const words=$('tq').value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -45,19 +50,22 @@ function trRender(){
       found.push({t,j,team});
     });
     if(!found.length)return;
-    let cards='';
-    for(let x=0;x<found.length;x++){
-      const {t,j,team}=found[x],k=t.k?' k-'+t.k:'';
-      if(t.if){ /* one card per rival fight, a row for each starter */
-        let rows='';
-        for(;x<found.length&&found[x].t.if&&found[x].t.o===t.o;x++){const f=found[x];
-          rows+=`<a class="rvrow" href="#tr/${i}/${f.j}"><b>If you chose ${esc(f.t.if)}</b><small>${trFacts(f.team)}</small></a>`}
-        x--;n++;
-        cards+=`<div class="tc rv${k}"><div class="rvhead">${trImg(t)}<b>${esc(t.n)}</b></div>${rows}</div>`;
-      }else{n++;
-        cards+=`<a class="tc tr1${k}" href="#tr/${i}/${j}">${trImg(t)}<span><b>${esc(t.n)}</b><small>${trFacts(team)}</small></span></a>`;
+    /* lowest to highest by the strongest Pokémon; on a tie leaders, bosses and rivals come after everyone else */
+    const units=[],fights=new Set();
+    found.forEach(f=>{
+      let all=[f],link=f;
+      if(f.t.if){
+        if(fights.has(f.t.o))return;fights.add(f.t.o);
+        const hits=found.filter(v=>v.t.if&&v.t.o===f.t.o);
+        link=hits.find(v=>v.t.if===trStart)||hits[0];
+        all=trVariants(a,f.t).map(v=>({...v,team:TRN.teams[v.t.d[trDiff]]}));
       }
-    }
+      const mons=all.flatMap(v=>v.team),sizes=all.map(v=>v.team.length),lo=Math.min(...sizes),hi=Math.max(...sizes);
+      units.push({t:link.t,j:link.j,top:trTop(mons),last:link.t.k?1:0,facts:`${trRange(mons)} · ${lo===hi?monCount(lo):lo+'–'+monCount(hi)}`});
+    });
+    units.sort((x,y)=>x.top-y.top||x.last-y.last);
+    n+=units.length;
+    const cards=units.map(({t,j,facts})=>`<a class="tc tr1${t.k?' k-'+t.k:''}" href="#tr/${i}/${j}">${trImg(t)}<span><b>${esc(t.n)}</b><small>${facts}</small></span></a>`).join('');
     opts+=`<option value="${i}">${a.no}. ${esc(a.name)}</option>`;
     h+=`<section id="t${i}"><h2 class="ah"><i>${a.no}</i>${esc(a.name)}</h2><div class="tgrid">${cards}</div></section>`;
   });
@@ -72,10 +80,12 @@ function trShow(i,j){
   const a=TRN.areas[i],t=a.tr[j];
   const d=t.d[trDiff]!=null?trDiff:TRN.diffs.find(x=>t.d[x[1]]!=null)[1];
   const team=TRN.teams[t.d[d]];
+  const vars=t.if?trVariants(a,t):[];
+  const who=vars.length<2?'':`<span class="dpick spick"><button type="button" class="sbtn" aria-haspopup="true" aria-expanded="false">If you chose ${esc(t.if)} <i aria-hidden="true">▾</i></button><span class="dmenu" role="menu" hidden>${vars.map(v=>`<button type="button" role="menuitemradio" data-start="${v.j}" aria-checked="${v.j===j}">${esc(v.t.if)}</button>`).join('')}</span></span>`;
   document.title=`${trName(t)} – ${a.name} – Pokémon ${HACKNAME}`;
   const pick=TRN.diffs.length<2?'':`<div class="dpick"><button type="button" class="dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${esc(trDiffName(d))}">${SWORDS}</button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===d}"${t.d[x[1]]==null?' disabled':''}>${esc(x[0])}</button>`).join('')}</div></div>`;
   trPage.innerHTML=`<div class="tbar"><button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>${pick}</div>
-  <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(trName(t))}</h2><small>${esc(a.name)} · ${esc([trSub(t,team),trDiffName(d)].filter(Boolean).join(' · '))}</small></span></div>
+  <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(who?t.n:trName(t))}</h2>${who}<small>${esc(a.name)} · ${esc([trSub(t,team),trDiffName(d)].filter(Boolean).join(' · '))}</small></span></div>
   <div class="pmons">${team.map((m,k)=>{
     const ty=monTypes(m),[,lvl,moves]=m;
     return `<article class="pm"><a class="ph" href="#dex/${m[0]}${monForm(m)?'/'+monForm(m):''}"><span class="ps" style="background:color-mix(in srgb,${TC[ty[0]]} 28%,var(--card))"><img alt="" width="60" height="60" src="${monImg(m)}"></span><span class="pi"><span class="pl"><b>${esc(monName(m))}</b><span>Lv ${lvl}</span></span><span class="ty2">${ty.map(x=>`<i style="background:${TC[x]}">${x}</i>`).join('')}</span></span></a>
@@ -85,16 +95,18 @@ function trShow(i,j){
 }
 let trAt=[0,0];
 const SWORDS='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.500 18 3h3v3l-3.5 3.500M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>';
-function trMenu(open){const m=trPage.querySelector('.dmenu');if(!m)return;m.hidden=!open;trPage.querySelector('.dbtn').setAttribute('aria-expanded',open)}
+function trMenu(pick){trPage.querySelectorAll('.dpick').forEach(p=>{const m=p.querySelector('.dmenu'),open=p===pick&&m.hidden;m.hidden=!open;p.firstElementChild.setAttribute('aria-expanded',open)})}
 /* switching difficulty on a trainer's page keeps you on that page, at the same spot */
 trPage.addEventListener('click',e=>{
   const m=e.target.closest('.m2');if(m)return openMove(m.dataset.m);
-  if(e.target.closest('.dbtn'))return trMenu(trPage.querySelector('.dmenu').hidden);
+  const o=e.target.closest('.dbtn,.sbtn');if(o)return trMenu(o.parentNode);
+  const s=e.target.closest('.dmenu [data-start]');
+  if(s){const j=+s.dataset.start;trStart=TRN.areas[trAt[0]].tr[j].if;try{localStorage.setItem('trStart-'+RD.slug,trStart)}catch(x){}trRender();return RT.go('#tr/'+trAt[0]+'/'+j,true)}
   const b=e.target.closest('.dmenu [data-diff]');if(!b)return;
   const y=window.scrollY;trSetDiff(+b.dataset.diff);trShow(...trAt);window.scrollTo(0,y);
 });
-document.addEventListener('click',e=>{if(!e.target.closest('.dpick'))trMenu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')trMenu(false)});
+document.addEventListener('click',e=>{if(!e.target.closest('.dpick'))trMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')trMenu()});
 
 function buildTPanel(){
   $('fpanel').innerHTML=`<div class="fsec"><h4>Difficulty</h4><div class="seg3" role="group" aria-label="Difficulty">${TRN.diffs.map(x=>`<button type="button" data-diff="${x[1]}" aria-pressed="${x[1]===trDiff}">${esc(x[0])}</button>`).join('')}</div></div><div class="ffoot"><button type="button" class="fgo" id="fgo"></button></div>`;

@@ -29,10 +29,13 @@ A tab with no data hides itself. A hack with one difficulty shows no difficulty 
 
 ## Trainers
 
-- Areas are numbered in play order. Trainer cards show sprite, name, level range and Pokémon count.
+- Areas are numbered in play order. Trainer cards show sprite, name, level range and Pokémon count, all the same size.
+- Within an area, trainers run from lowest to highest by their strongest Pokémon; on a tie, leaders,
+  bosses and rivals come last.
+- A rival fight is one card. Its page has an "If you chose" dropdown, remembered between visits.
 - Card styles, set by each trainer's `k`: `gym` gold, `elite` purple (Elite Four and Champion),
   `rival` blue, `boss` red (villain admins, leaders and bosses), empty for everyone else.
-- A rival fight that depends on the starter is one card with an "If you chose X" row per team
+- A rival fight that depends on the starter has one team per starter, shown behind one card
   (`if` = the player's starter, `o` = which fight).
 - A trainer's page has Back pinned at top with a crossed-swords button beside it that drops down the difficulties.
 - A trainer's page shows, per Pokémon: level and types, then one slim table (position, nature,

@@ -28,7 +28,7 @@ const RT=(()=>{
     else if(t==='tr')n='Trainers';
     document.title=(n?n+' – ':'')+'Pokémon '+HACKNAME+(n?'':' Documentation & Wiki – Pokédex, Locations, Items')};
   const fire=()=>dispatchEvent(new Event('hashchange'));
-  const go=h=>{const u=RD.base+toPath(h);if(u!==location.pathname+location.search)history.pushState(null,'',u);fire()};
+  const go=(h,swap)=>{const u=RD.base+toPath(h);if(u!==location.pathname+location.search)history[swap?'replaceState':'pushState'](null,'',u);fire()};
   const links=root=>root.querySelectorAll&&root.querySelectorAll('a[href^="#"]').forEach(a=>{const h=a.getAttribute('href');if(h.length>1){a.dataset.h=h;a.setAttribute('href',RD.base+toPath(h))}});
   /* old links such as unbound/#dex/gible keep working */
   const old=()=>{if(/^#(dex|enc|tr|items|info)(\/|$)/.test(location.hash))history.replaceState(null,'',RD.base+toPath(location.hash))};
