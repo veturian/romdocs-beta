@@ -1,6 +1,6 @@
 /* ===================== Trainers tab ===================== */
 /* TRN (hacks/<slug>/data/trainers.json): areas in play order, one team per difficulty.
-   A mon is [dex key, level, move ids, item, ability, nature, EVs, form]; anything unset is left off.
+   A mon is [dex key, level, move ids, item, ability, nature, EVs, form, IVs].
    A trainer is {n:name, k:card colour, x:double, d:[team per difficulty], img, if:starter you chose, o:rival fight}. */
 const trRoot=document.getElementById('trlist'),trPage=document.getElementById('trentry');
 Object.assign(MV,Object.fromEntries(Object.entries(TRN.mv||{}).map(([k,v])=>[k,Object.assign({a:'—',pp:'—',d:'',x:''},v)])));
@@ -9,6 +9,18 @@ try{const s=localStorage.getItem('trDiff-'+RD.slug),f=TRN.diffs.find(d=>d[0]===s
 /* a hack with one difficulty shows no difficulty control or label */
 const trDiffName=d=>TRN.diffs.length>1?(TRN.diffs.find(x=>x[1]===d)||[''])[0]:'';
 if(TRN.diffs.length<2){$('trCtl').classList.add('nofilter');$('tbtn').parentNode.hidden=true}
+/* a row shows only when this hack records that fact at all, so every guide lines up the same way */
+const trHas=i=>Object.values(TRN.teams).some(t=>t.some(m=>m[i]!=null));
+const HAS={item:trHas(3),abil:trHas(4),nat:trHas(5),evs:trHas(6),ivs:trHas(8)};
+const trSpread=v=>v.map((n,x)=>n+' '+EVA[x]).join(' / ');
+const trEVs=e=>e?e.map((v,x)=>v?v+' '+EVA[x]:'').filter(Boolean).join(' / '):'None';
+const trIVs=v=>!v?'—':v.every(n=>n===v[0])?v[0]+' in every stat':trSpread(v);
+const trPos=(k,dbl)=>(k===0||(k===1&&dbl))?'Lead':(k+1)+(['st','nd','rd'][k]||'th');
+function trTable(m,k,t){
+  const [,,,item,abil,nat,evs,,ivs]=m;
+  const cell=(on,label,val,wide)=>on?`<div${wide?' class="w"':''}><dt>${label}</dt><dd>${esc(val)}</dd></div>`:'';
+  return `<dl class="ptab">${cell(true,'Position',trPos(k,t.x))}${cell(HAS.nat,'Nature',nat||'—')}${cell(HAS.abil,'Ability',abil||'—')}${cell(HAS.item,'Held item',item||'None')}${cell(HAS.evs,'EVs',trEVs(evs),1)}${cell(HAS.ivs,'IVs',trIVs(ivs),1)}</dl>`;
+}
 const trSlug=TRN.areas.map(a=>slugify(a.name));
 const monForm=m=>m[7]||0;
 const monName=m=>{const c=BYKEY[m[0]],f=monForm(m);return f&&FORMS[m[0]]?`${c.n} (${FORMS[m[0]][f][0]})`:c.n};
@@ -63,11 +75,9 @@ function trShow(i,j){
   trPage.innerHTML=`<button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>
   <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(trName(t))}</h2><small>${esc(a.name)} · ${esc([trSub(t,team),trDiffName(d)].filter(Boolean).join(' · '))}</small></span></div>
   <div class="pmons">${team.map((m,k)=>{
-    const ty=monTypes(m),[,lvl,moves,item,abil,nat,evs]=m;
-    const line1=[abil?esc(abil):'',item?`<b>${esc(item)}</b>`:''].filter(Boolean).join(' · ');
-    const lead=k===0?'1st lead':(k===1&&t.x?'2nd lead':'');
-    const line2=[nat?esc(nat):'',evs?evs.map((v,x)=>v?v+' '+EVA[x]:'').filter(Boolean).join(' / '):'',lead].filter(Boolean).join(' · ');
-    return `<article class="pm"><a class="ph" href="#dex/${m[0]}${monForm(m)?'/'+monForm(m):''}"><span class="ps" style="background:color-mix(in srgb,${TC[ty[0]]} 28%,var(--card))"><img alt="" width="60" height="60" src="${monImg(m)}"></span><span class="pi"><span class="pl"><b>${esc(monName(m))}</b><span>Lv ${lvl}</span></span><span class="ty2">${ty.map(x=>`<i style="background:${TC[x]}">${x}</i>`).join('')}</span>${line1?`<span class="abl">${line1}</span>`:''}${line2?`<span class="ev">${line2}</span>`:''}</span></a>
+    const ty=monTypes(m),[,lvl,moves]=m;
+    return `<article class="pm"><a class="ph" href="#dex/${m[0]}${monForm(m)?'/'+monForm(m):''}"><span class="ps" style="background:color-mix(in srgb,${TC[ty[0]]} 28%,var(--card))"><img alt="" width="60" height="60" src="${monImg(m)}"></span><span class="pi"><span class="pl"><b>${esc(monName(m))}</b><span>Lv ${lvl}</span></span><span class="ty2">${ty.map(x=>`<i style="background:${TC[x]}">${x}</i>`).join('')}</span></span></a>
+    ${trTable(m,k,t)}
     <div class="mg2">${moves.map(id=>{const v=MV[id];return `<button type="button" class="m2" data-m="${id}" style="border-left-color:${TC[v.t]}" title="${cap(v.t)}"><b>${esc(v.n)}</b><span>${v.p}</span>${K(v.k)}</button>`}).join('')}</div></article>`}).join('')}</div>`;
   $('trback').onclick=()=>{RT.go('#tr')};
 }

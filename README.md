@@ -23,7 +23,7 @@ The look lives only in `src/`. A hack folder holds facts, never styling. When a 
 something not to be shown, add it to `"hide"` in that hack's `hack.json`; the build removes the data.
 
 `"hide"` accepts: `trainers`, `items`, `info`, `trainer.moves`, `trainer.held`, `trainer.ability`,
-`trainer.nature`, `trainer.evs`.
+`trainer.nature`, `trainer.evs`, `trainer.ivs`.
 
 A tab with no data hides itself. A hack with one difficulty shows no difficulty control.
 
@@ -34,5 +34,8 @@ A tab with no data hides itself. A hack with one difficulty shows no difficulty 
   `rival` blue, `boss` red (villain admins, leaders and bosses), empty for everyone else.
 - A rival fight that depends on the starter is one card with an "If you chose X" row per team
   (`if` = the player's starter, `o` = which fight).
-- A trainer's page shows level, types, ability, held item, nature, EVs, lead order and moves.
-  Whatever a hack does not set is left off.
+- A trainer's page shows, per Pokémon: level and types, then one slim table (position, nature,
+  ability, held item, EVs, IVs), then moves. A table row is left off only when the hack has no
+  such fact anywhere.
+- Trainer teams must be what the game actually builds in battle, not only what its trainer table
+  stores: engines can change moves, items, species or team size afterwards.

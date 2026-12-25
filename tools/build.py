@@ -18,7 +18,7 @@ shutil.copy(R/'src/sw.js',OUT/'sw.js'); shutil.copytree(R/'sprites',OUT/'sprites
 urls=[]; guides=[]
 # Every guide looks the same. A hack may only switch things off, with "hide" in its hack.json.
 HIDE_TABS={'trainers','items','info'}
-HIDE_MON={'moves':2,'held':3,'ability':4,'nature':5,'evs':6}   # position in a trainer's Pokémon
+HIDE_MON={'moves':2,'held':3,'ability':4,'nature':5,'evs':6,'ivs':8}   # position in a trainer's Pokémon
 ROLES={'','gym','elite','rival','boss'}                        # the only card styles (see app.css)
 def apply_hide(D,hide,slug):
     bad=[h for h in hide if h not in HIDE_TABS and h.removeprefix('trainer.') not in HIDE_MON]
