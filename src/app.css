@@ -23,7 +23,7 @@ html[data-theme=dark]{
   --soft:rgba(255,255,255,.7); --hair:rgba(255,255,255,.10); --sep:rgba(255,255,255,.3); --edge:rgba(255,255,255,.12);
   --k-land:#3f7a49; --k-water:#2b8fbe; --k-city:#f59a2f; --k-cave:#5a5e66;
 }
-.k-land{--ac:var(--k-land)} .k-water{--ac:var(--k-water)} .k-city{--ac:var(--k-city)} .k-cave{--ac:var(--k-cave)}
+.k-land{--ac:var(--k-land)} .k-water{--ac:var(--k-water)} .k-city{--ac:var(--k-city)} .k-cave{--ac:var(--k-cave)}.k-event{--ac:#6b4a8e}
 .k-city .alabel{color:#2b1500}
 *{box-sizing:border-box}
 button,input,select{font-family:inherit}
@@ -664,7 +664,7 @@ body .nm b,body #dex .nm b,body #dex .dxname,body #dex .ic b,body #dex .node,bod
  #dxentry .where td:has(>.both)>.both{order:-1;margin:0}
  #dxentry .where td>div:has(>.both){display:flex;flex-basis:100%;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0 8px}
  #dxentry .where td>div:has(>.both)>.both{margin:0!important}
- #dxentry .where tr:has([data-m=Static],[data-m=Roaming]) td:nth-child(n+3){white-space:normal;text-wrap:balance}
+ #dxentry .where tr:has([data-m=Static],[data-m=Safari],[data-m=Roaming]) td:nth-child(n+3){white-space:normal;text-wrap:balance}
  #dxentry .where tr:has([data-m=Fish]) td:nth-child(n+3){white-space:normal}
  #dxentry .where tr:has([data-m=Fish]) td:nth-child(n+3) div{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px 8px;margin-top:4px}
 }
@@ -1061,3 +1061,7 @@ header.top .brand h1.two .br{display:inline}
   #dex .ctm{top:0;right:0;align-items:flex-start;justify-content:flex-end;padding:3px 3px 0 0;border-radius:0 12px 0 12px}
   #dex .ctm .ctico{width:20px;height:20px}
 }
+/* Safari Zone rows */
+.Safari{background:#eceecb}.Safari>.meth,.Safari .meth,.chip[data-m=Safari],.tagc[data-k=m][data-v=Safari],#dex .mchip[data-m=Safari]{background:#d3d98e}
+html[data-theme=dark] .Safari{background:#3b3d1c}html[data-theme=dark] .Safari>.meth{background:#565a24}
+html[data-theme=dark] #dex .mchip[data-m=Safari],html[data-theme=dark] .chip[data-m=Safari]{background:#565a24}

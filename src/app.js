@@ -10,8 +10,10 @@ const KIC={"p":"iVBORw0KGgoAAAANSUhEUgAAAFgAAAAqCAIAAAC4HQupAAAWI0lEQVR42pV6aY8c
 
 
 const xl=(n,h)=>NAMEKEY[n]?`<a class="xl" href="#dex/${NAMEKEY[n]}${FNAME[n]?'/'+FNAME[n]:''}">${h}</a>`:h;
-const KIND={land:'Land route',water:'Sea route',city:'City / Town',cave:'Cave / Dungeon'};
-const METHODS=['Walk','Surf','Fish','Rock Smash','Headbutt','Dive','Hidden','Static','Swarm','Special'];
+const KIND={land:'Land route',water:'Sea route',city:'City / Town',cave:'Cave / Dungeon',event:'Event'};
+/* methods whose rows are a list of species with a note, not rate tables */
+const isList=m=>m==='Static'||m==='Safari';
+const METHODS=['Walk','Surf','Fish','Rock Smash','Headbutt','Dive','Hidden','Safari','Static','Swarm','Special'];
 const mcls=m=>m==='Rock Smash'?'Rock':m;
 const rodCls={'OLD ROD':'o','GOOD ROD':'g','SUPER ROD':'s'};
 /* day parts: labels are shown only when some table differs between parts; DAYPARTS (optional) lists [label, hours] for hacks with more than Day/Night */
@@ -35,9 +37,9 @@ const selM=new Set(),selT=new Set(),selE=new Set();
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 const filtering=()=>selT.size>0||selE.size>0;
 function spMatch(n){if(!filtering())return true;const d=DEX[n];if(!d)return false;if(selT.size&&![...selT].every(t=>d.t.includes(t)))return false;if(selE.size&&!(d.e&&d.e.some(x=>selE.has(x[0]))))return false;return true}
-function rowSpecies(r){return r.m==='Static'?r.d.map(s=>s[0]):cellsOf(r).flatMap(speciesNames)}
+function rowSpecies(r){return isList(r.m)?r.d.map(s=>s[0]):cellsOf(r).flatMap(speciesNames)}
 function stMatch(n){if(!filtering())return true;if(selE.size)return false;const d=DEX[n];return !!d&&[...selT].every(t=>d.t.includes(t))}
-function rowOk(a,r,ts){return (!selM.size||selM.has(r.m))&&ts.every(t=>rowText(a,r).includes(t))&&(!filtering()||(r.m==='Static'?r.d.some(x=>stMatch(x[0])):rowSpecies(r).some(spMatch)))}
+function rowOk(a,r,ts){return (!selM.size||selM.has(r.m))&&ts.every(t=>rowText(a,r).includes(t))&&(!filtering()||(isList(r.m)?r.d.some(x=>stMatch(x[0])):rowSpecies(r).some(spMatch)))}
 function splitRows(items,maxPer){const rows=Math.ceil(items.length/maxPer),base=Math.floor(items.length/rows),extra=items.length%rows;const out=[];let i=0;for(let r=0;r<rows;r++){const n=base+(r<extra?1:0);out.push(items.slice(i,i+n));i+=n}return out}
 const lines=(items,maxPer,cls)=>splitRows(items,maxPer).map(r=>`<div class="fline${cls?' '+cls:''}">${r.join('')}</div>`).join('');
 function buildPanel(){
@@ -81,7 +83,7 @@ function cellHtml(c,ts){
   if(c&&c.fish)return c.fish.map(([k,list])=>`<div class="tier"><span class="rod ${rodCls[k]}">${k}</span>${list.map(s=>spHtml(s,ts)).join('')}</div>`).join('');
   return `<div class="list">${c.map(s=>spHtml(s,ts)).join('')}</div>`}
 function speciesNames(c){return c==='same'?[]:c.fish?c.fish.flatMap(t=>t[1].map(s=>s[0])):c.map(s=>s[0])}
-function rowText(a,r){if(r.m==='Static')return [a.name,r.sub,'static',r.d.map(s=>s.join(' ')).join(' ')].join(' | ').toLowerCase();return [a.name,r.sub,r.m,r.hm].concat(cellsOf(r).flatMap(speciesNames)).join(' | ').toLowerCase()}
+function rowText(a,r){if(isList(r.m))return [a.name,r.sub,'static',r.d.map(s=>s.join(' ')).join(' ')].join(' | ').toLowerCase();return [a.name,r.sub,r.m,r.hm].concat(cellsOf(r).flatMap(speciesNames)).join(' | ').toLowerCase()}
 function render(){
   const ts=terms(),main=$('main');let shownRows=0,shownAreas=0,html='';
   DATA.forEach((a,i)=>{
@@ -94,7 +96,7 @@ function render(){
       const hm=r.m==='Fish'?'':(r.hm&&r.hm!=='None'&&r.hm!==r.m?r.hm:'');
       const meth=`<div class="meth"><span>${r.m}</span>${r.sub?`<small>${hl(r.sub,ts)}</small>`:''}${r.m==='Hidden'||r.m==='Special'?`<span class="hm">via DexNav</span>`:''}</div>`;
       let cells;
-      if(r.m==='Static')cells=`<div class="stat">${r.d.map(s=>`<div class="st${filtering()&&!stMatch(s[0])?' dim':''}"><span class="n">${xl(s[0],hl(s[0],ts))}${tyHtml(s[0])}</span><span class="l">${hl(s[1],ts)}</span><span class="h">${hl(s[2],ts)}</span></div>`).join('')}</div>`;
+      if(isList(r.m))cells=`<div class="stat">${r.d.map(s=>`<div class="st${filtering()&&!stMatch(s[0])?' dim':''}"><span class="n">${xl(s[0],hl(s[0],ts))}${tyHtml(s[0])}</span><span class="l">${hl(s[1],ts)}</span><span class="h">${hl(s[2],ts)}</span></div>`).join('')}</div>`;
       else if(r.n==='same')cells=`<div class="same">${cellHtml(r.d,ts)}</div>`;
       else if(r.g)cells=r.g.map(([ls,c])=>`<div><div class="lab">${ls.map(ptag).join('')}</div>${cellHtml(c,ts)}</div>`).join('');
       else cells=`<div><div class="lab">${ptag('Day')}</div>${cellHtml(r.d,ts)}</div><div><div class="lab">${ptag('Night')}</div>${cellHtml(r.n,ts)}</div>`;
@@ -140,10 +142,10 @@ function pick(cell,name){
   if(cell&&cell.fish){const o=[];cell.fish.forEach(([rod,list])=>list.forEach(s=>{if(s[0]===name)o.push([rod,s[1],s[2]])}));return o.length?{fish:o}:null}
   const f=cell.filter(s=>s[0]===name);return f.length?f.map(s=>[s[1],s[2]]):null}
 DATA.forEach((a,ai)=>a.rows.forEach(r=>{
-  const names=r.m==='Static'?r.d.map(s=>s[0]):cellsOf(r).flatMap(speciesNames);
+  const names=isList(r.m)?r.d.map(s=>s[0]):cellsOf(r).flatMap(speciesNames);
   new Set(names).forEach(n=>{let k=NAMEKEY[n];if(!k)return;const bk=k;if(FALT[k])k+='#'+(FNAME[n]||0);
     const e={ai,area:a.name,m:r.m,sub:r.sub||'',hm:r.hm};
-    if(r.m==='Static')e.st=r.d.filter(s=>s[0]===n).map(s=>[s[1],s[2]]);
+    if(isList(r.m))e.st=r.d.filter(s=>s[0]===n).map(s=>[s[1],s[2]]);
     else if(r.g)e.g=r.g.map(([ls,c])=>[ls,pick(c,n)]);else{e.d=pick(r.d,n);e.n=r.n==='same'?'same':pick(r.n,n)}
     (WILD[k]=WILD[k]||[]).push(e);(WM[bk]=WM[bk]||new Set()).add(r.m)})}));
 
@@ -331,23 +333,44 @@ function movesBody(c,tab){
   if(tab==='lv')return '<table>'+thr(['Lv.'].concat(MCOLS))+c.lv.map(r=>mrow(r[1],r[0]?r[0]:'Evo',nw.has(r[1]))).join('')+'</table>';
   if(tab==='tm')return '<table>'+thr(['Item'].concat(MCOLS))+c.tm.map(r=>mrow(r[1],r[0],nw.has(r[1]))).join('')+'</table>';
   const l=tab==='egg'?c.eggm:c.tu;return '<table>'+thr(MCOLS)+l.map(i=>mrow(i,null,nw.has(i))).join('')+'</table>'}
+/* Breeding, for hacks with a Day Care (hack.json "daycare"). Only offered when a parent can really be obtained. */
+const INCENSE={wynaut:'Lax Incense',azurill:'Sea Incense',munchlax:'Full Incense',mime_jr:'Odd Incense',chingling:'Pure Incense',bonsly:'Rock Incense',budew:'Rose Incense',mantyke:'Wave Incense',happiny:'Luck Incense'};
+let REACH=null;
+const inWild=k=>!!(WM[k]&&WM[k].size);
+function reach(){if(REACH)return REACH;REACH=new Set();const q=DX.filter(c=>!c.mg&&inWild(c.k)).map(c=>c.k);
+  while(q.length){const k=q.shift();if(REACH.has(k))continue;REACH.add(k);(KIDS[k]||[]).forEach(e=>{if(!e.mg)q.push(e.b)})}return REACH}
+/* species that only come from breeding a different family */
+const EGGFROM={phione:'manaphy'};
+function breedLine(c){const dc=RD_CFG.daycare;if(!dc||c.mg||inWild(c.k))return '';
+  const other=EGGFROM[c.k];if(other)return reach().has(other)&&reach().has('ditto')?`Breed <a href="#dex/${other}">${esc(BYKEY[other].n)}</a> with <a href="#dex/ditto">Ditto</a> at the Day Care (${esc(dc.at)}).`:'';
+  if((PAR[c.k]||[]).some(e=>reach().has(e.a)))return '';
+  const root=rootOf(c.k),baby=dc.incense&&INCENSE[root];
+  /* what hatches: the first stage, or the second when the first needs an incense */
+  if(c.k!==root&&!(baby&&(PAR[c.k]||[]).some(e=>e.a===root)))return '';
+  const fam=[],q=[root];while(q.length){const k=q.shift();if(fam.includes(k))continue;fam.push(k);(KIDS[k]||[]).forEach(e=>{if(!e.mg)q.push(e.b)})}
+  const ok=fam.filter(k=>reach().has(k)&&BYKEY[k].eg.length&&!BYKEY[k].eg.some(g=>/no eggs|undiscovered/i.test(g)));
+  const alone=k=>BYKEY[k].g.none||BYKEY[k].g.f===0,dit=reach().has('ditto');
+  const p=ok.find(k=>inWild(k)&&!alone(k))||ok.find(k=>!alone(k))||(dit&&ok[0]);if(!p)return '';
+  return `Breed <a href="#dex/${p}">${esc(BYKEY[p].n)}</a>${alone(p)?' with <a href="#dex/ditto">Ditto</a>':''}${baby&&c.k===root?` holding a ${esc(baby)}`:''} at the Day Care (${esc(dc.at)}).`}
+
 function whereHtml(c){
   const fi=cur.k===c.k?cur.form:0;const w=WILD[FALT[c.k]?c.k+'#'+fi:c.k]||[];let h='';
   const cell=x=>x==null?'<span class="dim">Not listed</span>':x.fish?x.fish.map(([rod,p,l])=>`<div><span class="rod ${rodCls[rod]}">${rod}</span> ${p}%${l?` (${l})`:''}</div>`).join(''):x.map(([p,l])=>`<div>${p}%${l?` (${l})`:''}</div>`).join('');
   if(w.length){
-    const NODN=w.every(e=>e.m==='Static'||(e.g?e.g.every(x=>x[1])&&new Set(e.g.map(x=>JSON.stringify(x[1]))).size===1:e.n==='same'));
+    const NODN=w.every(e=>isList(e.m)||(e.g?e.g.every(x=>x[1])&&new Set(e.g.map(x=>JSON.stringify(x[1]))).size===1:e.n==='same'));
     h+='<div class="scroll"><table>'+(NODN?'<tr><th>Area</th><th>Method</th><th>Chance</th></tr>':'<tr><th>Area</th><th>Method</th><th>Day</th><th>Night</th></tr>')+w.map(e=>{
       const area=`<td><a class="al" href="#enc/${e.ai}">${esc(e.area)}</a>${e.sub?`<small>${esc(e.sub)}</small>`:''}</td>`;
       const hm=e.m==='Hidden'?'<small>via DexNav</small>':'';
       const meth=`<td><span class="mchip" data-m="${e.m}">${e.m}</span>${hm}</td>`;
-      if(e.m==='Static')return `<tr>${area}${meth}<td${NODN?'':' colspan="2"'}>${e.st.map(s=>`<div>${esc(s[0])} · ${esc(s[1])}</div>`).join('')}</td></tr>`;
+      if(isList(e.m))return `<tr>${area}${meth}<td${NODN?'':' colspan="2"'}>${e.st.map(s=>`<div>${s.filter(Boolean).map(esc).join(' · ')}</div>`).join('')}</td></tr>`;
       if(e.g&&e.g.every(x=>x[1])&&new Set(e.g.map(x=>JSON.stringify(x[1]))).size===1)return `<tr>${area}${meth}<td${NODN?'':' colspan="2"'}>${cell(e.g[0][1])}</td></tr>`;
       if(e.n==='same')return `<tr>${area}${meth}<td${NODN?'':' colspan="2"'}>${cell(e.d)}</td></tr>`;
       if(e.g)return `<tr>${area}${meth}<td colspan="2">${e.g.filter(x=>x[1]).map(([ls,c])=>`<div><span class="both" style="margin:0 6px 0 0">${esc(ls.join(' · '))}</span>${cell(c)}</div>`).join('')}</td></tr>`;
       return `<tr>${area}${meth}<td data-l="Day">${cell(e.d)}</td><td data-l="Night">${cell(e.n)}</td></tr>`}).join('')+'</table></div>'}
-  const pre=[];
+  const pre=[],egg=breedLine(c);
   if(c.mg){const e=MPAR[c.k];if(e){const vm=/^(Mega Evolve|Primal Reversion|Ultra Burst) /.exec(e.t);pre.push(`${vm?vm[1]:'Change'} <a href="#dex/${e.a}">${esc(BYKEY[e.a].n)}</a> ${esc(e.t.replace(/^(Mega Evolve|Primal Reversion|Ultra Burst) /,''))}.`)}}
   else(PAR[c.k]||[]).filter(e=>!FALT[c.k]||!e.fb||e.fb.includes(fi)).forEach(e=>pre.push(`Evolve <a href="#dex/${e.a}">${esc(BYKEY[e.a].n)}</a> ${esc(evoWords(e.t))}.`));
+  if(egg)pre.push(egg);
   if(!w.length)h+=`<p style="margin:0">${c.mg?'':'Not found in the wild. '}${pre.length?pre.join(' Or: '):'No wild or evolution source.'}</p>`;
   else if(pre.length)h+=`<p style="margin:10px 0 0">Or: ${pre.join(' Or: ')}</p>`;
   return h}

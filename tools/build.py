@@ -39,6 +39,36 @@ def apply_hide(D,hide,slug):
             for team in D['TRN']['teams']:
                 for m in team: m[i]=[] if i==2 else None
     return hide
+def report(D,cfg,slug):
+    """What a guide is still missing, printed on every build."""
+    nk=D['NAMEKEY'];seen=set()
+    def walk(x):
+        if isinstance(x,str):
+            if x in nk: seen.add(nk[x])
+        elif isinstance(x,dict):
+            for v in x.values(): walk(v)
+        elif isinstance(x,list):
+            for v in x: walk(v)
+    walk([r for a in D['DATA'] for r in a['rows']])
+    link={}
+    for e in D['EDGES']:
+        link.setdefault(e['a'],set()).add(e['b']);link.setdefault(e['b'],set()).add(e['a'])
+    if 'manaphy' in seen: seen.add('phione')
+    done=set();lost=[]
+    for c in D['DX']:
+        if c['k'] in done: continue
+        fam=set();q=[c['k']]
+        while q:
+            k=q.pop()
+            if k not in fam: fam.add(k);q+=link.get(k,())
+        done|=fam
+        if not fam&seen: lost.append(c['n'])
+    if lost: print('%s: %d families have no way to be obtained: %s%s'%(slug,len(lost),', '.join(lost[:8]),' …' if len(lost)>8 else ''))
+    if not cfg.get('daycare'): print('%s: no "daycare" in hack.json, so no breeding lines'%slug)
+    if not D.get('TRN'): print('%s: no trainer data'%slug)
+    if not D.get('TY'): print('%s: no type chart, so no Team tab'%slug)
+    if not any(o['k']=='poke-ball' for o in D['ITEMS']): print('%s: no Poké Ball icon, the Dex tracker shows a tick'%slug)
+
 def check_trainers(T,slug):
     if not T: return
     for a in T['areas']:
@@ -55,6 +85,7 @@ for hd in sorted((R/'hacks').iterdir()):
     D.setdefault('TRN',None); D.setdefault('TY',None)
     hide=apply_hide(D,cfg.get('hide',[]),slug)
     check_trainers(D['TRN'],slug)
+    report(D,cfg,slug)
     out=OUT/slug; (out/'data').mkdir(parents=True)
     for f in (hd/'data').glob('*.json'):
         part=json.loads(f.read_text(encoding='utf-8'))
@@ -81,7 +112,7 @@ for hd in sorted((R/'hacks').iterdir()):
         b=body
         for k,x in {'UP':up,'HOME':up,'NAME':E_(cfg['name']),'VERSION':E_(cfg['version']),'CREATOR':E_(cfg['creator']),'LINKS':cfg['links'],'REGION':E_(cfg['region'])}.items():
             b=b.replace('{{%s}}'%k,x)
-        boot='<script>window.RD_CFG=%s</script>'%json.dumps({'name':cfg['name'],'region':cfg['region']}).replace('</','<\\/')
+        boot='<script>window.RD_CFG=%s</script>'%json.dumps({'name':cfg['name'],'region':cfg['region'],'daycare':cfg.get('daycare')}).replace('</','<\\/')
         doc='<!DOCTYPE html>\n<html lang="en"><head>\n%s\n</head><body>\n%s\n<div id="seo" class="card">%s</div>\n%s\n<script src="%sassets/loader.js?v=%s" onerror="document.documentElement.classList.remove(\'booting\')" data-slug="%s" data-v="%s"></script>\n</body></html>\n'%('\n'.join(head),b,content,boot,up,av,slug,v)
         p=out/rel/'index.html'; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(doc,encoding='utf-8'); urls.append(url)
     link=lambda rel,depth,text:'<a href="%s%s">%s</a>'%('../'*depth,rel,E_(text))
