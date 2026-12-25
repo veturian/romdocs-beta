@@ -80,28 +80,41 @@ function tmResults(){
   $('tmresults').innerHTML=list.map(c=>`<button type="button" data-add="${c.k}"><img loading="lazy" alt="" width="48" height="48" src="${U(SPR[c.k][0])}"><b>${esc(c.n)}</b><span class="tmts">${[...new Set(c.t)].map(tag).join('')}</span></button>`).join('')||'<div class="empty">No Pokémon match.</div>';
 }
 
+/* base stat shape: a hexagon, or a pentagon for a game with one Special stat (five numbers) */
+function radar(vals){
+  const names=vals.length===5?['HP','Atk','Def','Spc','Spe']:STAT,n=vals.length,R=78,MAX=160;
+  const at=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [+(r*Math.cos(a)).toFixed(1),+(r*Math.sin(a)).toFixed(1)]};
+  const ring=r=>names.map((_,i)=>at(i,r).join(',')).join(' ');
+  return `<figure class="tmradar"><svg viewBox="-128 -108 256 216" role="img" aria-label="Base stats: ${vals.map((v,i)=>names[i]+' '+v).join(', ')}">
+    ${[1,.75,.5,.25].map(k=>`<polygon class="rg" points="${ring(R*k)}"/>`).join('')}
+    ${names.map((_,i)=>`<line class="rg" x1="0" y1="0" x2="${at(i,R)[0]}" y2="${at(i,R)[1]}"/>`).join('')}
+    <polygon class="rv" points="${vals.map((v,i)=>at(i,R*Math.min(1,v/MAX)).join(',')).join(' ')}"/>
+    ${names.map((s,i)=>{const [x,y]=at(i,R+16),anchor=Math.abs(x)<5?'middle':x>0?'start':'end';return `<text x="${x}" y="${y}" text-anchor="${anchor}"><tspan class="rn">${s}</tspan> <tspan class="rb">${vals[i]}</tspan></text>`}).join('')}
+  </svg><figcaption>BST <b>${vals.reduce((a,b)=>a+b,0)}</b></figcaption></figure>`;
+}
+
 const opt=(v,label,sel)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(label)}</option>`;
 function tmEdit(i){
   const m=TM.mons[i];if(!m)return tmPick(i);
   const f=tmForm(m),lists=learnable(m),abil=[...new Set(f.ab.map(a=>a[0]))],info=f.ab.find(a=>a[0]===m.ab);
-  const moveSel=s=>{const cur=m.moves[s]||'',v=MV[cur];
-    return `<div class="tmmove"${v?` style="border-left-color:${TC[v.t]}"`:''}><select data-move="${s}" aria-label="Move ${s+1}">${opt('','Move '+(s+1),cur)}${lists.map(([l,ids])=>`<optgroup label="${l}">${ids.map(id=>opt(id,MV[id].n,cur)).join('')}</optgroup>`).join('')}</select>${v?`<button type="button" class="tminfo" data-m="${cur}" aria-label="About ${esc(v.n)}">${T(v.t)}${K(v.k)}<b>${v.p}</b></button>`:'<span class="tminfo"></span>'}</div>`};
+  const moveSel=n=>{const cur=m.moves[n]||'',v=MV[cur];
+    return `<div class="tmmove"${v?` style="border-left-color:${TC[v.t]}"`:''}><div class="tmcombo"><input type="text" data-move="${n}" value="${v?esc(v.n):''}" placeholder="Move ${n+1}" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Move ${n+1}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="tmlist" role="listbox" hidden></div></div>${v?`<button type="button" class="tminfo" data-m="${cur}" aria-label="About ${esc(v.n)}">${T(v.t)}${K(v.k)}<b>${v.p}</b></button>`:'<span class="tminfo"></span>'}</div>`};
+  const slide=(what,x,max,val,step)=>`<div class="tmsl"><span>${what.toUpperCase()}</span><input type="range" min="0" max="${max}" step="${step}" value="${val}" data-${what}="${x}" aria-label="${STAT[x]} ${what.toUpperCase()} slider"><input type="number" inputmode="numeric" min="0" max="${max}" value="${val}" data-${what}="${x}" aria-label="${STAT[x]} ${what.toUpperCase()}"></div>`;
   return back('#team','Back to team')+`
-  <div class="hd tc"><img class="tpic" alt="" width="64" height="64" src="${tmImg(m)}"><span><h2>${esc(tmName(m))}</h2><span class="tmts">${tmTypes(m).map(tag).join('')}</span></span></div>
+  <div class="tmhero"><span class="tmpic" style="--tint:${TC[tmTypes(m)[0]]}"><img alt="" width="128" height="128" src="${tmImg(m)}"></span><h2>${esc(tmName(m))}</h2><span class="tmts">${tmTypes(m).map(tag).join('')}</span></div>
   <div class="tmrow"><a class="tmbtn" href="#team/p${i}">Change</a><button type="button" class="tmbtn" data-remove>Remove</button></div>
-  <section class="tmbox">
+  <div class="tmduo"><section class="tmbox tmset">
     ${FORMS[m.k]&&FALT[m.k]?`<label>Form<select data-f="f">${FORMS[m.k].map((x,n)=>opt(String(n),x[0],String(m.f||0))).join('')}</select></label>`:''}
     <label>Ability<select data-f="ab">${abil.map(a=>opt(a,a,m.ab)).join('')}</select></label>
     <label>Nature<select data-f="nat">${Object.keys(NATS).map(n=>opt(n,NATS[n].length?`${n} (+${STAT[NATS[n][0]]} −${STAT[NATS[n][1]]})`:n,m.nat)).join('')}</select></label>
     <label>Held item<select data-f="item">${opt('','None',m.item)}${[6,7,8].map(c=>{const l=HELD.filter(o=>o.c===c);return l.length?`<optgroup label="${ITCATS[c]}">${l.map(o=>opt(o.k,o.n,m.item)).join('')}</optgroup>`:''}).join('')}</select></label>
     ${info?`<p class="tmnote">${esc(info[1])}</p>`:''}${m.item&&HELD.find(o=>o.k===m.item)?`<p class="tmnote">${esc(HELD.find(o=>o.k===m.item).d)}</p>`:''}
   </section>
-  <section class="tmbox"><h3>Moves</h3>${[0,1,2,3].map(moveSel).join('')}</section>
+  <section class="tmbox"><h3>Moves</h3>${[0,1,2,3].map(moveSel).join('')}</section></div>
   <section class="tmbox"><h3>Stats</h3>
     <label class="tmlv">Team level<input type="number" inputmode="numeric" min="1" max="100" value="${TM.level}" data-level></label>
-    <table class="tmstats"><thead><tr><th>Stat</th><th>Base</th><th>IV</th><th>EV</th><th>Total</th></tr></thead><tbody>
-    ${STAT.map((s,x)=>`<tr><th>${s}</th><td>${f.s[x]}</td><td><input type="number" inputmode="numeric" min="0" max="31" value="${m.iv[x]}" data-iv="${x}" aria-label="${s} IV"></td><td><input type="number" inputmode="numeric" min="0" max="252" step="4" value="${m.ev[x]}" data-ev="${x}" aria-label="${s} EV"></td><td class="tmtot" data-tot="${x}"></td></tr>`).join('')}
-    </tbody></table>
+    <div class="tmstatwrap">${radar(f.s)}
+    <div class="tmstats">${f.s.map((b,x)=>`<div class="tmst"><b class="tmsn">${STAT[x]}</b><span class="tmsb">Base ${b}</span><span class="tmtot" data-tot="${x}"></span>${slide('iv',x,31,m.iv[x],1)}${slide('ev',x,252,m.ev[x],1)}</div>`).join('')}</div></div>
     <p class="tmnote" id="tmev"></p>
   </section>`;
 }
@@ -162,12 +175,65 @@ function tmShow(v){
   if(edit&&edit[1]==='s')tmTotals(+edit[2]);
 }
 const slot=()=>+tmView.slice(1);
+/* the other control for the same number (slider or box) follows along */
+const tmSync=(what,x,v,from)=>tmRoot.querySelectorAll(`[data-${what}="${x}"]`).forEach(el=>{if(el!==from)el.value=v});
+
+/* ---------- move boxes: type to search this Pokémon's own list ---------- */
+let comboAt=-1,comboQuiet=false;
+function comboShow(input,q){
+  const m=TM.mons[slot()],list=input.nextElementSibling,words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const groups=learnable(m).map(([l,ids])=>[l,ids.filter(id=>{const h=(MV[id].n+' '+MV[id].t).toLowerCase();return words.every(w=>h.includes(w))})]).filter(g=>g[1].length);
+  list.innerHTML=(m.moves[+input.dataset.move]&&!words.length?'<div class="tmopt tmnone" role="option" data-id="">No move</div>':'')+
+    (groups.map(([l,ids])=>`<div class="tmgroup">${l}</div>`+ids.map(id=>{const v=MV[id];return `<div class="tmopt" role="option" data-id="${id}"><span>${esc(v.n)}</span>${T(v.t)}${K(v.k)}<b>${v.p}</b></div>`}).join('')).join('')||'<div class="tmgroup">No move matches.</div>');
+  list.hidden=false;list.scrollTop=0;input.setAttribute('aria-expanded','true');
+  comboAt=-1;
+  if(words.length){ /* Enter takes the closest name, not just the first move of a matching type */
+    const q_=words.join(' '),names=[...list.querySelectorAll('.tmopt')].map(o=>(MV[o.dataset.id]||{n:''}).n.toLowerCase());
+    const i=[n=>n===q_,n=>n.startsWith(q_),n=>n.includes(q_)].map(f=>names.findIndex(f)).find(x=>x>=0);
+    comboMark(list,i===undefined?0:i)}
+}
+function comboMark(list,i){
+  const o=[...list.querySelectorAll('.tmopt')];if(!o.length)return;
+  comboAt=(i+o.length)%o.length;o.forEach((el,n)=>el.setAttribute('aria-selected',n===comboAt));
+  const el=o[comboAt];if(el.offsetTop<list.scrollTop)list.scrollTop=el.offsetTop-24;else if(el.offsetTop+el.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=el.offsetTop+el.offsetHeight-list.clientHeight;
+}
+function comboPick(input,id){
+  const n=+input.dataset.move,m=TM.mons[slot()];
+  m.moves=m.moves.map((v,x)=>x!==n&&v===id?'':v);m.moves[n]=id;tmSave();
+  comboQuiet=true;input.blur();const y=window.scrollY;tmShow(tmView);window.scrollTo(0,y);comboQuiet=false;
+}
+tmRoot.addEventListener('focusin',e=>{
+  const t=e.target;if(t.dataset.move===undefined)return;
+  t.select();comboShow(t,'');
+  /* on a phone, bring the box up so the list isn't under the keyboard */
+  if(matchMedia('(max-width:820px)').matches)setTimeout(()=>window.scrollBy({top:t.getBoundingClientRect().top-120,behavior:'smooth'}),60);
+});
+tmRoot.addEventListener('focusout',e=>{
+  const t=e.target;if(t.dataset.move===undefined||comboQuiet)return;
+  const m=TM.mons[slot()],n=+t.dataset.move;if(!m)return;
+  const typed=t.value.trim().toLowerCase(),exact=learnable(m).flatMap(l=>l[1]).find(id=>MV[id].n.toLowerCase()===typed);
+  t.nextElementSibling.hidden=true;t.setAttribute('aria-expanded','false');
+  if(exact&&exact!==m.moves[n])return setTimeout(()=>{if(TM.mons[slot()]===m&&t.isConnected){m.moves=m.moves.map((v,x)=>x!==n&&v===exact?'':v);m.moves[n]=exact;tmSave();const y=window.scrollY,f=document.activeElement&&document.activeElement.dataset.move;tmShow(tmView);window.scrollTo(0,y);if(f!==undefined)tmRoot.querySelector(`[data-move="${f}"]`).focus()}},0);
+  if(!typed&&m.moves[n]){m.moves[n]='';tmSave();return setTimeout(()=>{if(t.isConnected){const y=window.scrollY;tmShow(tmView);window.scrollTo(0,y)}},0)}
+  t.value=MV[m.moves[n]]?MV[m.moves[n]].n:'';
+});
+tmRoot.addEventListener('keydown',e=>{
+  const t=e.target;if(t.dataset.move===undefined)return;
+  const list=t.nextElementSibling;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(list.hidden)comboShow(t,'');comboMark(list,comboAt+(e.key==='ArrowDown'?1:-1))}
+  else if(e.key==='Enter'){e.preventDefault();const o=list.querySelectorAll('.tmopt')[comboAt];if(!list.hidden&&o)comboPick(t,o.dataset.id);else t.blur()}
+  else if(e.key==='Escape'){t.value=MV[TM.mons[slot()].moves[+t.dataset.move]]?.n||'';list.hidden=true;t.blur()}
+});
+/* keeps the box focused while the list is clicked or its scrollbar dragged */
+tmRoot.addEventListener('mousedown',e=>{if(e.target.closest('.tmlist'))e.preventDefault()});
+tmRoot.addEventListener('click',e=>{const o=e.target.closest('.tmopt');if(o)comboPick(o.closest('.tmcombo').firstElementChild,o.dataset.id)});
 tmRoot.addEventListener('input',e=>{
   const t=e.target;if(t.id==='tmq')return tmResults();
+  if(t.dataset.move!==undefined)return comboShow(t,t.value);
   const m=TM.mons[slot()];
   if(t.dataset.level!==undefined){if(t.value==='')return;TM.level=clamp(t.value,1,100)}
-  else if(t.dataset.iv!==undefined)m.iv[+t.dataset.iv]=clamp(t.value,0,31);
-  else if(t.dataset.ev!==undefined){const x=+t.dataset.ev,others=m.ev.reduce((a,v,n)=>a+(n===x?0:v),0);m.ev[x]=Math.min(clamp(t.value,0,252),510-others);if(+t.value>m.ev[x])t.value=m.ev[x]}
+  else if(t.dataset.iv!==undefined){const x=+t.dataset.iv;m.iv[x]=clamp(t.value,0,31);if(t.value!==''&&+t.value!==m.iv[x])t.value=m.iv[x];tmSync('iv',x,m.iv[x],t)}
+  else if(t.dataset.ev!==undefined){const x=+t.dataset.ev,others=m.ev.reduce((a,v,n)=>a+(n===x?0:v),0);m.ev[x]=Math.min(clamp(t.value,0,252),510-others);if(+t.value>m.ev[x])t.value=m.ev[x];tmSync('ev',x,m.ev[x],t)}
   else return;
   tmSave();tmTotals(slot());
 });
@@ -177,7 +243,7 @@ tmRoot.addEventListener('change',e=>{
   if(d.level!==undefined){t.value=TM.level;if(tmView==='vs')tmShow('vs');return}
   if(d.iv!==undefined){t.value=m.iv[+d.iv];return}
   if(d.ev!==undefined){t.value=m.ev[+d.ev];return}
-  if(d.move!==undefined){const s=+d.move;m.moves=m.moves.map((id,n)=>n!==s&&id===t.value?'':id);m.moves[s]=t.value}
+  if(d.move!==undefined)return;
   else if(d.f==='f'){m.f=+t.value;const f=tmForm(m);m.ab=(f.ab[0]||[''])[0];const ok=new Set(learnable(m).flatMap(l=>l[1]));m.moves=m.moves.map(id=>ok.has(id)?id:'')}
   else if(d.f)m[d.f]=t.value;
   else return;

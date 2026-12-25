@@ -917,15 +917,10 @@ header.top .brand h1.two .br{display:inline}
 .tmpick button{display:flex;align-items:center;gap:8px;min-width:0;padding:3px 8px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;content-visibility:auto;contain-intrinsic-height:auto 56px}
 .tmpick img{width:48px;height:48px;flex:none;image-rendering:pixelated}
 .tmpick b{flex:1;min-width:0;font-size:.9rem}
-.tmmove select{width:100%;min-width:0}
 .tmbox table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.82rem}
 .tmbox :is(th,td){padding:3px 2px;text-align:center;border-bottom:1px solid var(--line)}
 .tmbox thead th{font-size:.68rem;color:var(--muted);text-transform:uppercase}
 .tmbox tr>:first-child{text-align:left}
-.tmstats tbody th{font-weight:700}
-.tmstats input{width:100%;max-width:4.6rem;text-align:center;padding:0 2px!important}
-.tmtot{font-weight:800;font-size:.95rem}
-.tmtot[data-n=up]{color:var(--up)}.tmtot[data-n=down]{color:var(--dn)}
 .tmbox b.good{color:var(--up)}.tmbox b.bad{color:var(--dn)}
 .tmvsbar{display:flex;gap:6px;align-items:center}
 .tmvsbar>select{flex:1;min-width:0}
@@ -968,3 +963,53 @@ header.top .brand h1.two .br{display:inline}
 .tminfo b{font-size:.8rem;text-align:right}
 @media(max-width:360px){.tmmove{grid-template-columns:minmax(0,1fr);gap:3px;padding-bottom:3px}.tminfo{justify-self:end;grid-template-columns:4.7rem 30px 2.4rem}}
 .tmtwo tbody tr{height:26px}
+
+/* one Pokémon: big centred sprite, settings beside moves on desktop, stat shape and sliders */
+.tmhero{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tmpic{display:flex;align-items:center;justify-content:center;width:144px;height:144px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--tint) 34%,transparent) 0 55%,transparent 71%)}
+.tmpic img{width:128px;height:128px;image-rendering:pixelated}
+#dex .tmhero h2{margin:0;font-size:1.5rem;color:var(--ink);text-transform:none;letter-spacing:0;text-align:center}
+.tmduo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.tmbox.tmset label{display:grid;grid-template-columns:5.2rem minmax(0,1fr)}
+.tmbox.tmset label>select{max-width:none;width:100%}
+@media(min-width:821px){.tmduo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tmcombo{position:relative;min-width:0}
+#teamview .tmcombo input{width:100%}
+.tmlist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;max-height:min(17rem,38vh);overflow-y:auto;overscroll-behavior:contain;padding:4px;background:var(--card);border:1px solid var(--ctl);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.tmlist[hidden]{display:none}
+@media(max-width:360px){.tmlist{right:-2px}}
+.tmgroup{padding:6px 6px 2px;font-size:.66rem;font-weight:800;text-transform:uppercase;color:var(--muted)}
+.tmopt{display:grid;grid-template-columns:minmax(0,1fr) 4.4rem 26px 2rem;gap:4px;align-items:center;padding:6px;border-radius:8px;font-size:.86rem;font-weight:700;cursor:pointer}
+.tmopt:hover,.tmopt[aria-selected="true"]{background:var(--hover)}
+#dex .tmopt .t{display:block;text-align:center;padding:2px 0;font-size:.62rem;letter-spacing:0}
+#dex .tmopt .k{width:26px}
+.tmopt b{font-size:.76rem;text-align:right}
+.tmopt.tmnone{display:block;color:var(--muted)}
+.tmstatwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center}
+.tmradar{margin:0 auto;width:100%;max-width:20rem;text-align:center}
+.tmradar svg{display:block;width:100%;height:auto;overflow:visible}
+.tmradar .rg{fill:none;stroke:var(--line);stroke-width:1}
+.tmradar .rv{fill:color-mix(in srgb,var(--acc) 34%,transparent);stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
+.tmradar text{font-size:11px;font-weight:800;dominant-baseline:middle}
+.tmradar .rn{fill:var(--muted)}.tmradar .rb{fill:var(--ink)}
+.tmradar figcaption{font-weight:700;color:var(--muted);font-size:.85rem}
+.tmradar figcaption b{color:var(--ink);font-size:1.1rem}
+.tmstats{display:flex;flex-direction:column;min-width:0}
+.tmst{display:grid;grid-template-columns:4.2rem 4.4rem minmax(0,1fr);grid-template-areas:"n b t" "iv iv iv" "ev ev ev";gap:3px 6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.tmsn{font-size:.85rem}.tmsb{font-size:.76rem;color:var(--muted);font-weight:700}
+.tmtot{grid-area:t;text-align:right;font-weight:800;font-size:1rem}
+.tmtot[data-n=up]{color:var(--up)}.tmtot[data-n=down]{color:var(--dn)}
+.tmsl{display:grid;grid-template-columns:1.3rem minmax(0,1fr) 3.4rem;gap:6px;align-items:center;font-size:.68rem;font-weight:800;color:var(--muted)}
+.tmsl:nth-of-type(1){grid-area:iv}.tmsl:nth-of-type(2){grid-area:ev}
+.tmsl input[type=range]{width:100%;min-width:0;margin:0;height:26px;accent-color:var(--acc)}
+#teamview .tmsl input[type=range]{border:0;padding:0;background:none;height:26px}
+#teamview .tmsl input[type=number]{width:100%;height:28px;padding:0 2px;text-align:center}
+@media(min-width:600px){.tmst{grid-template-columns:4.2rem 4.4rem minmax(0,1fr) minmax(0,1fr) 2.6rem;grid-template-areas:"n b iv ev t";gap:10px}}
+@media(min-width:1000px){.tmstatwrap{grid-template-columns:20rem minmax(0,1fr);gap:20px}}
+/* the move list spans the whole row, not just the box */
+.tmmove{position:relative}
+.tmcombo{position:static}
+.tmmove .tmlist{left:4px;right:0;top:38px}
+.tmbox label.tmlv>input{margin-left:0}
+@media(max-width:599px){.tmradar{max-width:16.5rem}}
+@media(max-width:360px){.tmvs td small{font-size:.62rem;overflow-wrap:anywhere}}
