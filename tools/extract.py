@@ -69,6 +69,9 @@ if second is not None:
     data['ALT']={'DATA':second}
     data['VERSIONS']=[['c' if n=='0' else 'g',l] for n,l in re.findall(r'setMode\((\d)\)"[^>]*>([^<]+)</button>',box)]
     GROUPS['alt']=['ALT','VERSIONS']
+mg=re.search(r'\bconst ALT=(\[.*?\]);',s)
+if mg:
+    data['FGROUPS']=json.loads(mg[1]); GROUPS['dex']=['DX','EDGES','FGROUPS']
 out=ROOT/'hacks'/slug/'data'; out.mkdir(parents=True,exist_ok=True)
 for f,ns in GROUPS.items():
     (out/(f+'.json')).write_text(json.dumps({n:data[n] for n in ns},ensure_ascii=False,separators=(',',':')),encoding='utf-8')

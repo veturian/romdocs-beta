@@ -1,5 +1,22 @@
 {
  "slug": "crystal-advance-redux",
  "name": "Crystal Advance Redux",
- "version": "v23-12-26"
+ "region": "",
+ "version": "v23-12-26",
+ "creator": "arnie",
+ "links": "<a class=\"dl\" href=\"https://www.hackdex.app/hack/pokemon-crystal-advance-redux\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Download on </span>Hackdex</span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a><a class=\"dl dsc\" href=\"https://discord.gg/MGrwDmuc52\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Join the </span>Discord</span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+ "over": {
+  "ITCATS": [
+   "Items",
+   "Key Items",
+   "Battle Items",
+   "TMs & HMs",
+   "Poké Balls",
+   "Evolution Items",
+   "Held Items",
+   "Berries",
+   "Mega Stones",
+   "Decorations"
+  ]
+ }
 }

@@ -206,6 +206,7 @@ function etree(k,cur){const kids=KIDS[k]||[];let h='<div class="tn'+(kids.length
 // a chart still wider than its card after the normal layout gets the stacked one
 function fitChain(){document.querySelectorAll('#dex .chainwrap').forEach(w=>{w.classList.remove('stk','stk1');if(w.clientWidth&&w.scrollWidth>w.clientWidth)w.classList.add('stk');if(w.clientWidth&&w.scrollWidth>w.clientWidth)w.classList.add('stk1')})}
 function evoWords(t){
+  const u=/^Use (.+)$/.exec(t);if(u)return 'with '+(/^[AEIOU]/.test(u[1])?'an ':'a ')+u[1];
   const one=s=>{let m;
     if((m=/^Lv\. (\d+)(.*)$/.exec(s)))return 'at Lv. '+m[1]+m[2];
     if((m=/^Use (.+)$/.exec(s)))return 'with a '+m[1];
@@ -235,9 +236,11 @@ const dterms=()=>dxs.q.toLowerCase().split(/\s+/).filter(Boolean);
 const allForms=c=>FALT[c.k]?FALT[c.k].map(o=>Object.assign({},c,o)):[c];
 const dtext=c=>c._tx||(c._tx=(c.n+' '+allForms(c).map(f=>f.t.join(' ')+' '+f.ab.map(a=>a[0]).join(' ')).join(' ')).toLowerCase());
 const MVID={};Object.entries(MV).forEach(([id,m])=>(MVID[m.n]||(MVID[m.n]=[])).push(id));
-const mvSet=c=>c._mv||(c._mv=new Set(allForms(c).flatMap(f=>[...f.lv.map(r=>r[1]),...f.tm.map(r=>r[1]),...f.tu,...f.eggm])));
+const FG=window.FGROUPS||[],ALTSEC=new Set(FG.flatMap(a=>a.k.slice(1)));
+const mvSet=c=>c._mv||(c._mv=new Set(allForms(c).flatMap(f=>[...f.lv.map(r=>r[1]),...f.tm.map(r=>r[1]),...(f.td||[]).map(r=>r[1]),...f.tu,...f.eggm])));
 const knows=(c,n)=>MVID[n].some(i=>mvSet(c).has(i));
 function dxOk(c,ts){
+  if(ALTSEC.has(c.k))return false;
   if(![...dxs.mv].every(n=>knows(c,n)))return false;
   if(dxs.c&&(c.mg||caught.has(c.k)!==(dxs.c==='got')))return false;
   if(!ts.every(t=>dtext(c).includes(t)))return false;
@@ -248,15 +251,17 @@ function dxOk(c,ts){
 /* ---------- Dex tracker: which species this player has caught, kept on their device ---------- */
 const CTKEY='dex-'+RD.slug,caught=new Set();
 try{JSON.parse(localStorage.getItem(CTKEY)||'[]').forEach(k=>{if(BYKEY[k]&&!BYKEY[k].mg)caught.add(k)})}catch(e){}
-const CTALL=DX.filter(c=>!c.mg).length;
+const CTALL=DX.filter(c=>!c.mg&&!ALTSEC.has(c.k)).length;
 /* the hack's own Poké Ball icon; hacks without item icons get a tick */
 const BALL=(()=>{const o=ITEMS.find(x=>x.n==='Poké Ball');return o&&ITIMG[o.im]?`<img class="ctico" alt="" src="${RD.site}sprites/${ITIMG[o.im]}.png">`:'<span class="ctico tick" aria-hidden="true">✓</span>'})();
-function ctBtn(b,k){const on=caught.has(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Caught: ':'Mark as caught: ')+BYKEY[k].n)}
+/* a form shown as its own entry is caught as its base Pokémon */
+const ctK=k=>{const a=FG.find(a=>a.k.includes(k));return a?a.k[0]:k};
+function ctBtn(b,k){const on=caught.has(ctK(k));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Caught: ':'Mark as caught: ')+BYKEY[k].n)}
 function ctBar(){const n=caught.size,p=Math.floor(n/CTALL*100);
   $('ctnum').textContent=`Caught ${n} of ${CTALL}`;$('ctpct').textContent=(n&&!p?'<1':p)+'%';$('ctfill').style.width=n/CTALL*100+'%'}
-function ctEntry(){const b=$('ctent');if(!b)return;ctBtn(b,b.dataset.k);b.querySelector('span:last-child').textContent=caught.has(b.dataset.k)?'Caught':'Mark caught'}
+function ctEntry(){const b=$('ctent');if(!b)return;ctBtn(b,b.dataset.k);b.querySelector('span:last-child').textContent=caught.has(ctK(b.dataset.k))?'Caught':'Mark caught'}
 function ctPaint(){if(!$('ctico').firstChild)$('ctico').innerHTML=BALL;for(const x of CARDS){if(x.mark){ctBtn(x.mark,x.c.k);x.el.classList.toggle('got',caught.has(x.c.k))}}ctBar();ctEntry()}
-function ctToggle(k){caught.has(k)?caught.delete(k):caught.add(k);try{localStorage.setItem(CTKEY,JSON.stringify([...caught]))}catch(e){}ctPaint();if(dxs.c)dxRender()}
+function ctToggle(k){k=ctK(k);caught.has(k)?caught.delete(k):caught.add(k);try{localStorage.setItem(CTKEY,JSON.stringify([...caught]))}catch(e){}ctPaint();if(dxs.c)dxRender()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(b){e.preventDefault();ctToggle(b.dataset.ct||b.dataset.k)}});
 /* starting a new run: clear the whole tracker. The first tap only arms the button. */
 function ctClear(b){
@@ -282,7 +287,7 @@ function dxRender(){
     if(f==='dex'||f==='name')x.sv.hidden=true;else{x.sv.hidden=false;x.sv.textContent=dval(x.c,f)}});
   $('dgrid').replaceChildren(...list.map(x=>x.el));
   $('dempty').hidden=list.length>0;
-  $('dcount').textContent=`${list.length} of ${DX.length} Pokémon`;
+  $('dcount').textContent=`${list.length} of ${DX.length-ALTSEC.size} Pokémon`;
   dxSync(list.length)}
 $('dq').oninput=e=>{dxs.q=e.target.value;dxRender();sugShow()};
 /* move suggestions under the search box */
@@ -378,14 +383,16 @@ function mrow(id,lead,isNew){const m=MV[id];
 const MCOLS=['Move','Type','Kind','Power','Acc.','PP'];
 const thr=a=>'<tr>'+a.map(x=>`<th>${x}</th>`).join('')+'</tr>';
 const MT=[['lv','Level up'],['tm','TM / HM'],['egg','Egg'],['tu','Tutor']];
-const MSHORT={lv:'Level',tm:'TM/HM',egg:'Egg',tu:'Tutor'};
+if(DX.some(c=>c.td&&c.td.length))MT.splice(2,0,['td','Tech Disk']);
+const MSHORT={lv:'Level',tm:'TM/HM',egg:'Egg',tu:'Tutor',td:'Disk'};
 function mtopSet(){const h=document.querySelector('header.top');document.documentElement.style.setProperty('--mtop',Math.max(0,h.offsetHeight+(parseFloat(getComputedStyle(h).top)||0))+'px')}
 new ResizeObserver(()=>requestAnimationFrame(mtopSet)).observe(document.querySelector('header.top'));
 window.addEventListener('resize',()=>requestAnimationFrame(mtopSet));
 function movesBody(c,tab){
-  const nw=new Set(tab==='lv'?c.nl:tab==='tm'?c.nt:tab==='egg'?c.ne:c.nu);
+  const nw=new Set(tab==='lv'?c.nl:tab==='tm'?c.nt:tab==='egg'?c.ne:tab==='td'?c.nd||[]:c.nu);
   if(tab==='lv')return '<table>'+thr(['Lv.'].concat(MCOLS))+c.lv.map(r=>mrow(r[1],r[0]?r[0]:'Evo',nw.has(r[1]))).join('')+'</table>';
   if(tab==='tm')return '<table>'+thr(['Item'].concat(MCOLS))+c.tm.map(r=>mrow(r[1],r[0],nw.has(r[1]))).join('')+'</table>';
+  if(tab==='td')return '<table>'+thr(['Item'].concat(MCOLS))+c.td.map(r=>mrow(r[1],r[0],nw.has(r[1]))).join('')+'</table>';
   const l=tab==='egg'?c.eggm:c.tu;return '<table>'+thr(MCOLS)+l.map(i=>mrow(i,null,nw.has(i))).join('')+'</table>'}
 /* Breeding, for hacks that have it (hack.json "breeding"). Only offered when a parent can really be obtained. */
 const INCENSE={wynaut:'Lax Incense',azurill:'Sea Incense',munchlax:'Full Incense',mime_jr:'Odd Incense',chingling:'Pure Incense',bonsly:'Rock Incense',budew:'Rose Incense',mantyke:'Wave Incense',happiny:'Luck Incense'};
@@ -432,7 +439,7 @@ function whereHtml(c){
   return h}
 /*RD-JS*/
 // national dex order whatever order the data is in (forms stay after their base); entries with no number go last
-let NAT=null;function navHtml(c){if(!NAT)NAT=[...DX].sort((a,b)=>(a.no||1e9)-(b.no||1e9));const i=NAT.findIndex(d=>d.k===c.k),side=(d,next)=>d?`<a class="${next?'nx':'pv'}" href="#dex/${d.k}" rel="${next?'next':'prev'}" aria-label="${next?'Next':'Previous'}: ${esc(d.n)}"><i aria-hidden="true">${next?'›':'‹'}</i>${d.no?`<small>#${String(d.no).padStart(3,'0')}</small>`:''}<b>${esc(d.n)}</b></a>`:'<span></span>';
+let NAT=null;function navHtml(c){if(!NAT)NAT=DX.filter(d=>!ALTSEC.has(d.k)).sort((a,b)=>(a.no||1e9)-(b.no||1e9));const i=NAT.findIndex(d=>d.k===ctK(c.k)),side=(d,next)=>d?`<a class="${next?'nx':'pv'}" href="#dex/${d.k}" rel="${next?'next':'prev'}" aria-label="${next?'Next':'Previous'}: ${esc(d.n)}"><i aria-hidden="true">${next?'›':'‹'}</i>${d.no?`<small>#${String(d.no).padStart(3,'0')}</small>`:''}<b>${esc(d.n)}</b></a>`:'<span></span>';
   const h=side(NAT[i-1])+side(NAT[i+1],1);return {top:`<nav class="dnav" aria-label="Previous and next Pokémon">${h}</nav>`,bar:`<nav class="mnav" id="mnav" aria-label="Previous and next Pokémon">${h}</nav>`}}
 // phones: a long one-word name shrinks to fit beside the type chips instead of breaking mid-word
 function fitName(){const n=document.querySelector('#dex .dxname');if(!n||!n.clientWidth)return;n.style.fontSize='';n.style.overflowWrap='';n.style.whiteSpace='';if(!matchMedia('(max-width:640px)').matches)return;n.style.overflowWrap='normal';if(!/\s/.test(n.textContent.trim()))n.style.whiteSpace='nowrap';let f=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>n.clientWidth&&f>14){f-=1;n.style.fontSize=f+'px'}}
@@ -444,11 +451,12 @@ if(window.ResizeObserver&&document.getElementById('info'))new ResizeObserver(()=
 /*END-RD-JS*/
 function entryHtml(c){
   const fm=FORMS[c.k];
-  const forms=fm?`<div class="forms" id="forms">${fm.map((f,i)=>`<button type="button" class="fm" data-form="${i}" aria-pressed="${i===cur.form}">${esc(f[0])}</button>`).join('')}</div>`:'';
+  const alt=FG.find(a=>a.k.includes(c.k));
+  const forms=alt?`<div class="forms" id="forms">${alt.k.map((k,i)=>`<button type="button" class="fm" data-alt="${k}" aria-pressed="${k===c.k}">${esc(alt.l[i])}</button>`).join('')}</div>`:fm?`<div class="forms" id="forms">${fm.map((f,i)=>`<button type="button" class="fm" data-form="${i}" aria-pressed="${i===cur.form}">${esc(f[0])}</button>`).join('')}</div>`:'';
   const ev=c.ev.map((v,i)=>v?`+${v} ${EVN[i]}`:null).filter(Boolean);
   const evBlock=c.mg||!SHOW.ev?'':`<div class="evy"><small>EV yield</small><strong>${ev.length?ev.join(' · '):'None'}</strong></div>`;
   const root=rootOf(c.k),hasEvo=!!(KIDS[root]&&KIDS[root].length);
-  const tabs=MT.filter(([k])=>{const n=k==='lv'?c.lv:k==='tm'?c.tm:k==='egg'?c.eggm:c.tu;return n.length});
+  const tabs=MT.filter(([k])=>{const n=k==='lv'?c.lv:k==='tm'?c.tm:k==='td'?c.td||[]:k==='egg'?c.eggm:c.tu;return n.length});
   if(!tabs.some(t=>t[0]===cur.tab))cur.tab=tabs.length?tabs[0][0]:'lv';
   const mark=c.mg?'':`<button type="button" class="ctent" id="ctent" data-ct="" data-k="${c.k}">${BALL}<span></span></button>`;
   return `<div class="tbar"><button class="dback" id="dxback" type="button"><span>←</span> Back to Pokédex</button>${mark}</div>
@@ -466,7 +474,7 @@ function entryHtml(c){
    <h2${SHOW.ab?' style="margin-top:16px"':''}>Breeding and training</h2>
    <div class="kv"><span>Egg groups</span><span>${c.eg.length?esc(c.eg.join(', ')):'—'}</span><span>Gender</span><span>${genderTxt(c.g)}</span><span>Egg cycles</span><span>${c.cy}</span><span>Growth rate</span><span>${esc(c.gr)}</span>${SHOW.fr?`<span>Base friendship</span><span>${c.fr}</span>`:''}<span>Base exp</span><span>${c.ex}</span>${c.hi?`<span>Wild held item</span><span>${c.hi.map(h=>{const o=ITEMS.find(x=>x.n===h[0]);return (o?`<a class="al" href="#items/${o.k}">${esc(h[0])}</a>`:esc(h[0]))+` · ${h[1]}%`+(h[2]?`<small style="display:block">${esc(h[2])}</small>`:'')}).join('<br>')}</span>`:''}</div></section></div>
  <section class="card"><h2 style="text-align:center">Evolution</h2>${hasEvo?`<div class="chainwrap">${etree(root,c.k)}</div>`:'<p style="text-align:center;margin:0;color:var(--muted)">Does not evolve.</p>'}</section>
- <section class="card"><h2>Moves</h2>${tabs.length?`<div class="mtabs" role="tablist" id="mtabs">${tabs.map(([k,l])=>`<button class="mtab" type="button" role="tab" aria-selected="${k===cur.tab}" data-t="${k}"><span class="ml">${l}</span><span class="ms">${MSHORT[k]}</span> <small><i>(</i>${(k==='lv'?c.lv:k==='tm'?c.tm:k==='egg'?c.eggm:c.tu).length}<i>)</i></small></button>`).join('')}</div><div class="scroll" id="mv">${movesBody(c,cur.tab)}</div><div class="note">Click a move for what it does.${[c.nl,c.nt,c.nu,c.ne].some(a=>a.length)?' NEW marks a move this Pokémon does not learn in the base game.':''}</div>`:'<div class="note">No moves listed.</div>'}</section>
+ <section class="card"><h2>Moves</h2>${tabs.length?`<div class="mtabs" role="tablist" id="mtabs">${tabs.map(([k,l])=>`<button class="mtab" type="button" role="tab" aria-selected="${k===cur.tab}" data-t="${k}"><span class="ml">${l}</span><span class="ms">${MSHORT[k]}</span> <small><i>(</i>${(k==='lv'?c.lv:k==='tm'?c.tm:k==='td'?c.td||[]:k==='egg'?c.eggm:c.tu).length}<i>)</i></small></button>`).join('')}</div><div class="scroll" id="mv">${movesBody(c,cur.tab)}</div><div class="note">Click a move for what it does.${[c.nl,c.nt,c.nu,c.ne].some(a=>a.length)?' NEW marks a move this Pokémon does not learn in the base game.':''}</div>`:'<div class="note">No moves listed.</div>'}</section>
  <section class="card where"><h2>Where to find it</h2>${whereHtml(c)}</section>
  ${navHtml(c).bar}`}
 function redraw(){const c=curC();E.innerHTML=entryHtml(c);ctEntry();$('star').setAttribute('aria-pressed',cur.shiny);fillSprites();fillTypes();navSize()}
@@ -476,6 +484,8 @@ E.addEventListener('click',e=>{
   if(e.target.closest('#dxback')){RT.go('#dex');return}
   const gbt=e.target.closest('[data-g]');if(gbt){cur.fem=gbt.dataset.g==='1';fillSprites();return}
       if(e.target.closest('#star')){const b=$('star');cur.shiny=!cur.shiny;b.setAttribute('aria-pressed',cur.shiny);fillSprites();return}
+  const ab_=e.target.closest('[data-alt]');
+  if(ab_){if(ab_.dataset.alt!==cur.k)RT.go('#dex/'+ab_.dataset.alt);return}
   const fb=e.target.closest('[data-form]');
   if(fb){cur.form=+fb.dataset.form;if(FALT[cur.k]){redraw();return}E.querySelectorAll('[data-form]').forEach(x=>x.setAttribute('aria-pressed',x===fb));fillSprites();fillTypes();fillForm();return}
   const mt=e.target.closest('.mtab');
@@ -589,7 +599,7 @@ function itRender(){
   ITCATS.forEach((cn,ci)=>{
     const list=ITEMS.filter(o=>o.c===ci&&itOk(o,ts));if(!list.length)return;
     n+=list.length;cats.push([ci,cn]);
-    html+=`<section class="icat ik${ci}" id="ic${ci}"><h2>${esc(cn)}<small>${list.length}</small></h2><div class="igrid">${list.map(o=>`<a class="ic" href="#items/${o.k}"><img loading="lazy" alt="" src="${iU(o.im)}"><span class="in"><b>${hl(o.n,ts)}</b>${itSub(o,ts)}</span></a>`).join('')}</div></section>`});
+    html+=`<section class="icat ik${ci}" id="ic${ci}"><h2>${esc(cn)}<small>${list.length}</small></h2><div class="igrid">${list.map(o=>`<a class="ic" href="#items/${o.k}"><img loading="lazy" alt="" src="${iU(o.im)}"${o.im<0?' hidden':''}><span class="in"><b>${hl(o.n,ts)}</b>${itSub(o,ts)}</span></a>`).join('')}</div></section>`});
   $('itlist').innerHTML=html||'<div class="empty">No items or areas match that search.</div>';
   $('icount').textContent=`${n} item${n===1?'':'s'}`;
   const jv=$('ijump').value;$('ijump').innerHTML='<option value="">Jump to category…</option>'+cats.map(([ci,cn])=>`<option value="${ci}">${esc(cn)}</option>`).join('');$('ijump').value='';
@@ -600,7 +610,7 @@ function itWhere(o){
   const rows=o.loc.map(l=>{
     const hk=l[2]==='p'?(DX.find(x=>x.n===l[0])||{}).k:'';const area=l[1]>=0?`<a class="al" href="#enc/${l[1]}">${esc(l[0])}</a>`:hk?`<a class="al" href="#dex/${hk}">${esc(l[0])}</a>`:esc(l[0]);
     let det='';
-    if(l[2]==='s'){const pp=l[5]||o.pr;det=l[5]?(l[3]?`${esc(l[3])} - $${pp.toLocaleString('en-US')}`:`Costs $${pp.toLocaleString('en-US')}`):/coins|\$/.test(l[3])?esc(l[3]):[pp?`Costs $${pp.toLocaleString('en-US')}`:'',esc(l[3])].filter(Boolean).join(' · ')}
+    if(l[2]==='s'){const cm=/^(.*?)\s*-\s*(\$)?([\d,]+)( Coins)?$/.exec(l[3]||''),pp=l[5]||o.pr;det=cm&&(cm[2]||cm[4])&&!l[5]?`Costs ${cm[2]||''}${(+cm[3].replace(/,/g,'')).toLocaleString('en-US')}${cm[4]||''}`+(cm[1]?' · '+esc(cm[1]):''):l[5]?(l[3]?`${esc(l[3])} - $${pp.toLocaleString('en-US')}`:`Costs $${pp.toLocaleString('en-US')}`):/coins|\$/i.test(l[3])?esc(l[3]):[pp?`Costs $${pp.toLocaleString('en-US')}`:'',esc(l[3])].filter(Boolean).join(' · ')}
     else if(l[2]==='p')det=esc(l[3]);
     else if(l[2]==='g'||l[2]==='h'||l[2]==='b')det=esc(l[3]);
     else det=esc(l[3]);
@@ -611,7 +621,7 @@ function itShowEntry(k){
   if(o.mv&&MV[o.mv]){const m=MV[o.mv];mvc=`<section class="card"><h2>Move taught</h2><div class="prow" style="display:flex;gap:10px;align-items:center"><b style="font-size:1.1rem">${esc(m.n)}</b>${T(m.t)}${K(m.k)}<span style="color:var(--muted)">${KN[m.k]}</span></div><div class="imv"><div><b>Power</b>${m.p}</div><div><b>Accuracy</b>${m.a}</div><div><b>PP</b>${m.pp}</div></div><p style="margin:0">${esc(m.d)}</p>${m.x?`<p style="margin:8px 0 0;color:var(--muted)">${esc(m.x)}</p>`:''}</section>`}
   const price=(o.pr&&o.loc.some(l=>l[2]==='s'))?`<div class="facts"><div class="fact"><b>Shop price</b>$${o.pr.toLocaleString('en-US')}</div></div>`:'';
   $('itentry').innerHTML=`<button class="dback" id="itback" type="button"><span>←</span> Back to Items</button>
- <section class="card ihero ik${o.c}"><div class="iimg"><img alt="${esc(o.n)}" src="${iU(o.im)}"></div><div><div class="dexno">${esc(ITCATS[o.c])}</div><div class="dxname">${esc(o.n)}</div><p class="txt">${esc(o.d)}</p>${price}</div></section>
+ <section class="card ihero ik${o.c}">${o.im<0?'':`<div class="iimg"><img alt="${esc(o.n)}" src="${iU(o.im)}"></div>`}<div><div class="dexno">${esc(ITCATS[o.c])}</div><div class="dxname">${esc(o.n)}</div><p class="txt">${esc(o.d)}</p>${price}</div></section>
  ${mvc}
  <section class="card where"><h2>Where to find it</h2>${itWhere(o)}</section>`;
   document.title=o.n+' – Pokémon '+HACKNAME+' Items'}
@@ -629,7 +639,7 @@ function infoRender(){
   if(window.INFOHTML){const st=document.createElement('style');st.textContent=INFOCSS;document.head.appendChild(st);$('info').innerHTML=INFOHTML;$('info').dataset.done=1;
     $('info').addEventListener('click',e=>{const b=e.target.closest('.mvl');if(b&&typeof openMove==='function')openMove(b.dataset.m)});return}
   const blk=b=>b.dt?`<details class="idt"><summary><b>${esc(b.dt.s)}</b><span>${esc(b.dt.n)}</span></summary>${b.dt.b.map(blk).join('')}</details>`:b.p!=null?`<p>${infTx(b.p)}</p>`:b.h!=null?`<h3>${infTx(b.h)}</h3>`:b.ul?`<ul>${b.ul.map(x=>`<li>${infTx(x)}</li>`).join('')}</ul>`:
-    b.tb?`<div class="tw"><table><thead><tr>${b.tb[0].map(x=>`<th>${infTx(x)}</th>`).join('')}</tr></thead><tbody>${b.tb.slice(1).map(r=>`<tr>${r.map(x=>`<td>${infTx(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
+    b.tb?`<div class="tw ${b.c||''}"><table><thead><tr>${b.tb[0].map(x=>`<th>${infTx(x)}</th>`).join('')}</tr></thead><tbody>${b.tb.slice(1).map(r=>`<tr>${r.map((x,i)=>`<td data-l="${esc(b.tb[0][i])}">${infTx(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:b.pk?`<div class="tw"><table class="pkt"><thead><tr><th>Item (chance)</th></tr></thead><tbody><tr><td><div class="pkg">${b.pk.map(([n,p])=>{const it=ITEMS.find(z=>z.n===n);const im=it&&it.im>=0?`<img src="${iU(it.im)}" alt="${esc(n)}" width="24" height="24">`:'';return it?`<a class="pk" href="#items/${it.k}" title="${esc(n)}" aria-label="${esc(n)}, ${esc(p)}">${im}<span>${esc(p)}</span></a>`:`<div class="pk" title="${esc(n)}">${im}<span>${esc(p)}</span></div>`}).join('')}</div></td></tr></tbody></table></div>`:'';
   $('info').innerHTML=(INFO.length>1?`<section class="card"><h2>On this page</h2><nav class="ijl">${INFO.map(x=>`<a href="#info/${x.k}">${esc(x.t)}</a>`).join('')}</nav><select class="sel ijs" id="ijs" aria-label="Jump to section"><option value="">Jump to section…</option>${INFO.map(x=>`<option value="${x.k}">${esc(x.t)}</option>`).join('')}</select></section>`:'')+
     INFO.map(x=>`<section class="card" id="inf-${x.k}"><h2>${esc(x.t)}</h2>${x.f?`<input class="sel ifind" type="search" placeholder="${esc(x.f)}" aria-label="${esc(x.f)}"><p class="inone" role="status" hidden>No matches.</p>`:''}${x.b.map(blk).join('')}</section>`).join('');
   $('info').querySelectorAll('.ifind').forEach(i=>i.oninput=()=>infoFind(i));
