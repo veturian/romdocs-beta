@@ -625,6 +625,8 @@ function infoFind(i){const q=i.value.trim().toLowerCase(),sec=i.closest('section
   sec.querySelector('.inone').hidden=any>0}
 function infoRender(){
   if($('info').dataset.done)return;
+  if(window.INFOHTML){const st=document.createElement('style');st.textContent=INFOCSS;document.head.appendChild(st);$('info').innerHTML=INFOHTML;$('info').dataset.done=1;
+    $('info').addEventListener('click',e=>{const b=e.target.closest('.mvl');if(b&&typeof openMove==='function')openMove(b.dataset.m)});return}
   const blk=b=>b.dt?`<details class="idt"><summary><b>${esc(b.dt.s)}</b><span>${esc(b.dt.n)}</span></summary>${b.dt.b.map(blk).join('')}</details>`:b.p!=null?`<p>${infTx(b.p)}</p>`:b.h!=null?`<h3>${infTx(b.h)}</h3>`:b.ul?`<ul>${b.ul.map(x=>`<li>${infTx(x)}</li>`).join('')}</ul>`:
     b.tb?`<div class="tw"><table><thead><tr>${b.tb[0].map(x=>`<th>${infTx(x)}</th>`).join('')}</tr></thead><tbody>${b.tb.slice(1).map(r=>`<tr>${r.map(x=>`<td>${infTx(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
   $('info').innerHTML=(INFO.length>1?`<section class="card"><h2>On this page</h2><nav class="ijl">${INFO.map(x=>`<a href="#info/${x.k}">${esc(x.t)}</a>`).join('')}</nav><select class="sel ijs" id="ijs" aria-label="Jump to section"><option value="">Jump to section…</option>${INFO.map(x=>`<option value="${x.k}">${esc(x.t)}</option>`).join('')}</select></section>`:'')+

@@ -22,6 +22,34 @@ def png(b):
     raw=base64.b64decode(b); h=hashlib.sha1(raw).hexdigest()[:14]
     d=ROOT/'sprites'; d.mkdir(exist_ok=True); (d/(h+'.png')).write_bytes(raw); return h
 data['IM']=[png(b) for b in data['IM']]; data['ITIMG']=[png(b) for b in data['ITIMG']]
+# an Info tab written straight into the page: carry its markup and the styles that dress it
+def own_info():
+    a=s.find('<div id="info" hidden>')
+    if a<0 or data['INFO']: return
+    inner=s[a+len('<div id="info" hidden>'):s.index('<script',a)].rstrip()
+    depth=0
+    for m in re.finditer(r'<(/?)div\b',inner):
+        depth+=-1 if m[1] else 1
+        if depth<0: inner=inner[:m.start()]; break
+    if not inner.strip(): return
+    names={c for x in re.findall(r'class="([^"]+)"',inner) for c in x.split()}
+    css=re.sub(r'/\*.*?\*/|@font-face\{[^}]*\}','','\n'.join(re.findall(r'<style[^>]*>(.*?)</style>',s[:s.index('</head>')],re.S)),flags=re.S)
+    def rules(text):
+        out,i='',0
+        while (j:=text.find('{',i))>=0:
+            sel=text[i:j].strip(); d=1; k=j+1
+            while d and k<len(text): d+={'{':1,'}':-1}.get(text[k],0); k+=1
+            body=text[j+1:k-1]; i=k
+            if sel.startswith('@media'):
+                inside=rules(body); out+=sel+'{'+inside+'}' if inside else ''
+                continue
+            if sel.startswith('@'): continue
+            keep=[x.strip() for x in sel.split(',') if '#info' in x or set(re.findall(r'\.([\w-]+)',x))&names]
+            if keep: out+=','.join(x if '#info' in x else '#info '+x for x in keep)+'{'+body+'}'
+        return out
+    data['INFOHTML']=inner; data['INFOCSS']=rules(css); data['INFO']=[{'k':'about','t':'Info','b':[]}]
+    GROUPS['info']=['INFO','INFOHTML','INFOCSS']
+own_info()
 out=ROOT/'hacks'/slug/'data'; out.mkdir(parents=True,exist_ok=True)
 for f,ns in GROUPS.items():
     (out/(f+'.json')).write_text(json.dumps({n:data[n] for n in ns},ensure_ascii=False,separators=(',',':')),encoding='utf-8')
