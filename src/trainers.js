@@ -56,7 +56,7 @@ const trTop=team=>Math.max(...team.map(m=>m[1]));
    For a starter-dependent rival that means the battles for one starter. */
 const trPeople={};
 TRN.areas.forEach((a,i)=>a.tr.forEach((t,j)=>{if(t.p)(trPeople[t.p]=trPeople[t.p]||[]).push({t,i,j})}));
-const trEntries=(i,j)=>{const t=TRN.areas[i].tr[j];return t.p?trPeople[t.p].filter(e=>!t.if||e.t.if===t.if):[{t,i,j}]};
+const trEntries=(i,j)=>{const t=TRN.areas[i].tr[j];return t.p?trPeople[t.p].filter(e=>e.i===i&&(!t.if||e.t.if===t.if)):[{t,i,j}]};
 /* battles with the very same teams (a later rematch copy) are shown once, naming both places */
 function trBattles(entries,d){
   const by=new Map();
@@ -83,7 +83,7 @@ function trRender(){
       const who=f.t.p||'#'+f.j; if(done.has(who))return; done.add(who);
       const hits=found.filter(v=>(v.t.p||'#'+v.j)===who), start=(hits.find(v=>v.t.if===trStart)||hits[0]).t.if;
       const mine=hits.filter(v=>v.t.if===start);
-      const first=trBattles(trEntries(i,mine[0].j).filter(e=>e.i===i),trDiff)[0];
+      const first=trBattles(trEntries(i,mine[0].j),trDiff)[0];
       const link=first.refs.find(r=>mine.some(v=>v.j===r.j))||mine[0];
       const n=trBattles(trEntries(i,link.j),trDiff).length;
       if(link.t.w){const now=trBattles(trAtBadge(trEntries(i,link.j)),trDiff)[0].team;
