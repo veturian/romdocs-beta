@@ -1,0 +1,149 @@
+{
+ "slug": "modern-emerald",
+ "name": "Modern Emerald",
+ "region": "Hoenn",
+ "version": "v3.6",
+ "creator": "resetes12",
+ "links": "<a class=\"dl\" href=\"https://www.hackdex.app/hack/pokemon-modern-emerald\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Download on </span>Hackdex</span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>",
+ "levels": {
+  "modes": [
+   "Easy",
+   "Normal",
+   "Hard"
+  ],
+  "def": 1,
+  "steps": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "Champion"
+  ],
+  "trainer": [
+   [
+    -1,
+    -2,
+    -2,
+    -3,
+    -3,
+    -3,
+    -6,
+    -6,
+    -6,
+    -10
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    6,
+    6,
+    6,
+    10
+   ]
+  ],
+  "wild": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10
+   ]
+  ],
+  "caps": {
+   "r": [
+    {
+     "5": 36,
+     "6": 48,
+     "7": 52,
+     "8": 64
+    },
+    {
+     "5": 36,
+     "6": 48,
+     "7": 52,
+     "8": 64
+    },
+    {
+     "5": 36,
+     "6": 48,
+     "7": 52,
+     "8": 64
+    }
+   ],
+   "i": [
+    {
+     "5": 30,
+     "6": 36,
+     "7": 40,
+     "8": 52
+    },
+    {
+     "5": 33,
+     "6": 42,
+     "7": 46,
+     "8": 58
+    },
+    {
+     "5": 36,
+     "6": 48,
+     "7": 52,
+     "8": 64
+    }
+   ]
+  }
+ },
+ "breeding": {
+  "incense": true
+ }
+}

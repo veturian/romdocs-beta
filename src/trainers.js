@@ -4,8 +4,8 @@
    A trainer is {n:name, k:card colour, x:double, d:[team per difficulty], img, if:starter you chose, o:rival fight}. */
 const trRoot=document.getElementById('trlist'),trPage=document.getElementById('trentry');
 Object.assign(MV,Object.fromEntries(Object.entries(TRN.mv||{}).map(([k,v])=>[k,Object.assign({a:'—',pp:'—',d:'',x:''},v)])));
-let trDiff=TRN.def;
-try{const s=localStorage.getItem('trDiff-'+RD.slug),f=TRN.diffs.find(d=>d[0]===s);if(f)trDiff=f[1]}catch(e){}
+let trDiff=LV?lvMode:TRN.def;
+if(!LV)try{const s=localStorage.getItem('trDiff-'+RD.slug),f=TRN.diffs.find(d=>d[0]===s);if(f)trDiff=f[1]}catch(e){}
 /* a hack with one difficulty shows no difficulty control or label */
 const trDiffName=d=>TRN.diffs.length>1?(TRN.diffs.find(x=>x[1]===d)||[''])[0]:'';
 if(TRN.diffs.length<2){$('trCtl').classList.add('nofilter');$('tpick').hidden=true}
@@ -21,6 +21,14 @@ function trTable(m,k,t){
   const cell=(on,label,val,wide)=>on?`<div${wide?' class="w"':''}><dt>${label}</dt><dd>${esc(val)}</dd></div>`:'';
   return `<dl class="ptab">${cell(true,'Position',trPos(k,t.x))}${cell(HAS.nat,'Nature',nat||'—')}${cell(HAS.abil,'Ability',abil||'—')}${cell(HAS.item,'Held item',item||'None')}${cell(HAS.evs,'EVs',trEVs(evs),1)}${cell(HAS.ivs,'IVs',trIVs(ivs),1)}</dl>`;
 }
+/* A team as the game would build it now. A mon with no listed moves knows the last four it learned. */
+function trTeam(t,d){
+  const team=TRN.teams[t.d[d]];if(!LV)return team;
+  const add=LV.trainer[d][lvStep],cap=lvStep<LV.steps.length-1&&t.c&&LV.caps&&LV.caps[t.c],max=cap&&cap[d][LV.steps[lvStep]];
+  return team.map(m=>{const v=m.slice();let l=Math.max(1,Math.min(100,m[1]+add));if(max&&l>=max)l=max;v[1]=l;
+    if(!v[2]){const got=[];BYKEY[m[0]].lv.forEach(([at,id])=>{if(at<=l&&!got.includes(id)){got.push(id);if(got.length>4)got.shift()}});v[2]=got}
+    return v});
+}
 const trSlug=TRN.areas.map(a=>slugify(a.name));
 const monForm=m=>m[7]||0;
 const monName=m=>{const c=BYKEY[m[0]],f=monForm(m);return f&&FORMS[m[0]]?`${c.n} (${FORMS[m[0]][f][0]})`:c.n};
@@ -35,7 +43,7 @@ const trFacts=team=>`${trRange(team)} · ${monCount(team.length)}`;
 /* a rival fight is one card; its page asks which starter you chose, and the answer is remembered */
 let trStart='';
 try{trStart=localStorage.getItem('trStart-'+RD.slug)||''}catch(e){}
-const trVariants=(a,t)=>a.tr.map((v,j)=>({t:v,j})).filter(v=>v.t.if&&v.t.o===t.o&&v.t.d[trDiff]!=null);
+const trVariants=(a,t)=>a.tr.map((v,j)=>({t:v,j})).filter(v=>v.t.if&&v.t.o===t.o&&v.t.p===t.p&&v.t.d[trDiff]!=null);
 const trTop=team=>Math.max(...team.map(m=>m[1]));
 /* Everyone with the same `p` is one person: all their battles are on one page, weakest first.
    For a starter-dependent rival that means the battles for one starter. */
@@ -46,7 +54,7 @@ const trEntries=(i,j)=>{const t=TRN.areas[i].tr[j];return t.p?trPeople[t.p].filt
 function trBattles(entries,d){
   const by=new Map();
   entries.forEach(e=>{if(e.t.d[d]==null)return;const sig=e.t.d.join()+'|'+e.t.x;
-    if(!by.has(sig))by.set(sig,{t:e.t,refs:[],team:TRN.teams[e.t.d[d]]});by.get(sig).refs.push(e)});
+    if(!by.has(sig))by.set(sig,{t:e.t,refs:[],team:trTeam(e.t,d)});by.get(sig).refs.push(e)});
   return [...by.values()].sort((x,y)=>trTop(x.team)-trTop(y.team)||x.refs[0].i-y.refs[0].i||x.refs[0].j-y.refs[0].j);
 }
 
@@ -57,7 +65,7 @@ function trRender(){
     const found=[];
     a.tr.forEach((t,j)=>{
       const id=t.d[trDiff];if(id==null)return;
-      const team=TRN.teams[id];
+      const team=trTeam(a.tr[j],trDiff);
       if(words.length){const hay=(a.name+' '+t.n+' '+team.map(monName).join(' ')).toLowerCase();if(!words.every(w=>hay.includes(w)))return}
       found.push({t,j,team});
     });
@@ -87,7 +95,7 @@ function trRender(){
 /* the one difficulty control, used on the list and on every trainer's page: crossed swords that drop
    down the choices. Wide screens also spell out "Difficulty". */
 function trDiffPick(cur,has){
-  return `<button type="button" class="fbtn dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${esc(trDiffName(cur))}">${SWORDS}<span class="bl">Difficulty</span></button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===cur}"${has(x[1])?'':' disabled'}>${esc(x[0])}</button>`).join('')}</div>`;
+  return `<button type="button" class="fbtn dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${esc(trDiffName(cur))}">${SWORDS}<span class="bl">Difficulty</span></button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===cur}"${has(x[1])?'':' disabled'}>${esc(x[0])}</button>`).join('')}${LV?lvStepPick('trainer'):''}</div>`;
 }
 function trMon(m,k,t){
   const ty=monTypes(m),[,lvl,moves]=m;
@@ -121,7 +129,6 @@ function trFocus(){
   window.scrollBy({top:h.getBoundingClientRect().top-(parseFloat(getComputedStyle(bar).top)||0)-bar.offsetHeight-8,behavior:'instant'});
 }
 let trAt=[0,0];
-const SWORDS='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.500 18 3h3v3l-3.5 3.500M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>';
 function trMenu(pick){document.querySelectorAll('.dpick').forEach(p=>{const m=p.querySelector('.dmenu');if(!m)return;const open=p===pick&&m.hidden;m.hidden=!open;p.firstElementChild.setAttribute('aria-expanded',open)})}
 /* switching difficulty or starter keeps you where you are */
 document.addEventListener('click',e=>{
@@ -130,11 +137,13 @@ document.addEventListener('click',e=>{
   if(s){const j=+s.dataset.start;trStart=TRN.areas[trAt[0]].tr[j].if;try{localStorage.setItem('trStart-'+RD.slug,trStart)}catch(x){}trRender();return RT.go('#tr/'+trAt[0]+'/'+j,true)}
   const b=e.target.closest('.dmenu [data-diff]');
   if(b){const y=window.scrollY,onPage=!trPage.hidden;trMenu();trSetDiff(+b.dataset.diff);if(onPage)trShow(...trAt);window.scrollTo(0,y);return}
+  const p=e.target.closest('.dmenu [data-step]');
+  if(p){const y=window.scrollY,onPage=!trPage.hidden;trMenu();lvSet(lvMode,+p.dataset.step);trRender();if(onPage)trShow(...trAt);window.scrollTo(0,y);return}
   if(!e.target.closest('.dpick'))trMenu();
 });
 trPage.addEventListener('click',e=>{const m=e.target.closest('.m2');if(m)openMove(m.dataset.m)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')trMenu()});
 
-function trSetDiff(d){trDiff=d;try{localStorage.setItem('trDiff-'+RD.slug,trDiffName(d))}catch(e){}trRender()}
+function trSetDiff(d){trDiff=d;if(LV)lvSet(d,lvStep);else try{localStorage.setItem('trDiff-'+RD.slug,trDiffName(d))}catch(e){}trRender()}
 $('tq').addEventListener('input',()=>{trRender();window.scrollTo(0,0)});
 $('tjump').onchange=e=>{const el=document.getElementById('t'+e.target.value);e.target.value='';if(el){padHdr();el.scrollIntoView()}};

@@ -2,7 +2,7 @@
  "slug": "unbound",
  "name": "Unbound",
  "region": "Borrius Dex",
- "daycare": {"at": "Route 5", "incense": true},
+ "breeding": {"incense": true},
  "version": "v2.1.1.1",
  "creator": "Skeli",
  "links": "<a class=\"dl\" href=\"https://www.hackdex.app/hack/pokemon-unbound\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Download on </span>Hackdex</span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a><a class=\"dl dsc\" href=\"https://discord.gg/k34Jm4T\" target=\"_blank\" rel=\"noopener noreferrer\"><span><span class=\"lg\">Join the </span>Discord</span><svg viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M7 17 17 7M9 7h8v8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>"

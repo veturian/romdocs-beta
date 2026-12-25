@@ -169,7 +169,7 @@ function tmVs(){
   if(!mine().length)return tmNav('vs')+pick+none;
   if(!sel)return tmNav('vs')+pick+'<div class="empty">Pick a leader, boss or rival to see how your team lines up.</div>';
   const t=sel.t;
-  const foes=TRN.teams[t.d[trDiff]].map(x=>{
+  const foes=trTeam(t,trDiff).map(x=>{
     const types=monTypes(x),ab=x[4],fs=foeStats(x);
     const rows=mine().map(({m})=>{const give=best(m.moves.filter(Boolean),types,ab),take=best(x[2],tmTypes(m),m.ab),spe=tmStats(m,TM.level)[5];
       return {m,give,take,faster:fs?Math.sign(spe-fs[5]):null}})

@@ -53,3 +53,13 @@ A tab with no data hides itself. A hack with one difficulty shows no difficulty 
   such fact anywhere.
 - Trainer teams must be what the game actually builds in battle, not only what its trainer table
   stores: engines can change moves, items, species or team size afterwards.
+
+## Levels that move with difficulty or badges
+
+Optional `levels` in `hack.json`: `modes`, `def`, `steps` (badge counts, then Champion), and per mode and step
+`trainer` and `wild` level changes, plus optional `caps` (`r` rematches, `i` interviewers). With it, a trainer
+mon that lists no moves is given the last four it has learned at its final level.
+
+## Breeding
+
+`"breeding": false`, or `{"incense": true}` / `{"incense": false}`. Only whether the game has it matters.

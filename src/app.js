@@ -12,6 +12,31 @@ const KIC={"p":"iVBORw0KGgoAAAANSUhEUgAAAFgAAAAqCAIAAAC4HQupAAAWI0lEQVR42pV6aY8c
 const xl=(n,h)=>NAMEKEY[n]?`<a class="xl" href="#dex/${NAMEKEY[n]}${FNAME[n]?'/'+FNAME[n]:''}">${h}</a>`:h;
 const KIND={land:'Land route',water:'Sea route',city:'City / Town',cave:'Cave / Dungeon',event:'Event'};
 /* methods whose rows are a list of species with a note, not rate tables */
+/* Difficulty and progress for hacks whose levels move with them (hack.json "levels"). One choice,
+   shared by the Wild and Trainers tabs. modes: difficulty names; steps: badge counts, then Champion;
+   trainer / wild: level change per mode and step; caps: level limits for some fights. */
+const LV=RD_CFG.levels||null;
+let lvMode=LV?LV.def:0,lvStep=0;
+if(LV)try{const m=LV.modes.indexOf(localStorage.getItem('trDiff-'+RD.slug));if(m>=0)lvMode=m;
+  const s=+localStorage.getItem('trProg-'+RD.slug);if(s>=0&&s<LV.steps.length)lvStep=s}catch(e){}
+const lvMoves=kind=>!!LV&&!!LV[kind]&&new Set(LV[kind][lvMode]).size>1;
+const lvStepName=()=>{const n=LV.steps[lvStep];return n==='Champion'?n:n+(n==='1'?' badge':' badges')};
+function lvStepPick(kind){return lvMoves(kind)?`<span class="dhd">Badges</span><span class="dsteps">${LV.steps.map((n,x)=>`<button type="button" role="menuitemradio" data-step="${x}" aria-checked="${x===lvStep}" title="${n==='Champion'?n:'Badges: '+n}">${n==='Champion'?'🏆':n}</button>`).join('')}</span>`:''}
+const SWORDS='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.500 18 3h3v3l-3.5 3.500M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>';
+/* wild levels are stored as written for no change, then shifted in place */
+const lvWild=[];
+if(LV&&LV.wild){
+  const keep=(list,i)=>list.forEach(s=>lvWild.push([s,i,s[i]]));
+  DATA.forEach(a=>a.rows.forEach(r=>{
+    if(r.m==='Static')return;
+    (r.g?r.g.map(x=>x[1]):[r.d,r.n]).forEach(c=>{if(!c||c==='same')return;
+      if(r.m==='Safari')return keep(c,1);
+      c.fish?c.fish.forEach(t=>keep(t[1],2)):keep(c,2)});
+  }));
+}
+function lvShiftWild(){if(!lvWild.length)return;const add=LV.wild[lvMode][lvStep];
+  lvWild.forEach(([s,i,o])=>{s[i]=add?o.replace(/\d+/g,v=>Math.min(100,+v+add)):o})}
+lvShiftWild();
 const isList=m=>m==='Static'||m==='Safari';
 const METHODS=['Walk','Surf','Fish','Rock Smash','Headbutt','Dive','Hidden','Safari','Static','Swarm','Special'];
 const mcls=m=>m==='Rock Smash'?'Rock':m;
@@ -123,6 +148,17 @@ $('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';applyTheme()};
 applyTheme();
 applyFs();
 render();
+/* difficulty on the Wild tab: the same crossed swords as the Trainers tab */
+function lvCtl(){
+  const w=$('lvwild');if(!w)return;
+  w.innerHTML=`<button type="button" class="fbtn dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${LV.modes[lvMode]}">${SWORDS}<span class="bl">Difficulty</span></button><div class="dmenu" role="menu" hidden>${LV.modes.map((n,x)=>`<button type="button" role="menuitemradio" data-diff="${x}" aria-checked="${x===lvMode}">${n}</button>`).join('')}${lvStepPick('wild')}</div>`;
+}
+if(lvWild.length){const w=document.createElement('span');w.className='dpick';w.id='lvwild';($('jump').parentNode.querySelector('.dpwrap')||$('jump')).after(w);lvCtl()}
+function lvSet(mode,step){
+  lvMode=mode;lvStep=step;
+  try{localStorage.setItem('trDiff-'+RD.slug,LV.modes[mode]);localStorage.setItem('trProg-'+RD.slug,step)}catch(e){}
+  lvShiftWild();buildWild();lvCtl();render();
+}
 
 /* ===================== Pokédex tab ===================== */
 const U=b=>typeof b==='number'?RD.site+'sprites/'+IM[b]+'.png':'data:image/png;base64,'+b;
@@ -141,13 +177,17 @@ function pick(cell,name){
   if(cell==='same')return 'same';
   if(cell&&cell.fish){const o=[];cell.fish.forEach(([rod,list])=>list.forEach(s=>{if(s[0]===name)o.push([rod,s[1],s[2]])}));return o.length?{fish:o}:null}
   const f=cell.filter(s=>s[0]===name);return f.length?f.map(s=>[s[1],s[2]]):null}
-DATA.forEach((a,ai)=>a.rows.forEach(r=>{
-  const names=isList(r.m)?r.d.map(s=>s[0]):cellsOf(r).flatMap(speciesNames);
-  new Set(names).forEach(n=>{let k=NAMEKEY[n];if(!k)return;const bk=k;if(FALT[k])k+='#'+(FNAME[n]||0);
-    const e={ai,area:a.name,m:r.m,sub:r.sub||'',hm:r.hm};
-    if(isList(r.m))e.st=r.d.filter(s=>s[0]===n).map(s=>[s[1],s[2]]);
-    else if(r.g)e.g=r.g.map(([ls,c])=>[ls,pick(c,n)]);else{e.d=pick(r.d,n);e.n=r.n==='same'?'same':pick(r.n,n)}
-    (WILD[k]=WILD[k]||[]).push(e);(WM[bk]=WM[bk]||new Set()).add(r.m)})}));
+function buildWild(){
+  for(const k in WILD)delete WILD[k];for(const k in WM)delete WM[k];
+  DATA.forEach((a,ai)=>a.rows.forEach(r=>{
+    const names=isList(r.m)?r.d.map(s=>s[0]):cellsOf(r).flatMap(speciesNames);
+    new Set(names).forEach(n=>{let k=NAMEKEY[n];if(!k)return;const bk=k;if(FALT[k])k+='#'+(FNAME[n]||0);
+      const e={ai,area:a.name,m:r.m,sub:r.sub||'',hm:r.hm};
+      if(isList(r.m))e.st=r.d.filter(s=>s[0]===n).map(s=>[s[1],s[2]]);
+      else if(r.g)e.g=r.g.map(([ls,c])=>[ls,pick(c,n)]);else{e.d=pick(r.d,n);e.n=r.n==='same'?'same':pick(r.n,n)}
+      (WILD[k]=WILD[k]||[]).push(e);(WM[bk]=WM[bk]||new Set()).add(r.m)})}));
+}
+buildWild();
 
 /* evolution graph */
 const KIDS={},PAR={},MPAR={};
@@ -206,7 +246,7 @@ const CTKEY='dex-'+RD.slug,caught=new Set();
 try{JSON.parse(localStorage.getItem(CTKEY)||'[]').forEach(k=>{if(BYKEY[k]&&!BYKEY[k].mg)caught.add(k)})}catch(e){}
 const CTALL=DX.filter(c=>!c.mg).length;
 /* the hack's own Poké Ball icon; hacks without item icons get a tick */
-const BALL=(()=>{const o=ITEMS.find(x=>x.k==='poke-ball');return o&&ITIMG[o.im]?`<img class="ctico" alt="" src="${RD.site}sprites/${ITIMG[o.im]}.png">`:'<span class="ctico tick" aria-hidden="true">✓</span>'})();
+const BALL=(()=>{const o=ITEMS.find(x=>x.n==='Poké Ball');return o&&ITIMG[o.im]?`<img class="ctico" alt="" src="${RD.site}sprites/${ITIMG[o.im]}.png">`:'<span class="ctico tick" aria-hidden="true">✓</span>'})();
 function ctBtn(b,k){const on=caught.has(k);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Caught: ':'Mark as caught: ')+BYKEY[k].n)}
 function ctBar(){const n=caught.size,p=Math.floor(n/CTALL*100);
   $('ctnum').textContent=`Caught ${n} of ${CTALL}`;$('ctpct').textContent=(n&&!p?'<1':p)+'%';$('ctfill').style.width=n/CTALL*100+'%'}
@@ -333,7 +373,7 @@ function movesBody(c,tab){
   if(tab==='lv')return '<table>'+thr(['Lv.'].concat(MCOLS))+c.lv.map(r=>mrow(r[1],r[0]?r[0]:'Evo',nw.has(r[1]))).join('')+'</table>';
   if(tab==='tm')return '<table>'+thr(['Item'].concat(MCOLS))+c.tm.map(r=>mrow(r[1],r[0],nw.has(r[1]))).join('')+'</table>';
   const l=tab==='egg'?c.eggm:c.tu;return '<table>'+thr(MCOLS)+l.map(i=>mrow(i,null,nw.has(i))).join('')+'</table>'}
-/* Breeding, for hacks with a Day Care (hack.json "daycare"). Only offered when a parent can really be obtained. */
+/* Breeding, for hacks that have it (hack.json "breeding"). Only offered when a parent can really be obtained. */
 const INCENSE={wynaut:'Lax Incense',azurill:'Sea Incense',munchlax:'Full Incense',mime_jr:'Odd Incense',chingling:'Pure Incense',bonsly:'Rock Incense',budew:'Rose Incense',mantyke:'Wave Incense',happiny:'Luck Incense'};
 let REACH=null;
 const inWild=k=>!!(WM[k]&&WM[k].size);
@@ -341,8 +381,8 @@ function reach(){if(REACH)return REACH;REACH=new Set();const q=DX.filter(c=>!c.m
   while(q.length){const k=q.shift();if(REACH.has(k))continue;REACH.add(k);(KIDS[k]||[]).forEach(e=>{if(!e.mg)q.push(e.b)})}return REACH}
 /* species that only come from breeding a different family */
 const EGGFROM={phione:'manaphy'};
-function breedLine(c){const dc=RD_CFG.daycare;if(!dc||c.mg||inWild(c.k))return '';
-  const other=EGGFROM[c.k];if(other)return reach().has(other)&&reach().has('ditto')?`Breed <a href="#dex/${other}">${esc(BYKEY[other].n)}</a> with <a href="#dex/ditto">Ditto</a> at the Day Care (${esc(dc.at)}).`:'';
+function breedLine(c){const dc=RD_CFG.breeding;if(!dc||c.mg||inWild(c.k))return '';
+  const other=EGGFROM[c.k];if(other)return reach().has(other)&&reach().has('ditto')?`Breed <a href="#dex/${other}">${esc(BYKEY[other].n)}</a> with <a href="#dex/ditto">Ditto</a>.`:'';
   if((PAR[c.k]||[]).some(e=>reach().has(e.a)))return '';
   const root=rootOf(c.k),baby=dc.incense&&INCENSE[root];
   /* what hatches: the first stage, or the second when the first needs an incense */
@@ -351,7 +391,7 @@ function breedLine(c){const dc=RD_CFG.daycare;if(!dc||c.mg||inWild(c.k))return '
   const ok=fam.filter(k=>reach().has(k)&&BYKEY[k].eg.length&&!BYKEY[k].eg.some(g=>/no eggs|undiscovered/i.test(g)));
   const alone=k=>BYKEY[k].g.none||BYKEY[k].g.f===0,dit=reach().has('ditto');
   const p=ok.find(k=>inWild(k)&&!alone(k))||ok.find(k=>!alone(k))||(dit&&ok[0]);if(!p)return '';
-  return `Breed <a href="#dex/${p}">${esc(BYKEY[p].n)}</a>${alone(p)?' with <a href="#dex/ditto">Ditto</a>':''}${baby&&c.k===root?` holding a ${esc(baby)}`:''} at the Day Care (${esc(dc.at)}).`}
+  return `Breed <a href="#dex/${p}">${esc(BYKEY[p].n)}</a>${alone(p)?' with <a href="#dex/ditto">Ditto</a>':''}${baby&&c.k===root?` holding a ${esc(baby)}`:''}.`}
 
 function whereHtml(c){
   const fi=cur.k===c.k?cur.form:0;const w=WILD[FALT[c.k]?c.k+'#'+fi:c.k]||[];let h='';

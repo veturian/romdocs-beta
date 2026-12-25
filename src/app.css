@@ -1065,3 +1065,8 @@ header.top .brand h1.two .br{display:inline}
 .Safari{background:#eceecb}.Safari>.meth,.Safari .meth,.chip[data-m=Safari],.tagc[data-k=m][data-v=Safari],#dex .mchip[data-m=Safari]{background:#d3d98e}
 html[data-theme=dark] .Safari{background:#3b3d1c}html[data-theme=dark] .Safari>.meth{background:#565a24}
 html[data-theme=dark] #dex .mchip[data-m=Safari],html[data-theme=dark] .chip[data-m=Safari]{background:#565a24}
+/* badge count inside the difficulty menu */
+.dmenu .dhd{display:block;padding:6px 10px 3px;border-top:1px solid var(--line);margin-top:3px;font-size:.72rem;font-weight:700;color:var(--muted)}
+.dmenu .dsteps{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:0 4px 2px;width:11.5rem;box-sizing:border-box}
+.dmenu .dsteps button{justify-content:center;padding:6px 0;text-align:center}
+.dmenu .dsteps button[aria-checked="true"]::after{content:none}
