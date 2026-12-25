@@ -181,7 +181,10 @@ const SF=[['dex','Dex number'],['name','Name'],['bst','Total (BST)'],['0','HP'],
 $('dsort').innerHTML=SF.map(x=>`<option value="${x[0]}">Sort: ${x[1]}</option>`).join('');
 let ddesc=false;
 const dval=(c,f)=>f==='bst'?bst(c):c.s[+f];
-function dlabel(){const f=$('dsort').value;$('ddir').textContent=f==='name'?(ddesc?'Z → A':'A → Z'):f==='dex'?(ddesc?'9 → 1':'1 → 9'):(ddesc?'High → low':'Low → high')}
+/* one up/down arrow: it flips the order, and the lit half shows which way it runs (down = highest first) */
+function dlabel(){const f=$('dsort').value,words=f==='name'?(ddesc?'Z to A':'A to Z'):f==='dex'?(ddesc?'last number first':'first number first'):(ddesc?'highest first':'lowest first');
+  const b=$('ddir');b.title='Reverse order';b.setAttribute('aria-label','Reverse order, now '+words);
+  b.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g opacity="${ddesc?.3:1}"><path d="M8 20V4M4 8l4-4 4 4"/></g><g opacity="${ddesc?1:.3}"><path d="M16 4v16M12 16l4 4 4-4"/></g></svg>`}
 $('dsort').onchange=()=>{ddesc=!['name','dex'].includes($('dsort').value);dlabel();dxRender()};
 $('ddir').onclick=()=>{ddesc=!ddesc;dlabel();dxRender()};
 const dterms=()=>dxs.q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -251,9 +254,10 @@ function buildDPanel(){
   $('fpanel').innerHTML=`<div class="fsec"><h4>Type</h4>${lines(ts,6,'t')}</div><div class="fsec"><h4>Where it appears</h4>${lines(ms,4)}</div><div class="fsec"><h4>EV yield</h4>${lines(es,3,'e')}</div><div class="ffoot"><button type="button" class="fclr" id="fclr">Clear all</button><button type="button" class="fgo" id="fgo"></button></div>`;
   /* phones: sort order and direction live here instead of the control row */
   $('fpanel').insertAdjacentHTML('afterbegin',`<div class="fsec fsort"><h4>Sort</h4><div><select id="psort" class="sel" aria-label="Sort by">${$('dsort').innerHTML}</select><button id="pdir" class="fbtn" type="button" aria-label="Reverse sort direction"></button></div></div>`);
-  $('psort').value=$('dsort').value;$('pdir').textContent=$('ddir').textContent;
-  $('psort').onchange=()=>{$('dsort').value=$('psort').value;$('dsort').onchange();$('pdir').textContent=$('ddir').textContent};
-  $('pdir').onclick=ev=>{ev.stopPropagation();$('ddir').onclick();$('pdir').textContent=$('ddir').textContent}}
+  const pdir=()=>{$('pdir').innerHTML=$('ddir').innerHTML;$('pdir').setAttribute('aria-label',$('ddir').getAttribute('aria-label'))};
+  $('psort').value=$('dsort').value;pdir();
+  $('psort').onchange=()=>{$('dsort').value=$('psort').value;$('dsort').onchange();pdir()};
+  $('pdir').onclick=ev=>{ev.stopPropagation();$('ddir').onclick();pdir()}}
 let dLast=0;
 function dxSync(n){dLast=n;
   $('dtags').innerHTML=[...dxs.mv].map(v=>`<span class="tagc">Move: ${esc(v)}<button type="button" data-mv="${esc(v)}" aria-label="Remove ${esc(v)}">×</button></span>`).join('');const c=dxs.types.size+dxs.m.size+dxs.ev.size;const b=$('dbadge');b.textContent=c;b.hidden=!c;
