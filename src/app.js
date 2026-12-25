@@ -172,7 +172,7 @@ const EVN=['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'],EVA=['HP','Atk',
 const BYKEY={};
 DX.forEach(c=>{BYKEY[c.k]=c});
 const bst=c=>c.s.reduce((a,b)=>a+b,0);
-const dno=n=>'#'+String(n).padStart(3,'0');
+const dno=n=>n?'#'+String(n).padStart(3,'0'):'—';
 const numOf=c=>dno(c.no);
 
 /* where each species is found, built from the same DATA the Encounters tab uses */
@@ -335,7 +335,7 @@ $('dbtn').onclick=()=>{if(!$('fpanel').hidden&&pmode==='dex')return closePanel()
 
 /* ---------- entry page ---------- */
 const KN={p:'Physical',s:'Special',o:'Status'};
-const T=t=>`<span class="t" style="background:${TC[t]}">${t}</span>`;
+const T=t=>`<span class="t" style="background:${TC[t]}${t==='bird'?';color:#34405e;box-shadow:inset 0 0 0 1px #b9c3de':''}">${t}</span>`;
 const K=k=>`<img class="k" alt="${KN[k]}" title="${KN[k]}" src="${U(KIC[k])}">`;
 const tpChip=t=>`<span class="tp"><span class="ty ty-${t}"></span>${cap(t)}</span>`;
 const sg=n=>(n>0?'+':'−')+Math.abs(n);
@@ -408,7 +408,7 @@ function breedLine(c){const dc=RD_CFG.breeding;if(!dc||c.mg||inWild(c.k))return 
   return `Breed <a href="#dex/${p}">${esc(BYKEY[p].n)}</a>${alone(p)?' with <a href="#dex/ditto">Ditto</a>':''}${baby&&c.k===root?` holding a ${esc(baby)}`:''}.`}
 
 function whereHtml(c){
-  const fi=cur.k===c.k?cur.form:0;const w=WILD[FALT[c.k]?c.k+'#'+fi:c.k]||[];let h='';
+  const fi=cur.k===c.k?cur.form:0;const w=(FALT[c.k]?WILD[c.k+'#'+fi]||(Object.keys(FNAME).some(n=>NAMEKEY[n]===c.k)?null:WILD[c.k+'#0']):WILD[c.k])||[];let h='';
   const cell=x=>x==null?'<span class="dim">Not listed</span>':x.fish?x.fish.map(([rod,p,l])=>`<div><span class="rod ${rodCls[rod]}">${rod}</span> ${p}%${l?` (${l})`:''}</div>`).join(''):x.map(([p,l])=>`<div>${p}%${l?` (${l})`:''}</div>`).join('');
   if(w.length){
     const NODN=w.every(e=>isList(e.m)||(e.g?e.g.every(x=>x[1])&&new Set(e.g.map(x=>JSON.stringify(x[1]))).size===1:e.n==='same'));
@@ -421,6 +421,7 @@ function whereHtml(c){
       if(e.n==='same')return `<tr>${area}${meth}<td${NODN?'':' colspan="2"'}>${cell(e.d)}</td></tr>`;
       if(e.g)return `<tr>${area}${meth}<td colspan="2">${e.g.filter(x=>x[1]).map(([ls,c])=>`<div><span class="both" style="margin:0 6px 0 0">${esc(ls.join(' · '))}</span>${cell(c)}</div>`).join('')}</td></tr>`;
       return `<tr>${area}${meth}<td data-l="Day">${cell(e.d)}</td><td data-l="Night">${cell(e.n)}</td></tr>`}).join('')+'</table></div>'}
+  if(!w.length&&(OVER.ROAMONLY||[]).includes(c.k))return h+'<p style="margin:0">Roaming</p>';
   const pre=[],egg=breedLine(c);
   if(c.mg){const e=MPAR[c.k];if(e){const vm=/^(Mega Evolve|Primal Reversion|Ultra Burst) /.exec(e.t);pre.push(`${vm?vm[1]:'Change'} <a href="#dex/${e.a}">${esc(BYKEY[e.a].n)}</a> ${esc(e.t.replace(/^(Mega Evolve|Primal Reversion|Ultra Burst) /,''))}.`)}}
   else(PAR[c.k]||[]).filter(e=>!FALT[c.k]||!e.fb||e.fb.includes(fi)).forEach(e=>pre.push(`Evolve <a href="#dex/${e.a}">${esc(BYKEY[e.a].n)}</a> ${esc(evoWords(e.t))}.`));

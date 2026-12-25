@@ -14,7 +14,10 @@ def const(n):
     return m[0],json.loads(m[0][1])
 data={n:const(n)[1] for n in NAMES}
 for n in ('FALT','FNAME','GEN'): data[n]=data[n] or {}
-data['INFO']=data['INFO'] or []   # a hack with no Info tab
+mf=re.search(r'^const FOVR=(.*);\s*$',s,re.M)   # moves and stats that differ by form
+if mf: data['FALT']={**data['FALT'],**json.loads(mf[1])}
+data['INFO']=data['INFO'] or []
+for n in ('ITEMS','ITIMG','DAYPARTS'): data[n]=data[n] or []   # no Items tab, no times of day   # a hack with no Info tab
 def png(b):
     raw=base64.b64decode(b); h=hashlib.sha1(raw).hexdigest()[:14]
     d=ROOT/'sprites'; d.mkdir(exist_ok=True); (d/(h+'.png')).write_bytes(raw); return h
@@ -69,7 +72,12 @@ over={n:{k:v for k,v in d.items() if lit(n,app).get(k)!=v} for n,d in over.items
 over={n:d for n,d in over.items() if d}
 mc=re.search(r'^const ITCATS\s*=(\[.*\]);\s*$',s,re.M); ma=re.search(r'^const ITCATS\s*=(\[.*?\]);',app,re.M)
 if mc and ma and json.loads(mc[1])!=json.loads(ma[1]): over['ITCATS']=json.loads(mc[1])
-cfg={'slug':slug,'name':json.loads(one(r'\nconst HACKNAME=(.*?);\n')),'region':json.loads(one(r'\nconst REGION=(.*?);\n')),
+mr=re.search(r'\bROAMONLY=(\[[^\]]*\])',s)
+if mr: over['ROAMONLY']=json.loads(mr[1])
+def cst(n,alt):
+    v=one(r'\nconst %s=(.*?);\n'%n); return json.loads(v) if v else alt
+if not links: links=one(r'Hack created by <b>.*?</b></span>(<a class="dl".*?</a>)')
+cfg={'slug':slug,'name':cst('HACKNAME',html.unescape(one(r'<h1>Pokémon ([^<]+?)<'))),'region':cst('REGION',''),
  'version':html.unescape(one(r'<span class="ver">(.*?)</span>')),'creator':html.unescape(one(r'Hack created by <b>(.*?)</b>')),'links':links}
 if "' ft '" in s: cfg['units']='imperial'
 if over: cfg['over']=over

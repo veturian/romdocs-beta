@@ -69,3 +69,14 @@ mon that lists no moves is given the last four it has learned at its final level
 A hack with `data/atlas.json` gets the Atlas tab; `tools/extract.py` writes it from a guide that has one. The map code is
 shared (`src/atlas.js`). Tabs run Dex, Wild, Items, Atlas, then More on phones; without an Atlas, Trainers takes the
 fourth spot. Not yet handled: a guide with two encounter modes, whose map markers change with the mode.
+
+## Guides not yet converted
+A folder with `legacy.html` is published as that single page, untouched apart from the home link and
+visit counter. Use it only for a guide with features the shared code does not have yet.
+
+## Per-guide settings in hack.json
+`units` ("imperial" for heights in feet and weights in pounds) and `over` (renamed route kinds, item
+sources, item categories, rod styles, roaming-only Pokémon). Both are filled in by tools/extract.py.
+
+## Homepage
+`home/` is copied over the top of the build.
