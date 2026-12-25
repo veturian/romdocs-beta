@@ -1013,3 +1013,14 @@ header.top .brand h1.two .br{display:inline}
 .tmbox label.tmlv>input{margin-left:0}
 @media(max-width:599px){.tmradar{max-width:16.5rem}}
 @media(max-width:360px){.tmvs td small{font-size:.62rem;overflow-wrap:anywhere}}
+
+/* back buttons that are links read as buttons */
+#dex a.dback{text-decoration:none}
+/* six slots: three and three, all the same height */
+.tmgrid{grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
+@media(min-width:700px){.tmgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tmradar{max-width:21rem}
+.tmradar text{dominant-baseline:auto}
+.tmradar .rb{font-size:13px}.tmradar .rb.up{fill:var(--up)}.tmradar .rb.down{fill:var(--dn)}
+.tmbox label.tmlv>select{flex:none;width:5rem;margin-left:0}
+.tmvsbar .tmlv select{width:4.4rem}
