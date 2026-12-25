@@ -73,8 +73,8 @@ function trShow(i,j){
   const d=t.d[trDiff]!=null?trDiff:TRN.diffs.find(x=>t.d[x[1]]!=null)[1];
   const team=TRN.teams[t.d[d]];
   document.title=`${trName(t)} – ${a.name} – Pokémon ${HACKNAME}`;
-  const seg=TRN.diffs.length<2?'':`<div class="seg3" role="group" aria-label="Difficulty">${TRN.diffs.map(x=>`<button type="button" data-diff="${x[1]}" aria-pressed="${x[1]===d}"${t.d[x[1]]==null?' disabled':''}>${esc(x[0])}</button>`).join('')}</div>`;
-  trPage.innerHTML=`<div class="tbar${seg?'':' solo'}"><button class="dback" id="trback" type="button" aria-label="Back to Trainers"><span>←</span> Back<em> to Trainers</em></button>${seg}</div>
+  const pick=TRN.diffs.length<2?'':`<div class="dpick"><button type="button" class="dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${esc(trDiffName(d))}">${SWORDS}</button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===d}"${t.d[x[1]]==null?' disabled':''}>${esc(x[0])}</button>`).join('')}</div></div>`;
+  trPage.innerHTML=`<div class="tbar"><button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>${pick}</div>
   <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(trName(t))}</h2><small>${esc(a.name)} · ${esc([trSub(t,team),trDiffName(d)].filter(Boolean).join(' · '))}</small></span></div>
   <div class="pmons">${team.map((m,k)=>{
     const ty=monTypes(m),[,lvl,moves]=m;
@@ -84,12 +84,17 @@ function trShow(i,j){
   $('trback').onclick=()=>{RT.go('#tr')};
 }
 let trAt=[0,0];
+const SWORDS='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.500 18 3h3v3l-3.5 3.500M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>';
+function trMenu(open){const m=trPage.querySelector('.dmenu');if(!m)return;m.hidden=!open;trPage.querySelector('.dbtn').setAttribute('aria-expanded',open)}
 /* switching difficulty on a trainer's page keeps you on that page, at the same spot */
 trPage.addEventListener('click',e=>{
   const m=e.target.closest('.m2');if(m)return openMove(m.dataset.m);
-  const b=e.target.closest('.tbar [data-diff]');if(!b)return;
+  if(e.target.closest('.dbtn'))return trMenu(trPage.querySelector('.dmenu').hidden);
+  const b=e.target.closest('.dmenu [data-diff]');if(!b)return;
   const y=window.scrollY;trSetDiff(+b.dataset.diff);trShow(...trAt);window.scrollTo(0,y);
 });
+document.addEventListener('click',e=>{if(!e.target.closest('.dpick'))trMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')trMenu(false)});
 
 function buildTPanel(){
   $('fpanel').innerHTML=`<div class="fsec"><h4>Difficulty</h4><div class="seg3" role="group" aria-label="Difficulty">${TRN.diffs.map(x=>`<button type="button" data-diff="${x[1]}" aria-pressed="${x[1]===trDiff}">${esc(x[0])}</button>`).join('')}</div></div><div class="ffoot"><button type="button" class="fgo" id="fgo"></button></div>`;
