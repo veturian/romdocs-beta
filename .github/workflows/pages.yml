@@ -16,6 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/build.py
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: python3 tools/check.py
       - uses: actions/upload-pages-artifact@v3
         if: ${{ !github.event.repository.private }}
         with:

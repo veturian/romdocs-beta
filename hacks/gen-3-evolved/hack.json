@@ -24,5 +24,11 @@
    "Z-Crystals",
    "Berries"
   ]
- }
+ },
+ "rivals": [
+  "Rival",
+  "Pokémon Trainer Brendan",
+  "Pokémon Trainer May",
+  "Pokémon Trainer Wally"
+ ]
 }

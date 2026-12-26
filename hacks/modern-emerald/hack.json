@@ -145,5 +145,11 @@
  },
  "breeding": {
   "incense": true
- }
+ },
+ "rivals": [
+  "Rival",
+  "Brendan",
+  "May",
+  "Wally"
+ ]
 }

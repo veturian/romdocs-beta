@@ -621,7 +621,7 @@ function itRender(){
   ITCATS.forEach((cn,ci)=>{
     const list=ITEMS.filter(o=>o.c===ci&&itOk(o,ts));if(!list.length)return;
     n+=list.length;cats.push([ci,cn]);
-    html+=`<section class="icat ik${ci}" id="ic${ci}"><h2>${esc(cn)}<small>${list.length}</small></h2><div class="igrid">${list.map(o=>`<a class="ic" href="#items/${o.k}"><img loading="lazy" alt="" src="${iU(o.im)}"${o.im<0?' hidden':''}><span class="in"><b>${hl(o.n,ts)}</b>${itSub(o,ts)}</span></a>`).join('')}</div></section>`});
+    html+=`<section class="icat ik${ci}" id="ic${ci}"><h2>${esc(cn)}<small>${list.length}</small></h2><div class="igrid">${list.map(o=>`<a class="ic" href="#items/${o.k}"><img loading="lazy" alt="" src="${o.im>=0?iU(o.im):''}"${o.im>=0?'':' hidden'}><span class="in"><b>${hl(o.n,ts)}</b>${itSub(o,ts)}</span></a>`).join('')}</div></section>`});
   $('itlist').innerHTML=html||'<div class="empty">No items or areas match that search.</div>';
   $('icount').textContent=`${n} item${n===1?'':'s'}`;
   const jv=$('ijump').value;$('ijump').innerHTML='<option value="">Jump to category…</option>'+cats.map(([ci,cn])=>`<option value="${ci}">${esc(cn)}</option>`).join('');$('ijump').value='';
@@ -643,7 +643,7 @@ function itShowEntry(k){
   if(o.mv&&MV[o.mv]){const m=MV[o.mv];mvc=`<section class="card"><h2>Move taught</h2><div class="prow" style="display:flex;gap:10px;align-items:center"><b style="font-size:1.1rem">${esc(m.n)}</b>${T(m.t)}${K(m.k)}<span style="color:var(--muted)">${KN[m.k]}</span></div><div class="imv"><div><b>Power</b>${m.p}</div><div><b>Accuracy</b>${m.a}</div><div><b>PP</b>${m.pp}</div></div><p style="margin:0">${esc(m.d)}</p>${m.x?`<p style="margin:8px 0 0;color:var(--muted)">${esc(m.x)}</p>`:''}</section>`}
   const price=(o.pr&&o.loc.some(l=>l[2]==='s'))?`<div class="facts"><div class="fact"><b>Shop price</b>$${o.pr.toLocaleString('en-US')}</div></div>`:'';
   $('itentry').innerHTML=`<button class="dback" id="itback" type="button"><span>←</span> Back to Items</button>
- <section class="card ihero ik${o.c}">${o.im<0?'':`<div class="iimg"><img alt="${esc(o.n)}" src="${iU(o.im)}"></div>`}<div><div class="dexno">${esc(ITCATS[o.c])}</div><div class="dxname">${esc(o.n)}</div><p class="txt">${esc(o.d)}</p>${price}</div></section>
+ <section class="card ihero ik${o.c}">${!(o.im>=0)?'':`<div class="iimg"><img alt="${esc(o.n)}" src="${iU(o.im)}"></div>`}<div><div class="dexno">${esc(ITCATS[o.c])}</div><div class="dxname">${esc(o.n)}</div><p class="txt">${esc(o.d)}</p>${price}</div></section>
  ${mvc}
  <section class="card where"><h2>Where to find it</h2>${itWhere(o)}</section>`;
   document.title=o.n+' – Pokémon '+HACKNAME+' Items'}
