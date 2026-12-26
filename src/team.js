@@ -6,10 +6,23 @@ const STAT=EVA, TYPELIST=Object.keys(TY);
 const NATS={Hardy:[],Lonely:[1,2],Brave:[1,5],Adamant:[1,3],Naughty:[1,4],Bold:[2,1],Docile:[],Relaxed:[2,5],Impish:[2,3],Lax:[2,4],
   Timid:[5,1],Hasty:[5,2],Serious:[],Jolly:[5,3],Naive:[5,4],Modest:[3,1],Mild:[3,2],Quiet:[3,5],Bashful:[],Rash:[3,4],
   Calm:[4,1],Gentle:[4,2],Sassy:[4,5],Careful:[4,3],Quirky:[]};
+/* A Gen 1 game (hack.json "stats": "gen1") has DVs and stat experience, and no abilities, natures or held items.
+   DVs run Attack, Defense, Speed, Special; the HP DV is made from their last bits. With Special split in two,
+   both halves share the Special DV and stat experience, as the game does. */
+const G1=RD_CFG.stats==='gen1';
+const dvOf=(len,i)=>(len===5?[0,0,1,3,2]:[0,0,1,3,3,2])[i], seOf=(len,i)=>(len===5?[0,1,2,3,4]:[0,1,2,3,3,4])[i];
+const hpDv=dv=>(dv[0]&1)*8+(dv[1]&1)*4+(dv[2]&1)*2+(dv[3]&1);
+function statG1(base,dv,se,level,i){
+  const bonus=Math.min(255,Math.max(1,Math.ceil(Math.sqrt(se))))>>2;
+  return Math.min(999,Math.floor(((base+dv)*2+bonus)*level/100)+(i?5:level+10));
+}
+const g1Stats=(s,dv,se,level)=>s.map((b,i)=>statG1(b,i?dv[dvOf(s.length,i)]:hpDv(dv),se[seOf(s.length,i)],level,i));
+const fresh=()=>({dv:[15,15,15,15],se:[0,0,0,0,0]});
 const HELD=ITEMS.filter(o=>o.c>=6&&o.c<=8).sort((a,b)=>a.n.localeCompare(b.n));
 const TMKEY='team-'+RD.slug;
 let TM={level:50,vs:'',mons:[null,null,null,null,null,null]};
 try{const s=JSON.parse(localStorage.getItem(TMKEY));if(s&&s.mons&&s.mons.length===6){TM=s;TM.level=Math.max(1,Math.min(100,Math.floor(+TM.level)||50));TM.mons=s.mons.map(m=>m&&BYKEY[m.k]?Object.assign(m,{moves:m.moves.map(id=>MV[id]?id:'')}):null)}}catch(e){}
+if(G1)TM.mons.forEach(m=>{if(m){const d=fresh();m.dv=m.dv||d.dv;m.se=m.se||d.se}});
 const tmSave=()=>{try{localStorage.setItem(TMKEY,JSON.stringify(TM))}catch(e){}};
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,Math.floor(+v)||0));
 
@@ -25,7 +38,7 @@ function statAt(base,iv,ev,level,i,nature,key){
   const n=NATS[nature]||[];
   return Math.floor((core+5)*(n[0]===i?11:n[1]===i?9:10)/10);
 }
-const tmStats=(m,level)=>tmForm(m).s.map((b,i)=>statAt(b,m.iv[i],m.ev[i],level,i,m.nat,m.k));
+const tmStats=(m,level)=>G1?g1Stats(tmForm(m).s,m.dv,m.se,level):tmForm(m).s.map((b,i)=>statAt(b,m.iv[i],m.ev[i],level,i,m.nat,m.k));
 
 /* The moves on its Dex entry, plus anything an earlier stage of the same line can learn (it keeps them
    when it evolves). Only direct ancestors are followed, so a sibling evolution's moves never count.
@@ -88,7 +101,7 @@ function radar(m){
   const names=five?['HP','Attack','Defense','Special','Speed']:EVN,vals=tmStats(m,TM.level),nat=NATS[m.nat]||[],n=order.length,R=76;
   const at=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [+(r*Math.cos(a)).toFixed(1),+(r*Math.sin(a)).toFixed(1)]};
   const ring=r=>order.map((_,i)=>at(i,r).join(',')).join(' ');
-  const share=x=>Math.min(1,vals[x]/statAt(160,31,252,TM.level,x,'Hardy',''));
+  const share=x=>Math.min(1,vals[x]/(G1?statG1(160,15,65535,TM.level,x):statAt(160,31,252,TM.level,x,'Hardy','')));
   return `<figure class="tmradar"><svg viewBox="-138 -118 276 236" role="img" aria-label="Stats: ${order.map(x=>names[x]+' '+vals[x]).join(', ')}">
     ${[1,.75,.5,.25].map(k=>`<polygon class="rg" points="${ring(R*k)}"/>`).join('')}
     ${order.map((_,i)=>`<line class="rg" x1="0" y1="0" x2="${at(i,R)[0]}" y2="${at(i,R)[1]}"/>`).join('')}
@@ -114,22 +127,23 @@ function tmEdit(i){
   const f=tmForm(m),lists=learnable(m),abil=[...new Set(f.ab.map(a=>a[0]))],info=f.ab.find(a=>a[0]===m.ab);
   const moveSel=n=>{const cur=m.moves[n]||'',v=MV[cur];
     return `<div class="tmmove"${v?` style="border-left-color:${TC[v.t]}"`:''}><div class="tmcombo"><input type="text" data-move="${n}" value="${v?esc(v.n):''}" placeholder="Move ${n+1}" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Move ${n+1}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="tmlist" role="listbox" hidden></div></div>${v?`<button type="button" class="tminfo" data-m="${cur}" aria-label="About ${esc(v.n)}">${T(v.t)}${K(v.k)}<b>${v.p}</b></button>`:'<span class="tminfo"></span>'}</div>`};
-  const slide=(what,x,max,val,step)=>`<div class="tmsl"><span>${what.toUpperCase()}</span><input type="range" min="0" max="${max}" step="${step}" value="${val}" data-${what}="${x}" aria-label="${STAT[x]} ${what.toUpperCase()} slider"><input type="number" inputmode="numeric" min="0" max="${max}" value="${val}" data-${what}="${x}" aria-label="${STAT[x]} ${what.toUpperCase()}"></div>`;
+  const slide=(what,x,max,val,step,name=what.toUpperCase(),label=STAT[x])=>`<div class="tmsl"><span>${name}</span><input type="range" min="0" max="${max}" step="${step}" value="${val}" data-${what}="${x}" aria-label="${label} ${name} slider"><input type="number" inputmode="numeric" min="0" max="${max}" value="${val}" data-${what}="${x}" aria-label="${label} ${name}"></div>`;
   return back('#team','Back to team')+`
   <div class="tmhero"><span class="tmpic" style="--tint:${TC[tmTypes(m)[0]]}"><img alt="" width="128" height="128" src="${tmImg(m)}"></span><h2>${esc(tmName(m))}</h2><span class="tmts">${tmTypes(m).map(tag).join('')}</span></div>
   <div class="tmrow"><a class="tmbtn" href="#team/p${i}">Change</a><button type="button" class="tmbtn" data-remove>Remove</button></div>
-  <div class="tmduo"><section class="tmbox tmset">
+  <div class="tmduo${G1?' solo':''}">${G1&&!(FORMS[m.k]&&FALT[m.k])?'':`<section class="tmbox tmset">
     ${FORMS[m.k]&&FALT[m.k]?`<label>Form<select data-f="f">${FORMS[m.k].map((x,n)=>opt(String(n),x[0],String(m.f||0))).join('')}</select></label>`:''}
-    <label>Ability<select data-f="ab">${abil.map(a=>opt(a,a,m.ab)).join('')}</select></label>
+    ${G1?'':`<label>Ability<select data-f="ab">${abil.map(a=>opt(a,a,m.ab)).join('')}</select></label>
     <label>Nature<select data-f="nat">${Object.keys(NATS).map(n=>opt(n,NATS[n].length?`${n} (+${STAT[NATS[n][0]]} −${STAT[NATS[n][1]]})`:n,m.nat)).join('')}</select></label>
     <label>Held item<select data-f="item">${opt('','None',m.item)}${[6,7,8].map(c=>{const l=HELD.filter(o=>o.c===c);return l.length?`<optgroup label="${ITCATS[c]}">${l.map(o=>opt(o.k,o.n,m.item)).join('')}</optgroup>`:''}).join('')}</select></label>
-    ${info?`<p class="tmnote">${esc(info[1])}</p>`:''}${m.item&&HELD.find(o=>o.k===m.item)?`<p class="tmnote">${esc(HELD.find(o=>o.k===m.item).d)}</p>`:''}
-  </section>
+    ${info?`<p class="tmnote">${esc(info[1])}</p>`:''}${m.item&&HELD.find(o=>o.k===m.item)?`<p class="tmnote">${esc(HELD.find(o=>o.k===m.item).d)}</p>`:''}`}
+  </section>`}
   <section class="tmbox"><h3>Moves</h3>${[0,1,2,3].map(moveSel).join('')}</section></div>
   <section class="tmbox"><h3>Stats</h3>
     <div class="tmlv">Team level${levelBox()}</div>
     <div class="tmstatwrap">${radar(m)}
-    <div class="tmstats">${f.s.map((b,x)=>`<div class="tmst"><b class="tmsn">${STAT[x]}</b><span class="tmsb">Base ${b}</span><span class="tmtot" data-tot="${x}"></span>${slide('iv',x,31,m.iv[x],1)}${slide('ev',x,252,m.ev[x],1)}</div>`).join('')}</div></div>
+    <div class="tmstats${G1?' g1':''}">${f.s.map((b,x)=>`<div class="tmst"><b class="tmsn">${STAT[x]}</b><span class="tmsb">Base ${b}</span><span class="tmtot" data-tot="${x}"></span>${!G1?slide('iv',x,31,m.iv[x],1)+slide('ev',x,252,m.ev[x],1):
+      (x?slide('dv',dvOf(f.s.length,x),15,m.dv[dvOf(f.s.length,x)],1,'DV',STAT[x]):`<div class="tmsl tmfix"><span>DV</span><b data-hpdv></b><small>from the other DVs</small></div>`)+slide('se',seOf(f.s.length,x),65535,m.se[seOf(f.s.length,x)],1,'EXP',STAT[x])}</div>`).join('')}</div></div>
     <p class="tmnote" id="tmev"></p>
   </section>`;
 }
@@ -139,6 +153,7 @@ function tmTotals(i){
   const s=tmStats(m,TM.level),n=NATS[m.nat]||[];
   tmRoot.querySelector('.tmradar').outerHTML=radar(m);
   s.forEach((v,x)=>{const td=tmRoot.querySelector(`[data-tot="${x}"]`);td.textContent=v;td.dataset.n=n[0]===x?'up':n[1]===x?'down':''});
+  if(G1){tmRoot.querySelector('[data-hpdv]').textContent=hpDv(m.dv);$('tmev').textContent='DVs go to 15 and stat experience to 65,535. Trainers’ Pokémon have top DVs and no stat experience.';return}
   $('tmev').textContent=`EVs used: ${m.ev.reduce((a,b)=>a+b,0)} of 510. Totals don't include held items or abilities.`;
 }
 
@@ -160,7 +175,9 @@ function tmChecks(){
 
 /* every leader, boss, Elite Four member and rival fight, in play order */
 const bosses=()=>TRN.areas.flatMap((a,i)=>a.tr.map((t,j)=>({a,t,i,j,key:i+'/'+j})).filter(e=>e.t.k&&e.t.d[trDiff]!=null));
-function foeStats(x){const [k,level,,,,nat,evs,form,ivs]=x;if(!ivs||!nat)return null;
+function foeStats(x){const [k,level,,,,nat,evs,form,ivs]=x;
+  if(G1)return g1Stats(tmForm({k,f:form||0}).s,[15,15,15,15],[0,0,0,0,0],level);
+  if(!ivs||!nat)return null;
   const s=tmForm({k,f:form||0}).s;return s.map((b,n)=>statAt(b,ivs[n],evs?evs[n]:0,level,n,nat,k))}
 function tmVs(){
   const all=bosses(),sel=all.find(e=>e.key===TM.vs);
@@ -171,11 +188,11 @@ function tmVs(){
   const t=sel.t;
   const foes=trTeam(t,trDiff).map(x=>{
     const types=monTypes(x),ab=x[4],fs=foeStats(x);
-    const rows=mine().map(({m})=>{const give=best(m.moves.filter(Boolean),types,ab),take=best(x[2],tmTypes(m),m.ab),spe=tmStats(m,TM.level)[5];
-      return {m,give,take,faster:fs?Math.sign(spe-fs[5]):null}})
+    const rows=mine().map(({m})=>{const give=best(m.moves.filter(Boolean),types,ab),take=best(x[2],tmTypes(m),m.ab),spe=tmStats(m,TM.level).at(-1);
+      return {m,give,take,faster:fs?Math.sign(spe-fs.at(-1)):null}})
       .sort((a,b)=>(b.give?b.give.x:-1)-(a.give?a.give.x:-1)||(a.take?a.take.x:0)-(b.take?b.take.x:0)||(b.faster||0)-(a.faster||0));
     const cell=(r,good)=>r?`<b class="${r.x===1?'':(r.x>1)===good?'good':'bad'}">×${times(r.x)}</b><small>${esc(MV[r.id].n)}</small>`:'<b>–</b>';
-    return `<section class="tmbox tmfoe"><h3><img alt="" width="48" height="48" src="${monImg(x)}"><span>${esc(monName(x))}<small>Lv ${x[1]}${ab?' · '+esc(ab):''}${fs?' · Speed '+fs[5]:''}</small></span><span class="tmts">${types.map(tag).join('')}</span></h3>
+    return `<section class="tmbox tmfoe"><h3><img alt="" width="48" height="48" src="${monImg(x)}"><span>${esc(monName(x))}<small>Lv ${x[1]}${ab?' · '+esc(ab):''}${fs?' · Speed '+fs.at(-1):''}</small></span><span class="tmts">${types.map(tag).join('')}</span></h3>
     <table class="tmvs"><thead><tr><th>Yours</th><th>You hit</th><th>It hits</th><th>Speed</th></tr></thead><tbody>
     ${rows.map(r=>`<tr><td>${esc(tmName(r.m))}</td><td>${cell(r.give,true)}</td><td>${cell(r.take,false)}</td><td>${r.faster==null?'–':r.faster>0?'Faster':r.faster<0?'Slower':'Tie'}</td></tr>`).join('')}
     </tbody></table></section>`}).join('');
@@ -266,6 +283,8 @@ tmRoot.addEventListener('input',e=>{
   if(t.dataset.level!==undefined){if(t.value==='')return;TM.level=clamp(t.value,1,100);if(+t.value!==TM.level)t.value=TM.level}
   else if(t.dataset.iv!==undefined){const x=+t.dataset.iv;m.iv[x]=clamp(t.value,0,31);if(t.value!==''&&+t.value!==m.iv[x])t.value=m.iv[x];tmSync('iv',x,m.iv[x],t)}
   else if(t.dataset.ev!==undefined){const x=+t.dataset.ev,others=m.ev.reduce((a,v,n)=>a+(n===x?0:v),0);m.ev[x]=Math.min(clamp(t.value,0,252),510-others);if(+t.value>m.ev[x])t.value=m.ev[x];tmSync('ev',x,m.ev[x],t)}
+  else if(t.dataset.dv!==undefined){const x=+t.dataset.dv;m.dv[x]=clamp(t.value,0,15);if(t.value!==''&&+t.value!==m.dv[x])t.value=m.dv[x];tmSync('dv',x,m.dv[x],t)}
+  else if(t.dataset.se!==undefined){const x=+t.dataset.se;m.se[x]=clamp(t.value,0,65535);if(t.value!==''&&+t.value!==m.se[x])t.value=m.se[x];tmSync('se',x,m.se[x],t)}
   else return;
   tmSave();tmTotals(slot());
 });
@@ -275,6 +294,8 @@ tmRoot.addEventListener('change',e=>{
   if(d.level!==undefined){t.value=TM.level;if(tmView==='vs')setLevel(TM.level);return}
   if(d.iv!==undefined){t.value=m.iv[+d.iv];return}
   if(d.ev!==undefined){t.value=m.ev[+d.ev];return}
+  if(d.dv!==undefined){t.value=m.dv[+d.dv];return}
+  if(d.se!==undefined){t.value=m.se[+d.se];return}
   if(d.move!==undefined)return;
   else if(d.f==='f'){m.f=+t.value;const f=tmForm(m);m.ab=(f.ab[0]||[''])[0];const ok=new Set(learnable(m).flatMap(l=>l[1]));m.moves=m.moves.map(id=>ok.has(id)?id:'')}
   else if(d.f)m[d.f]=t.value;
@@ -284,7 +305,7 @@ tmRoot.addEventListener('change',e=>{
 tmRoot.addEventListener('click',e=>{
   const info=e.target.closest('button[data-m]');if(info)return openMove(info.dataset.m);
   const add=e.target.closest('[data-add]');
-  if(add){const i=slot(),k=add.dataset.add;TM.mons[i]={k,f:0,ab:(BYKEY[k].ab[0]||[''])[0],nat:'Hardy',item:'',moves:['','','',''],iv:[31,31,31,31,31,31],ev:[0,0,0,0,0,0]};tmSave();return RT.go('#team/s'+i,true)}
+  if(add){const i=slot(),k=add.dataset.add;TM.mons[i]={k,f:0,ab:(BYKEY[k].ab[0]||[''])[0],nat:'Hardy',item:'',moves:['','','',''],iv:[31,31,31,31,31,31],ev:[0,0,0,0,0,0],...(G1?fresh():{})};tmSave();return RT.go('#team/s'+i,true)}
   if(e.target.closest('[data-remove]')){TM.mons[slot()]=null;tmSave();return RT.go('#team',true)}
   const c=e.target.closest('[data-clear]');
   if(c){if(!c.dataset.sure){c.dataset.sure=1;c.textContent='Tap again to clear all six';return}TM.mons=[null,null,null,null,null,null];tmSave();tmShow('')}

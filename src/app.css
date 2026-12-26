@@ -1003,6 +1003,11 @@ header.top .brand h1.two .br{display:inline}
 .tmsl input[type=range]{width:100%;min-width:0;margin:0;height:26px;accent-color:var(--acc)}
 #teamview .tmsl input[type=range]{border:0;padding:0;background:none;height:26px}
 #teamview .tmsl input[type=number]{width:100%;height:28px;padding:0 2px;text-align:center}
+.tmduo.solo{grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.tmduo.solo>section{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;align-content:start}.tmduo.solo h3{grid-column:1/-1}}
+.tmstats.g1 .tmsl{grid-template-columns:1.9rem minmax(0,1fr) 4.4rem}
+.tmfix b{font-size:.85rem;color:var(--ink,inherit)}.tmfix small{justify-self:end;white-space:nowrap}
+.tmfix{grid-template-columns:1.9rem 2rem minmax(0,1fr)!important}
 @media(min-width:600px){.tmst{grid-template-columns:4.2rem 4.4rem minmax(0,1fr) minmax(0,1fr) 2.6rem;grid-template-areas:"n b iv ev t";gap:10px}}
 @media(min-width:1000px){.tmstatwrap{grid-template-columns:20rem minmax(0,1fr);gap:20px}}
 /* the move list spans the whole row, not just the box */

@@ -125,7 +125,7 @@ function trRender(){
 /* the one difficulty control, used on the list and on every trainer's page: crossed swords that drop
    down the choices. Wide screens also spell out "Difficulty". */
 function trDiffPick(cur,has){
-  return `<button type="button" class="fbtn dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${esc(trDiffName(cur))}">${SWORDS}<span class="bl">Difficulty</span></button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===cur}"${has(x[1])?'':' disabled'}>${esc(x[0])}</button>`).join('')}${LV?lvStepPick('trainer'):''}</div>`;
+  return `<button type="button" class="fbtn dbtn" aria-haspopup="true" aria-expanded="false" aria-label="${TRN.diffLabel||'Difficulty'}: ${esc(trDiffName(cur))}">${SWORDS}<span class="bl">${TRN.diffLabel||'Difficulty'}</span></button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===cur}"${has(x[1])?'':' disabled'}>${esc(x[0])}</button>`).join('')}${LV?lvStepPick('trainer'):''}</div>`;
 }
 function trMon(m,k,t){
   const ty=monTypes(m),moves=m[2];

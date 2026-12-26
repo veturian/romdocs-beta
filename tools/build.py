@@ -126,7 +126,7 @@ for hd in sorted((R/'hacks').iterdir()):
         b=body
         for k,x in {'UP':up,'HOME':up,'NAME':E_(cfg['name']),'VERSION':E_(cfg['version']),'CREATOR':E_(cfg['creator']),'LINKS':cfg['links'],'REGION':E_(cfg['region'])}.items():
             b=b.replace('{{%s}}'%k,x)
-        boot='<script>window.RD_CFG=%s</script>'%json.dumps({'name':cfg['name'],'region':cfg['region'],'breeding':cfg.get('breeding'),'levels':cfg.get('levels'),'atlas':(out/'data/atlas.json').exists(),'units':cfg.get('units'),'over':cfg.get('over'),'extra':(hd/'extra.js').exists()}).replace('</','<\\/')
+        boot='<script>window.RD_CFG=%s</script>'%json.dumps({'name':cfg['name'],'region':cfg['region'],'breeding':cfg.get('breeding'),'stats':cfg.get('stats'),'levels':cfg.get('levels'),'atlas':(out/'data/atlas.json').exists(),'units':cfg.get('units'),'over':cfg.get('over'),'extra':(hd/'extra.js').exists()}).replace('</','<\\/')
         doc='<!DOCTYPE html>\n<html lang="en"><head>\n%s\n</head><body>\n%s\n<div id="seo" class="card">%s</div>\n%s\n<script src="%sassets/loader.js?v=%s" onerror="document.documentElement.classList.remove(\'booting\')" data-slug="%s" data-v="%s"></script>\n</body></html>\n'%('\n'.join(head),b,content,boot,up,av,slug,v)
         p=out/rel/'index.html'; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(doc,encoding='utf-8'); urls.append(url)
     link=lambda rel,depth,text:'<a href="%s%s">%s</a>'%('../'*depth,rel,E_(text))
