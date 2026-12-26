@@ -1056,7 +1056,6 @@ header.top .brand h1.two .br{display:inline}
 #ctbar i{position:absolute;left:0;bottom:0;height:4px;background:#d6453d}
 #ctico{display:flex}
 .ctico{width:22px;height:22px;image-rendering:pixelated}
-.ctico.tick{display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:900;line-height:1;color:#d6453d}
 #dex .dcw{position:relative;display:grid;min-width:0}
 #dex .ctm{position:absolute;top:2px;right:2px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 #dex .ctm .ctico{width:24px;height:24px}

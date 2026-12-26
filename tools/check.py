@@ -55,6 +55,9 @@ def check(browser, base, slug):
 
     for h in ('', '#enc', '#items'):
         go(h)
+    go('')
+    if page.evaluate("[...document.querySelectorAll('.ctico')].some(e=>e.tagName!=='IMG')"):
+        fails.append('Dex tracker is not using the Poké Ball picture')
     go('#dex/' + page.evaluate('DX[0].k'))
     if not page.evaluate("typeof TRN!=='undefined'&&!!TRN"):
         pending.append('no Trainers or Team data yet')

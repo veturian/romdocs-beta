@@ -251,8 +251,8 @@ function dxOk(c,ts){
 const CTKEY='dex-'+RD.slug,caught=new Set();
 try{JSON.parse(localStorage.getItem(CTKEY)||'[]').forEach(k=>{if(BYKEY[k]&&!BYKEY[k].mg)caught.add(k)})}catch(e){}
 const CTALL=DX.filter(c=>!c.mg&&!ALTSEC.has(c.k)).length;
-/* the hack's own Poké Ball icon; hacks without item icons get a tick */
-const BALL=(()=>{const o=ITEMS.find(x=>x.n==='Poké Ball');return o&&ITIMG[o.im]?`<img class="ctico" alt="" src="${RD.site}sprites/${ITIMG[o.im]}.png">`:'<span class="ctico tick" aria-hidden="true">✓</span>'})();
+/* the hack's own Poké Ball icon; hacks without item icons use the shared one */
+const BALL=(()=>{const o=ITEMS.find(x=>x.n==='Poké Ball'),own=o&&ITIMG[o.im];return `<img class="ctico" alt="" src="${RD.site}${own?'sprites/'+own:'assets/img/42623bc736'}.png">`})();
 /* a form shown as its own entry is caught as its base Pokémon */
 const ctK=k=>{const a=FG.find(a=>a.k.includes(k));return a?gBase(a):k};
 function ctBtn(b,k){const on=caught.has(ctK(k));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Caught: ':'Mark as caught: ')+BYKEY[k].n)}
