@@ -19,5 +19,9 @@
   "ROAMONLY": [
    "keldeo_ordinary"
   ]
+ },
+ "storyOrder": false,
+ "breeding": {
+  "incense": false
  }
 }
