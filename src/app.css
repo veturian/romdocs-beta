@@ -875,6 +875,14 @@ header.top .brand h1.two .br{display:inline}
   #trCtl.nofilter .controls #tq{flex-basis:100%}
   #trCtl .controls #tjump{order:2;flex:1 1 100%;width:100%;max-width:none;height:32px;padding-top:0;padding-bottom:0;font-size:.85rem}
 }
+/* your top level, on hacks where trainer levels follow it */
+.toplv{display:flex;flex:none;align-items:center;gap:6px;height:34px;box-sizing:border-box;padding:0 4px 0 10px;border:1px solid var(--ctl);border-radius:12px;background:var(--card);color:var(--ink);font-size:.82rem;font-weight:700;white-space:nowrap}
+.toplv input{width:3.6em;height:26px;box-sizing:border-box;padding:0 4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;text-align:center}
+@media(max-width:820px){
+  #trCtl .controls #tlv{order:2;flex:none}
+  #trCtl .controls #tlv~#tjump{flex:1 1 0;min-width:0}
+  #tlv .toplv{height:32px}
+}
 #fback:not([hidden])~#ftop{display:none}
 
 /* ===================== Team builder ===================== */

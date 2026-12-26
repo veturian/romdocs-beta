@@ -160,6 +160,10 @@ for hd in sorted((R/'hacks').iterdir()):
              '<h2>%s</h2><p>%s type. Abilities: %s.</p>%s%s%s'%(E_(c['n']),E_(ty),E_(ab),stats,loc,lv))
     if D['TRN']:
         TRN=D['TRN']; dn={c['k']:c['n'] for c in DX}
+        dn.update({k:m['n'] for k,m in TRN.get('mons',{}).items()})
+        rel=TRN.get('rel')
+        sign=lambda v:('+%d'%v if v>0 else '−%d'%-v if v<0 else '±0')
+        lvt=lambda m:'your top %s to %s'%(sign(m[1]),sign(m[1]+rel['spread'])) if rel else 'Lv%d'%m[1]
         for a in TRN['areas']:
             for t in a['tr']:
                 if 'if' in t: t['n']+=' – if you chose '+t['if']
@@ -169,10 +173,10 @@ for hd in sorted((R/'hacks').iterdir()):
         for a in TRN['areas']:
             s=slugify(a['name']); teams=[TRN['teams'][next(t['d'][d] for d in order if t['d'][d] is not None)] for t in a['tr']]
             page('trainers/%s/'%s,'%s trainers – %s'%(a['name'],name),'Trainers at %s in %s.'%(a['name'],name),
-                 '<h2>%s trainers</h2>%s'%(E_(a['name']),table(['Trainer','Team'],[[link('trainers/%s/%d/'%(s,j),2,t['n']),E_(', '.join('%s Lv%d'%(dn[m[0]],m[1]) for m in teams[j]))] for j,t in enumerate(a['tr'])])))
+                 '<h2>%s trainers</h2>%s'%(E_(a['name']),table(['Trainer','Team'],[[link('trainers/%s/%d/'%(s,j),2,t['n']),E_(', '.join('%s %s'%(dn[m[0]],lvt(m)) for m in teams[j]))] for j,t in enumerate(a['tr'])])))
             for j,t in enumerate(a['tr']):
                 page('trainers/%s/%d/'%(s,j),'%s – %s – %s'%(t['n'],a['name'],name),'%s at %s in %s: team and moves.'%(t['n'],a['name'],name),
-                     '<h2>%s</h2>%s'%(E_(t['n']),table(['Pokémon','Level','Moves'],[[E_(dn[m[0]]),m[1],E_(', '.join(TRN['mv'].get(k,MV.get(k))['n'] for k in m[2] or []))] for m in teams[j]])))
+                     '<h2>%s</h2>%s'%(E_(t['n']),table(['Pokémon','Level','Moves'],[[E_(dn[m[0]]),lvt(m) if rel else m[1],E_(', '.join(TRN['mv'].get(k,MV.get(k))['n'] for k in m[2] or []))] for m in teams[j]])))
     page('items/','Items – '+name,'Item locations in %s.'%name,'<h2>Items</h2><p>%s</p>'%' · '.join(link('items/%s/'%o['k'],1,o['n']) for o in ITEMS))
     for o in ITEMS:
         page('items/%s/'%o['k'],'%s location – %s'%(o['n'],name),'Where to get %s in %s.'%(o['n'],name),

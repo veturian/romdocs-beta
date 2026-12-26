@@ -55,7 +55,12 @@ new MutationObserver(show).observe($('main'),{attributes:true,attributeFilter:['
 function ui(){box.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sc===S.m));
   box.querySelectorAll('[data-scb]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.scb===S.b));$('scl').value=S.l;$('sclv').textContent=S.l}
 let timer;
-function change(){clearTimeout(timer);save();apply();ui();render();dxRender();padHdr()}
+const DIFFS=['easy','normal','hard','brutal'],TIERS=[0,3,6,8];
+function change(){clearTimeout(timer);save();apply();ui();render();dxRender();padHdr();
+  dispatchEvent(new CustomEvent('rd-wild',{detail:{l:S.l,badges:TIERS[S.b],diff:S.m==='off'?null:DIFFS.indexOf(S.m)}}))}
+/* the Trainers tab shares your level, difficulty and badges (trainers have no "Off") */
+addEventListener('rd-trainer',e=>{const v=e.detail;if(v.l)S.l=v.l;if(v.diff!=null&&S.m!=='off')S.m=DIFFS[v.diff];
+  if(v.badges!=null)S.b=v.badges>=8?3:v.badges>=6?2:v.badges>=3?1:0;save();apply();ui();render();dxRender()});
 function level(v){S.l=lv(v);ui();clearTimeout(timer);timer=setTimeout(change,150)}
 box.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{S.m=b.dataset.sc;change()});
 box.querySelectorAll('[data-scb]').forEach(b=>b.onclick=()=>{S.b=+b.dataset.scb;change()});

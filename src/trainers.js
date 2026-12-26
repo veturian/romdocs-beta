@@ -4,6 +4,17 @@
    A trainer is {n:name, k:card colour, x:double, d:[team per difficulty], img, if:starter you chose, o:rival fight}. */
 const trRoot=document.getElementById('trlist'),trPage=document.getElementById('trentry');
 Object.assign(MV,Object.fromEntries(Object.entries(TRN.mv||{}).map(([k,v])=>[k,Object.assign({a:'—',pp:'—',d:'',x:''},v)])));
+/* Pokémon only trainers use: known to these pages, never listed in the Dex */
+Object.entries(TRN.mons||{}).forEach(([k,m])=>{BYKEY[k]={k,n:m.n,t:m.t,s:m.s,lv:[],out:1};SPR[k]=[m.img]});
+/* Some games set trainer levels from your own strongest Pokémon (`rel`). The data then holds each level
+   as a distance from yours, `spread` wide, and the page asks for your top level. */
+const REL=TRN.rel||null;
+const trSaved=()=>{try{return JSON.parse(localStorage.getItem(REL.key)||'{}')}catch(e){return{}}};
+const trClamp=v=>Math.max(1,Math.min(100,v||1));
+let trLvl=REL?trClamp(trSaved().l||REL.def):0;
+const trKeep=o=>{try{localStorage.setItem(REL.key,JSON.stringify(Object.assign(trSaved(),o)))}catch(e){}dispatchEvent(new CustomEvent('rd-trainer',{detail:o}))};
+const trLvText=m=>{if(m.hi==null)return 'Lv '+m[1];return 'Lv '+(m[1]===m.hi?m[1]:m[1]+'–'+m.hi)};
+const trLvPick=()=>REL?`<label class="toplv" title="Your highest-level Pokémon">Your Lv <input type="number" inputmode="numeric" min="1" max="100" value="${trLvl}" aria-label="Your highest Pokémon level"></label>`:'';
 let trDiff=LV?lvMode:TRN.def;
 if(!LV)try{const s=localStorage.getItem('trDiff-'+RD.slug),f=TRN.diffs.find(d=>d[0]===s);if(f)trDiff=f[1]}catch(e){}
 /* a hack with one difficulty shows no difficulty control or label */
@@ -23,7 +34,9 @@ function trTable(m,k,t){
 }
 /* A team as the game would build it now. A mon with no listed moves knows the last four it learned. */
 function trTeam(t,d){
-  const team=TRN.teams[t.d[d]];if(!LV)return team;
+  const team=TRN.teams[t.d[d]];
+  if(REL)return team.map(m=>{const v=m.slice();v[1]=trClamp(trLvl+m[1]);v.hi=trClamp(trLvl+m[1]+REL.spread);return v});
+  if(!LV)return team;
   const add=LV.trainer[d][lvStep],cap=lvStep<LV.steps.length-1&&t.c&&LV.caps&&LV.caps[t.c],max=cap&&cap[d][LV.steps[lvStep]];
   return team.map(m=>{const v=m.slice();let l=Math.max(1,Math.min(100,m[1]+add));if(max&&l>=max)l=max;v[1]=l;
     if(!v[2]){const got=[];BYKEY[m[0]].lv.forEach(([at,id])=>{if(at<=l&&!got.includes(id)){got.push(id);if(got.length>4)got.shift()}});v[2]=got}
@@ -37,7 +50,7 @@ const monTypes=m=>{const c=BYKEY[m[0]],f=monForm(m),alt=(FALT[m[0]]||[])[f];retu
 const monCount=n=>n+' Pokémon';
 const trSub=(t,team)=>[monCount(team.length),t.x?'Double battle':''].filter(Boolean).join(' · ');
 const trImg=t=>!t.img?'':`<img class="tpic" loading="lazy" alt="" width="64" height="64" src="${RD.site}sprites/${t.img}.png">`;
-const trRange=team=>{const l=team.map(m=>m[1]),a=Math.min(...l),b=Math.max(...l);return 'Lv '+(a===b?a:a+'–'+b)};
+const trRange=team=>{const a=Math.min(...team.map(m=>m[1])),b=Math.max(...team.map(m=>m.hi||m[1]));return 'Lv '+(a===b?a:a+'–'+b)};
 const trName=t=>t.n+(t.if?' – if you chose '+t.if:'');
 const trFacts=team=>`${trRange(team)} · ${monCount(team.length)}`;
 /* a rival fight is one card; its page asks which starter you chose, and the answer is remembered */
@@ -50,6 +63,10 @@ const trVariants=(a,t)=>a.tr.map((v,j)=>({t:v,j})).filter((v,x,l)=>v.t.if&&v.t.o
    number uses the nearest one below it. */
 let trBadge=0;
 try{trBadge=+localStorage.getItem('trBadge-'+RD.slug)||0}catch(e){}
+/* on `rel` hacks the Wild tab's settings are saved alongside your level, and win on load */
+if(REL){const s=trSaved(),tier=b=>b>=8?3:b>=6?2:b>=3?1:0;
+  if(s.b!=null&&tier(trBadge)!==s.b)trBadge=[0,3,6,8][s.b];
+  const d=['easy','normal','hard','brutal'].indexOf(s.m);if(d>=0)trDiff=d}
 const trSteps=es=>[...new Map(es.map(e=>[e.t.b,e.t.w])).entries()].sort((x,y)=>x[0]-y[0]);
 const trAtBadge=es=>{const s=trSteps(es),b=(s.filter(x=>x[0]<=trBadge).pop()||s[0])[0];return es.filter(e=>e.t.b===b)};
 const trTop=team=>Math.max(...team.map(m=>m[1]));
@@ -87,11 +104,13 @@ function trRender(){
       const first=trBattles(trEntries(i,mine[0].j),trDiff)[0];
       const link=first.refs.find(r=>mine.some(v=>v.j===r.j))||mine[0];
       const n=trBattles(trEntries(i,link.j),trDiff).length;
-      if(link.t.w){const now=trBattles(trAtBadge(trEntries(i,link.j)),trDiff)[0].team;
+      if(link.t.w&&!REL){const now=trBattles(trAtBadge(trEntries(i,link.j)),trDiff)[0].team;
         units.push({t:link.t,j:link.j,top:Infinity,last:1,facts:[trFacts(now),link.t.when].filter(Boolean).join(' · ')});return}
+      if(link.t.w){const now=trBattles(trAtBadge(trEntries(i,link.j)),trDiff)[0].team;
+        units.push({t:link.t,j:link.j,top:trTop(now),last:link.t.k?1:0,facts:trFacts(now)});return}
       units.push({t:link.t,j:link.j,top:trTop(first.team),last:link.t.k?1:0,facts:[trFacts(first.team),n>1?n+' battles':'',link.t.when].filter(Boolean).join(' · ')});
     });
-    units.sort((x,y)=>x.top-y.top||x.last-y.last);
+    units.sort((x,y)=>REL?x.last-y.last||x.top-y.top:x.top-y.top||x.last-y.last);
     const cards=units.map(({t,j,facts})=>`<a class="tc tr1${t.k?' k-'+t.k:''}" href="#tr/${i}/${j}">${trImg(t)}<span><b>${esc(t.n)}</b><small>${facts}</small></span></a>`).join('');
     opts+=`<option value="${i}">${a.no}. ${esc(a.name)}</option>`;
     h+=`<section id="t${i}"><h2 class="ah"><i>${a.no}</i>${esc(a.name)}</h2><div class="tgrid">${cards}</div></section>`;
@@ -99,6 +118,7 @@ function trRender(){
   trRoot.innerHTML=(h&&TRN.note?`<p class="tnote">${esc(TRN.note)}</p>`:'')+h||'<div class="empty">No trainers match that search.</div>';
   $('tjump').innerHTML=opts;
   if(TRN.diffs.length>1)$('tpick').innerHTML=trDiffPick(trDiff,()=>true);
+  if(REL){let box=$('tlv');if(!box){box=document.createElement('span');box.id='tlv';box.className='fgrp';$('tjump').before(box)}box.innerHTML=trLvPick()}
   padHdr();
 }
 
@@ -108,8 +128,9 @@ function trDiffPick(cur,has){
   return `<button type="button" class="fbtn dbtn" aria-haspopup="true" aria-expanded="false" aria-label="Difficulty: ${esc(trDiffName(cur))}">${SWORDS}<span class="bl">Difficulty</span></button><div class="dmenu" role="menu" hidden>${TRN.diffs.map(x=>`<button type="button" role="menuitemradio" data-diff="${x[1]}" aria-checked="${x[1]===cur}"${has(x[1])?'':' disabled'}>${esc(x[0])}</button>`).join('')}${LV?lvStepPick('trainer'):''}</div>`;
 }
 function trMon(m,k,t){
-  const ty=monTypes(m),[,lvl,moves]=m;
-  return `<article class="pm"><a class="ph" href="#dex/${m[0]}${monForm(m)?'/'+monForm(m):''}"><span class="ps" style="background:color-mix(in srgb,${TC[ty[0]]} 28%,var(--card))"><img alt="" width="60" height="60" src="${monImg(m)}"></span><span class="pi"><span class="pl"><b>${esc(monName(m))}</b><span>Lv ${lvl}</span></span><span class="ty2">${ty.map(x=>`<i style="background:${TC[x]}">${x}</i>`).join('')}</span></span></a>
+  const ty=monTypes(m),moves=m[2];
+  const tag=BYKEY[m[0]].out?'div':'a',to=tag==='a'?` href="#dex/${m[0]}${monForm(m)?'/'+monForm(m):''}"`:'';
+  return `<article class="pm"><${tag} class="ph"${to}><span class="ps" style="background:color-mix(in srgb,${TC[ty[0]]} 28%,var(--card))"><img alt="" width="60" height="60" src="${monImg(m)}"></span><span class="pi"><span class="pl"><b>${esc(monName(m))}</b><span>${trLvText(m)}</span></span><span class="ty2">${ty.map(x=>`<i style="background:${TC[x]}">${x}</i>`).join('')}</span></span></${tag}>
     ${trTable(m,k,t)}
     <div class="mg2">${moves.map(id=>{const v=MV[id];return `<button type="button" class="m2" data-m="${id}" style="border-left-color:${TC[v.t]}" title="${cap(v.t)}"><b>${esc(v.n)}</b><span>${v.p}</span>${K(v.k)}</button>`}).join('')}</div></article>`;
 }
@@ -126,7 +147,7 @@ function trShow(i,j){
   const pick=TRN.diffs.length<2?'':`<div class="dpick">${trDiffPick(d,has)}</div>`;
   const places=b=>{const n=[...new Set(b.refs.map(r=>TRN.areas[r.i].name))];return n.length>2?n.slice(0,-1).join(', ')+' and '+n[n.length-1]:n.join(' and ')};
   const sub=one?[places(battles[0]),trSub(battles[0].t,battles[0].team),trDiffName(d),t.when]:[battles.length+' battles',trDiffName(d),t.when];
-  trPage.innerHTML=`<div class="tbar"><button class="dback" id="trback" type="button"><span>←</span> Back to Trainers</button>${pick}</div>
+  trPage.innerHTML=`<div class="tbar"><button class="dback" id="trback" type="button"><span>←</span> ${REL?'Back':'Back to Trainers'}</button>${trLvPick()}${pick}</div>
   <div class="hd tc${t.k?' k-'+t.k:''}">${trImg(t)}<span><h2>${esc(who?t.n:trName(t))}</h2>${who}${badges}<small>${esc(sub.filter(Boolean).join(' · '))}</small></span></div>
   ${battles.map((b,x)=>`${one?'':`<h3 class="bh"${b.refs.some(r=>r.i===i&&r.j===j)?' data-here':''}>Battle ${x+1}<small>${esc([places(b),b.t.x?'Double battle':''].filter(Boolean).join(' · '))}</small></h3>`}
   <div class="pmons">${b.team.map((m,k)=>trMon(m,k,b.t)).join('')}</div>`).join('')}`;
@@ -146,7 +167,7 @@ document.addEventListener('click',e=>{
   const o=e.target.closest('.dbtn,.sbtn');if(o&&o.closest('.dpick'))return trMenu(o.parentNode);
   const s=e.target.closest('.dmenu [data-start]');
   const g=e.target.closest('[data-badge]');
-  if(g){trBadge=+g.dataset.badge;try{localStorage.setItem('trBadge-'+RD.slug,trBadge)}catch(x){}trRender();return trShow(...trAt)}
+  if(g){trBadge=+g.dataset.badge;try{localStorage.setItem('trBadge-'+RD.slug,trBadge)}catch(x){}if(REL)trKeep({badges:trBadge});trRender();return trShow(...trAt)}
   if(s){const j=+s.dataset.start;trStart=TRN.areas[trAt[0]].tr[j].if;try{localStorage.setItem('trStart-'+RD.slug,trStart)}catch(x){}trRender();return RT.go('#tr/'+trAt[0]+'/'+j,true)}
   const b=e.target.closest('.dmenu [data-diff]');
   if(b){const y=window.scrollY,onPage=!trPage.hidden;trMenu();trSetDiff(+b.dataset.diff);if(onPage)trShow(...trAt);window.scrollTo(0,y);return}
@@ -157,6 +178,11 @@ document.addEventListener('click',e=>{
 trPage.addEventListener('click',e=>{const m=e.target.closest('.m2');if(m)openMove(m.dataset.m)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')trMenu()});
 
-function trSetDiff(d){trDiff=d;if(LV)lvSet(d,lvStep);else try{localStorage.setItem('trDiff-'+RD.slug,trDiffName(d))}catch(e){}trRender()}
+if(REL){
+  document.addEventListener('change',e=>{const i=e.target.closest('.toplv input');if(!i)return;
+    const y=window.scrollY,onPage=!trPage.hidden;trLvl=trClamp(parseInt(i.value,10)||trLvl);trKeep({l:trLvl});trRender();if(onPage)trShow(...trAt);window.scrollTo(0,y)});
+  addEventListener('rd-wild',e=>{const v=e.detail;if(v.l)trLvl=v.l;if(v.badges!=null)trBadge=v.badges;if(v.diff!=null)trDiff=v.diff;trRender();if(!trPage.hidden)trShow(...trAt)});
+}
+function trSetDiff(d){trDiff=d;if(REL)dispatchEvent(new CustomEvent('rd-trainer',{detail:{diff:d}}));if(LV)lvSet(d,lvStep);else try{localStorage.setItem('trDiff-'+RD.slug,trDiffName(d))}catch(e){}trRender()}
 $('tq').addEventListener('input',()=>{trRender();window.scrollTo(0,0)});
 $('tjump').onchange=e=>{const el=document.getElementById('t'+e.target.value);e.target.value='';if(el){padHdr();el.scrollIntoView()}};
