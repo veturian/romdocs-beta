@@ -91,3 +91,9 @@ sources, item categories, rod styles, roaming-only Pokémon). Both are filled in
 
 ## Homepage
 `home/` is copied over the top of the build.
+
+## Story order on the Trainers tab
+
+`tools/story.py` runs on every build. Trainers met only on a later visit move to "<Area> (return)" or
+"<Area> (after the League)". Levels stand in for story progress, marked by the first gym and League
+fights. The data files keep one entry per area. `"storyOrder": false` in `hack.json` switches it off.

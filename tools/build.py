@@ -2,6 +2,7 @@ import base64
 #!/usr/bin/env python3
 """Build the whole site into _site/ from src/ (shared) and hacks/<slug>/ (data)."""
 import json,re,html,shutil,hashlib,pathlib
+import story
 R=pathlib.Path(__file__).resolve().parent.parent; OUT=R/'_site'
 shutil.rmtree(OUT,ignore_errors=True); (OUT/'assets').mkdir(parents=True)
 site=json.loads((R/'site.json').read_text())
@@ -91,6 +92,7 @@ for hd in sorted((R/'hacks').iterdir()):
     dh.update((hd/'hack.json').read_bytes()); v=dh.hexdigest()[:10]
     D.setdefault('TRN',None); D.setdefault('TY',None)
     hide=apply_hide(D,cfg.get('hide',[]),slug)
+    if D["TRN"] and cfg.get("storyOrder",True): D["TRN"]=story.order(D["TRN"])
     check_trainers(D['TRN'],slug)
     report(D,cfg,slug)
     out=OUT/slug; (out/'data').mkdir(parents=True)
