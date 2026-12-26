@@ -104,13 +104,13 @@ function trRender(){
       const first=trBattles(trEntries(i,mine[0].j),trDiff)[0];
       const link=first.refs.find(r=>mine.some(v=>v.j===r.j))||mine[0];
       const n=trBattles(trEntries(i,link.j),trDiff).length;
-      if(link.t.w&&!REL){const now=trBattles(trAtBadge(trEntries(i,link.j)),trDiff)[0].team;
-        units.push({t:link.t,j:link.j,top:Infinity,last:1,facts:[trFacts(now),link.t.when].filter(Boolean).join(' · ')});return}
+      /* a team that changes with your badges sorts by the one shown; its leader still closes the area */
       if(link.t.w){const now=trBattles(trAtBadge(trEntries(i,link.j)),trDiff)[0].team;
-        units.push({t:link.t,j:link.j,top:trTop(now),last:link.t.k?1:0,facts:trFacts(now)});return}
+        units.push({t:link.t,j:link.j,top:!REL&&link.t.k==='gym'?Infinity:trTop(now),last:link.t.k?1:0,facts:[trFacts(now),link.t.when].filter(Boolean).join(' · ')});return}
       units.push({t:link.t,j:link.j,top:trTop(first.team),last:link.t.k?1:0,facts:[trFacts(first.team),n>1?n+' battles':'',link.t.when].filter(Boolean).join(' · ')});
     });
-    units.sort((x,y)=>REL?x.last-y.last||x.top-y.top:x.top-y.top||x.last-y.last);
+    const byTop=(x,y)=>(x.top>y.top)-(x.top<y.top);
+    units.sort((x,y)=>REL?x.last-y.last||byTop(x,y):byTop(x,y)||x.last-y.last);
     const cards=units.map(({t,j,facts})=>`<a class="tc tr1${t.k?' k-'+t.k:''}" href="#tr/${i}/${j}">${trImg(t)}<span><b>${esc(t.n)}</b><small>${facts}</small></span></a>`).join('');
     opts+=`<option value="${i}">${a.no}. ${esc(a.name)}</option>`;
     h+=`<section id="t${i}"><h2 class="ah"><i>${a.no}</i>${esc(a.name)}</h2><div class="tgrid">${cards}</div></section>`;

@@ -143,7 +143,7 @@ function tmEdit(i){
     <div class="tmlv">Team level${levelBox()}</div>
     <div class="tmstatwrap">${radar(m)}
     <div class="tmstats${G1?' g1':''}">${f.s.map((b,x)=>`<div class="tmst"><b class="tmsn">${STAT[x]}</b><span class="tmsb">Base ${b}</span><span class="tmtot" data-tot="${x}"></span>${!G1?slide('iv',x,31,m.iv[x],1)+slide('ev',x,252,m.ev[x],1):
-      (x?slide('dv',dvOf(f.s.length,x),15,m.dv[dvOf(f.s.length,x)],1,'DV',STAT[x]):`<div class="tmsl tmfix"><span>DV</span><b data-hpdv></b><small>from the other DVs</small></div>`)+slide('se',seOf(f.s.length,x),65535,m.se[seOf(f.s.length,x)],1,'EXP',STAT[x])}</div>`).join('')}</div></div>
+      (x?slide('dv',dvOf(f.s.length,x),15,m.dv[dvOf(f.s.length,x)],1,'DV',STAT[x]):slide('hp',0,15,hpDv(m.dv),1,'DV',STAT[0]))+slide('se',seOf(f.s.length,x),65535,m.se[seOf(f.s.length,x)],1,'EXP',STAT[x])}</div>`).join('')}</div></div>
     <p class="tmnote" id="tmev"></p>
   </section>`;
 }
@@ -153,7 +153,7 @@ function tmTotals(i){
   const s=tmStats(m,TM.level),n=NATS[m.nat]||[];
   tmRoot.querySelector('.tmradar').outerHTML=radar(m);
   s.forEach((v,x)=>{const td=tmRoot.querySelector(`[data-tot="${x}"]`);td.textContent=v;td.dataset.n=n[0]===x?'up':n[1]===x?'down':''});
-  if(G1){tmRoot.querySelector('[data-hpdv]').textContent=hpDv(m.dv);$('tmev').textContent='DVs go to 15 and stat experience to 65,535. Trainers’ Pokémon have top DVs and no stat experience.';return}
+  if(G1){tmSync('hp',0,hpDv(m.dv),document.activeElement);$('tmev').textContent='DVs go to 15 and stat experience to 65,535. The game makes the HP DV from whether the other four are odd or even, so moving it shifts them by 1. Trainers’ Pokémon have top DVs and no stat experience.';return}
   $('tmev').textContent=`EVs used: ${m.ev.reduce((a,b)=>a+b,0)} of 510. Totals don't include held items or abilities.`;
 }
 
@@ -174,7 +174,8 @@ function tmChecks(){
 }
 
 /* every leader, boss, Elite Four member and rival fight, in play order */
-const bosses=()=>TRN.areas.flatMap((a,i)=>a.tr.map((t,j)=>({a,t,i,j,key:i+'/'+j})).filter(e=>e.t.k&&e.t.d[trDiff]!=null));
+const bosses=()=>TRN.areas.flatMap((a,i)=>a.tr.map((t,j)=>({a,t,i,j,key:i+'/'+j})).filter(e=>e.t.k&&e.t.d[trDiff]!=null)
+  .sort((x,y)=>trTop(trTeam(x.t,trDiff))-trTop(trTeam(y.t,trDiff))));
 function foeStats(x){const [k,level,,,,nat,evs,form,ivs]=x;
   if(G1)return g1Stats(tmForm({k,f:form||0}).s,[15,15,15,15],[0,0,0,0,0],level);
   if(!ivs||!nat)return null;
@@ -284,6 +285,8 @@ tmRoot.addEventListener('input',e=>{
   else if(t.dataset.iv!==undefined){const x=+t.dataset.iv;m.iv[x]=clamp(t.value,0,31);if(t.value!==''&&+t.value!==m.iv[x])t.value=m.iv[x];tmSync('iv',x,m.iv[x],t)}
   else if(t.dataset.ev!==undefined){const x=+t.dataset.ev,others=m.ev.reduce((a,v,n)=>a+(n===x?0:v),0);m.ev[x]=Math.min(clamp(t.value,0,252),510-others);if(+t.value>m.ev[x])t.value=m.ev[x];tmSync('ev',x,m.ev[x],t)}
   else if(t.dataset.dv!==undefined){const x=+t.dataset.dv;m.dv[x]=clamp(t.value,0,15);if(t.value!==''&&+t.value!==m.dv[x])t.value=m.dv[x];tmSync('dv',x,m.dv[x],t)}
+  else if(t.dataset.hp!==undefined){if(t.value==='')return;const v=clamp(t.value,0,15);if(+t.value!==v)t.value=v;
+    m.dv=m.dv.map((d,k)=>(d&14)|((v>>(3-k))&1));m.dv.forEach((d,k)=>tmSync('dv',k,d));tmSync('hp',0,v,t)}
   else if(t.dataset.se!==undefined){const x=+t.dataset.se;m.se[x]=clamp(t.value,0,65535);if(t.value!==''&&+t.value!==m.se[x])t.value=m.se[x];tmSync('se',x,m.se[x],t)}
   else return;
   tmSave();tmTotals(slot());
@@ -296,6 +299,7 @@ tmRoot.addEventListener('change',e=>{
   if(d.ev!==undefined){t.value=m.ev[+d.ev];return}
   if(d.dv!==undefined){t.value=m.dv[+d.dv];return}
   if(d.se!==undefined){t.value=m.se[+d.se];return}
+  if(d.hp!==undefined){t.value=hpDv(m.dv);return}
   if(d.move!==undefined)return;
   else if(d.f==='f'){m.f=+t.value;const f=tmForm(m);m.ab=(f.ab[0]||[''])[0];const ok=new Set(learnable(m).flatMap(l=>l[1]));m.moves=m.moves.map(id=>ok.has(id)?id:'')}
   else if(d.f)m[d.f]=t.value;
