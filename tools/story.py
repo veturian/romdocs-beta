@@ -3,6 +3,16 @@ Levels stand in for story progress: first gym and League fights, taken in area o
 while their levels keep rising, mark the chapters. On for every guide; "storyOrder": false in
 hack.json switches it off."""
 
+def climb(marks):
+    """The longest run of marks that climbs with area order, starting at the lowest and never jumping
+    far: a mark out of sequence, or one only there for a late rematch, is skipped."""
+    best={}
+    for i in sorted(marks):
+        ways=[best[j] for j in best if marks[j]<=marks[i]<=marks[j]*1.35+5]
+        if ways: best[i]=max(ways,key=len)+[i]
+        elif marks[i]==min(marks.values()): best[i]=[i]
+    return max(best.values(),key=len,default=[])
+
 def order(TRN):
     areas,teams=TRN['areas'],TRN['teams']
     d0=TRN['def']
@@ -14,6 +24,14 @@ def order(TRN):
             if t['k'] in('gym','elite'):
                 first[i,who(t)]=min(top(t),first.get((i,who(t)),999))
     # a gym's mark is its easiest leader (guests rematched there run far higher); the League's is its last member
+    # A leader whose team scales with your badges is marked at the team for that point in the order.
+    scaled={}
+    for a in areas:
+        for t in a['tr']:
+            if t['k']=='gym' and 'b' in t: scaled.setdefault(who(t),{})[t['b']]=top(t)
+    order_={n:k for k,n in enumerate(scaled)}
+    for (i,n),_ in list(first.items()):
+        if n in scaled: first[i,n]=scaled[n][max(b for b in scaled[n] if b<=order_[n])] if any(b<=order_[n] for b in scaled[n]) else first[i,n]
     marks={}
     for i,a in enumerate(areas):
         for kind,pick in(('gym',min),('elite',max)):
@@ -21,25 +39,36 @@ def order(TRN):
             if lv: marks[i]=pick(lv)
     # The chapters are the longest run of marks that climbs with area order, starting at the lowest
     # and never jumping far: a leader out of sequence, or one only there for a late rematch, is skipped.
-    best={}
-    for i in sorted(marks):
-        ways=[best[j] for j in best if marks[j]<=marks[i]<=marks[j]*1.35+5]
-        if marks[i]==min(marks.values()): best[i]=[i]
-        elif ways: best[i]=max(ways,key=len)+[i]
-    chain=max(best.values(),key=len,default=[])
-    if len(chain)<3: return TRN
+    chain=climb(marks)
+    # No gym fights to go by (badges given for something else): the levels along the route mark the
+    # chapters instead, taken as each area's middle level up to the League.
+    route=len(chain)<3
+    if route:
+        stop=next((i for i,a in enumerate(areas) if any(t['k']=='elite' for t in a['tr'])),len(areas))
+        marks={i:sorted(map(top,a['tr']))[len(a['tr'])//2] for i,a in enumerate(areas[:stop])}
+        chain=climb(marks)
+        if len(chain)<3: return TRN
     league={i:max(top(t) for t in areas[i]['tr'] if t['k']=='elite') for i in chain if any(t['k']=='elite' for t in areas[i]['tr'])}
+    if route:
+        runs=[t for t in areas[stop]['tr'] if t['k']=='elite'] if stop<len(areas) else []
+        final=max((top(t) for t in runs if t.get('b',0)==min(x.get('b',0) for x in runs)),default=999)
     out=[];moved=[];post=[]
     for i,a in enumerate(areas):
         cap=marks[next((j for j in chain if j>=i),chain[-1])]
         end=league[min((j for j in league if j>=i),default=max(league))] if league else 999
-        # the League is one run, champion included; a rematch goes wherever that person's first battle goes
-        if any(t['k']=='elite' for t in a['tr']): out.append(a); continue
+        if route: end=final
+        # the League is one run, champion included, and nothing after it in the list moves without gyms;
+        # a rematch goes wherever that person's first battle goes
+        if any(t['k']=='elite' for t in a['tr']) or (route and i>=stop): out.append(a); continue
         stay=[];late=[];lvl={};met={}
         for t in a['tr']:
             key=who(t) if t['k']!='rival' else id(t)
             lvl[id(t)]=met.setdefault(key,top(t))
-            (stay if lvl[id(t)]<=cap*1.15+2 else late).append(t)
+        # route marks are middle levels, so one trainer needs more room than a whole area does
+        whole=route and a['tr'] and min(lvl.values())>cap*1.15+2
+        lim=cap*1.25+3 if route and not whole else cap*1.15+2
+        # a team that scales with your badges says nothing about when you meet it, so it stays put
+        for t in a['tr']: (stay if 'b' in t or lvl[id(t)]<=lim else late).append(t)
         # a leader on their own, far beyond this stretch and above any League rematch, is an after-the-League visit
         lone={id(t) for t in late if t['k']=='gym' and len({who(x) for x in late})==1 and lvl[id(t)]>cap*1.35+5 and league and lvl[id(t)]>min(league.values())}
         gone=lambda t:lvl[id(t)]>=end or id(t) in lone
